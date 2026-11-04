@@ -9,7 +9,23 @@ the date it was first committed, in which the symbol appears (order:
 `alpha_robustness` → `prompts_steps6-7`).
 
 Where the notes use two symbols for one thing, or one symbol for two things,
-the row says **conflict Cn** and §6 lists it. Those are not decided here.
+the row says **conflict Cn** and §6 lists it. Decisions taken so far are in
+§0; the rest of §6 is still open.
+
+## 0. Decisions (Arturo, 2026-11-03)
+
+| Id | Decision | Resolves |
+|---|---|---|
+| D1 | "Pre-registered" means job 3's committed and pushed pre-registration only. The α = 1 survival test is "the a priori survival test"; the `plan_scales` grid is "the planned grid", chosen before the run. | C17 |
+| D2 | λ is the "noise scale factor" (first use), "scale factor" after. Not "fold factor". | C16 |
+| D3 | Random guessing is P_u (= M/2ⁿ). Not P_uniform. | C9 |
+| D4 | P_sol in equations, "success probability" in words. Not P(solution), P(sol), P_hw, P_pred (write P_sol^hw, P_sol^pred if both are needed). | C10 |
+| D5 | The exponential's amplitude is A: P_sol(λ) = P_u + A e^{−cλ}. Liu–Cai's sampling overhead Σ\|α_i\| becomes γ (per string γ_z). `zne_theory.md` changed to match (2026-11-03). | C1 (amplitude only), C2 |
+| D6 | The discarded, unpushed plan of 2026-10-29 is not mentioned: nothing in the repository records it. | — |
+| D7 | The push time of `198346d` is not known. Methods states the commit time (2026-10-30 04:48:44 UTC; 2026-10-29 local), and that the submit script refused to submit unless the commit was on GitHub, so it was pushed before job 3 was created (04:59:01 UTC). No push time is quoted. | — |
+
+The notes before 2026-11-03 keep their own symbols (P_uniform, P(solution));
+the rules above govern the manuscript.
 
 ## 1. Notation
 
@@ -34,13 +50,13 @@ the row says **conflict Cn** and §6 lists it. Those are not decided here.
 | #2Q(n, b, r) | two-qubit count in the pinned reference | `resource_model.md` §8 |
 | S | survival estimate (1 − ε₂)^{n₂}(1 − ε₁)^{n₁} | `resource_model.md` §10 (C5) |
 | ε₁, ε₂ | median 1Q and 2Q gate errors of a calibration | `resource_model.md` §10 |
-| P_est | S·P_ideal + (1 − S)·P_uniform | `instance_family.md` §2.2 |
-| P(solution) | probability that the output is a solution | `status_after_wp4.md` (C10) |
-| P_ideal | noiseless P(solution) | `future_work.md` |
-| P_uniform | M/2ⁿ, random guessing | `instance_family.md` §2.2 (C9) |
-| λ | noise-scale factor realised by folding | `status_after_wp3.md` (C16) |
-| c | decay rate in P(λ) = P_u + A e^{−cλ} | `zne_theory.md` §1 |
-| A | amplitude of that exponential | `paper_outline.md` §5 item 4 (C1, C2) |
+| P_est | S·P_ideal + (1 − S)·P_u | `instance_family.md` §2.2 |
+| P_sol | success probability: the output is a solution (D4; notes: P(solution)) | `status_after_wp4.md` |
+| P_ideal | noiseless P_sol | `future_work.md` |
+| P_u | M/2ⁿ, random guessing (D3; notes: P_uniform) | `instance_family.md` §2.2 |
+| λ | noise scale factor, realised by folding (D2) | `status_after_wp3.md` |
+| c | decay rate in P_sol(λ) = P_u + A e^{−cλ} | `zne_theory.md` §1 |
+| A | amplitude of that exponential (D5) | `paper_outline.md` §5 item 4 |
 | c_max | rate cap, 10 (`EXP_RATE_MAX`) | `zne_theory.md` §4 |
 | κ | λ₁/(λ₂ − λ₁) in the two-point error formula | `zne_theory.md` §2 |
 | Δ, Δ* | step λ₂ − 1 and its SE-optimal value (≈ 1.109/c) | `zne_theory.md` §3 (C8) |
@@ -60,7 +76,7 @@ the row says **conflict Cn** and §6 lists it. Those are not decided here.
 | K | rotation-truncation level (future work only) | `future_work.md` (C7) |
 | Π, Π_z | projector onto the solutions, onto string z | `zne_theory.md` §1 |
 | F(λ) | depolarising survival e^{−cλ} | `zne_theory.md` §1 |
-| α_i, A | Liu–Cai linear coefficients and overhead Σ\|α_i\| | `zne_theory.md` §0 (C2, C3) |
+| α_i, γ | Liu–Cai linear coefficients and overhead γ = Σ\|α_i\| (D5; γ_z per string) | `zne_theory.md` §0 (C3) |
 
 ## 2. Terms
 
@@ -73,8 +89,8 @@ the row says **conflict Cn** and §6 lists it. Those are not decided here.
 | resolved | every scale informative and the fit identifiable | `paper_outline.md` §5 item 5 |
 | resolved interval | the bootstrap interval of a resolved fit, reported clipped to [P_u, 1]. "Resolved" is not "correct": on job 3, 2 of 4 resolved intervals excluded the ideal. An observation (n = 4), never a coverage rate. | `hw_results.md` §9.2; `paper_outline.md` §1.3 |
 | reporting gate | report the extrapolation only if resolved; otherwise the λ = 1 value, flagged | `paper_outline.md` §1.2 |
-| pre-registered | conflict C17: three uses in the notes | — |
-| fold factor | not used in any note; the notes say "scale", "scale factor" or "noise scale" for λ (conflict C16) | — |
+| pre-registered | job 3 only (D1): committed and pushed in `198346d` before submission. The α = 1 survival test is "a priori"; the `plan_scales` grid is "planned" | `hw_results.md` §9 |
+| noise scale factor | λ (D2); "scale factor" after first use; never "fold factor" | `status_after_wp3.md` |
 | grids | odd {1,3,5}; odd7 {1,3,5,7}; planned (per instance, often {1,1.5,2}); gentle {1,1.25,1.5}; rule (from `plan_scales_spacing`, {1,2,2.5} on job 3) | `paper_outline.md` §5 item 3; scorecard |
 | Clip / Raw | reported value under REPORT_BOUNDS = clip / unclipped fit or bootstrap (error comparisons, values the gate removes) | `prompts_steps6-7.md` "Pre-declared criteria" |
 | in-sample / out-of-sample | fitted on these data / predicted before the job | `hw_results.md` §1 |
@@ -143,14 +159,14 @@ The macro carries the rounding; the text never re-rounds a macro.
   sign.
 - Times in UTC, HH:MM; dates ISO 8601; the run date, never the folder label.
 
-## 6. Conflicts for Arturo to resolve
+## 6. Conflicts
 
-Not decided here. Each lists the notes involved.
+Each lists the notes involved. Resolved ones say so; the others are open.
 
-- **C1 `b`**: sum-register width (`resource_model.md`, `instance_family.md`,
+- **C1 `b`** (amplitude resolved by D5; `b` stays the register width): sum-register width (`resource_model.md`, `instance_family.md`,
   outline §3) and the exponential's amplitude in `zne_theory.md` §7.4
   ("P(λ) = P_u + b e^{−cλ}"). The outline writes the amplitude as `A`.
-- **C2 `A`**: the exponential's amplitude (outline §5 item 4) and Liu–Cai's
+- **C2 `A`** (resolved, D5): the exponential's amplitude (outline §5 item 4) and Liu–Cai's
   overhead A = Σ|α_i| and per-string A_z (`zne_theory.md` §0, §5).
 - **C3 `α`**: the noise multiplier (α̂, α_r, α̂_2q; `status_after_wp6.md` on),
   the effective exponents "~ b^α" (`resource_model.md` §10, with β for n),
@@ -170,11 +186,11 @@ Not decided here. Each lists the notes involved.
 - **C8 `Δ`**: the fold step λ₂ − 1 and Δ* (`zne_theory.md` §3, §7.1), Δχ²
   (`alpha_robustness.md` §1), and ΔCP / Δ2Q for the guard bit
   (`resource_model.md` §7).
-- **C9 `P_u` vs `P_uniform`**: same quantity. P_uniform in
+- **C9 `P_u` vs `P_uniform`** (resolved, D3): same quantity. P_uniform in
   `instance_family.md`, `sim_results.md`, `hw_results.md` §1–§8; P_u in
   `zne_theory.md`, `paper_outline.md` §5, `prompts_steps6-7.md`,
   `hw_results.md` §9.
-- **C10 P(solution) / P(sol) / P_sol / P_hw, P_pred**: same quantity in
+- **C10 P(solution) / P(sol) / P_sol / P_hw, P_pred** (resolved, D4): same quantity in
   `status_after_wp4.md`, `hw_results.md`, `status_after_wp6.md`,
   `prompts_steps6-7.md` (Q1, Q7 rules).
 - **C11 code names**: `n_sum` and `n_ind` (`resource_model.md` §0,
@@ -188,10 +204,10 @@ Not decided here. Each lists the notes involved.
   ids write `M3p` (`P-n6-M3p-00`, `zne_theory.md` §7.4).
 - **C15 `λ` vs `lambda`**: the generated `sim_results.md` and
   `status_after_wp4.md` write "lambda"; every other note λ.
-- **C16 the name for λ**: "scale", "scale factor" (`paper_outline.md` §1.4),
+- **C16 the name for λ** (resolved, D2): "scale", "scale factor" (`paper_outline.md` §1.4),
   "noise scale" (`wp5_cloud_brief.md`, `prompts_steps2-5.md`). The writing
   brief says "fold factor", which no note uses.
-- **C17 "pre-registered"** means three different things:
+- **C17 "pre-registered"** (resolved, D1) means three different things:
   (a) the WP2 survival test at α = 1 ("this was the pre-registered test",
   `hw_results.md` §3; `hw_review_wp7.md` §2 D);
   (b) the WP4 scale grid chosen by `plan_scales` before simulation

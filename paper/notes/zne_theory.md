@@ -11,7 +11,7 @@ Each bitstring probability is an expectation value, p(z) = Tr(Π_z ρ). Any
 (fixed coefficients, chosen before the experiment: PEC quasi-probabilities,
 Richardson weights for fixed scales, ...). So p_em(z) = Σ_i α_i p_i(z) with the
 same α_i for every z. Consequences: Σ_z p_em(z) = Σ_i α_i = 1 automatically;
-the cost is known in advance, Var ≈ A²/N with A = Σ|α_i|; negatives come only
+the cost is known in advance, Var ≈ γ²/N with γ = Σ|α_i|; negatives come only
 from shot noise (clip or keep); a signed-sample sampler draws from p_em; and
 TV ≤ 2^{n/2−1}√TSE, worst for near-uniform distributions. They also test
 hypotheses on single strings (accept p_em(z) > p_th ≈ 1.65σ̂) and mitigate
@@ -77,7 +77,7 @@ For large c this is minimised at **Δ ≈ 1/c**: put the second point where the
 excess has fallen by a factor e. The minimum absolute error is
 e^{c} σ1 sqrt((1+c)² + e²c²), so shots for a target error ε scale as
 e^{2c} [(1+c)² + e² c²] / ε². The e^{2c} is the same exponential cost as any
-unbiased method (Liu–Cai's A²); learning c adds only the polynomial factor
+unbiased method (Liu–Cai's γ²); learning c adds only the polynomial factor
 ≈ 8.4 c².
 
 On our data: n = 3 (kept 0.16, c ≈ 1.8) → Δ ≈ 0.55, i.e. λ2 ≈ 1.5, which is
@@ -112,7 +112,7 @@ the χ² minimum in c is interior.
 Pointwise = §1 applied to every Π_z separately with asymptote 2^{−n} and its
 own fitted c_z. Unlike Liu–Cai: the weights depend on the data, they differ
 from string to string (so Σ_z p̂(z) ≠ 1), and the effective overhead
-A_z = e^{ĉ_z} is random and as large as e^{10} ≈ 22 000. (Pointwise
+γ_z = e^{ĉ_z} is random and as large as e^{10} ≈ 22 000. (Pointwise
 *Richardson* with fixed scales *is* linear and is exactly inside their
 framework.)
 
@@ -274,7 +274,7 @@ the ratio breaks (`pooled.*`; median, with the 5th percentile where given):
   (odd7) and −1.64 (planned). The median bias is −0.063, −0.021 and −0.094
   (`<grid>.overall`).
 - So under the fake_marrakesh model the extrapolation lands about two of its
-  own SEs below the ideal. The model P(λ) = P_u + b e^{−cλ}, with c learned
+  own SEs below the ideal. The model P(λ) = P_u + A e^{−cλ}, with c learned
   from the folds, under-corrects.
 - Hypothesis, not tested here: the folds scale gate noise but not readout or
   idling, so a c learned from λ ≥ 1 understates the decay from 0 to 1.
