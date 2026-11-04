@@ -173,6 +173,40 @@ sum register still returns to `|0...0>` after each Grover step.
 
 ---
 
+## Reproducing the paper
+
+Everything below reads only committed files under `paper/` and runs offline (no
+QPU, no IBM service call). Use the pinned environment
+(`paper/requirements-lock.txt`), for example
+`conda run -n dgssp-paper python <script>`. Run from the repository root, in
+this order.
+
+| Command | Regenerates |
+|---|---|
+| `python paper/scripts/aggregate.py` | `paper/data/sim_*.csv`, `sim_summary.json`; `paper/tex/sim_table_{odd,odd7,planned}.tex`; `paper/notes/sim_results.md` |
+| `python paper/scripts/hw_aggregate.py --date 2026-10-25` (then `2026-10-28`, `2026-10-29`) | `paper/data/hw_summary*.json`, `hw_records*.csv`; `paper/tex/hw_table_results*.tex`, `hw_table_config*.tex`; job 3 also `hw_table_grids_job3.tex` |
+| `python paper/scripts/hw_aggregate.py --grids 2026-10-28 --grids-prediction paper/data/hw_predict_plan_x3.176_2026-10-28` | `paper/tex/hw_table_grids.tex` (job 2 beside job 1) |
+| `python paper/scripts/score_preregistration.py --date 2026-10-29` | `paper/data/scorecard_2026-10-29.{json,md}` (job 3 verdicts) |
+| `python paper/scripts/hw_crossjob.py` | `paper/data/hw_crossjob.json` |
+| `python paper/scripts/check_claims.py` | `paper/data/claims_check.json` |
+| `python paper/scripts/make_figures.py --set sim` | `paper/figures/fig_sim_{psol,dtv,grid,sweep,models}.pdf` |
+| `python paper/scripts/make_figures.py --set hw` | `paper/figures/fig_hw_{example,signal,folding,zne,grid_samejob,sweep,dtv}.pdf` |
+| `python paper/scripts/build_diagrams.py` | `paper/figures/fig_circuit.pdf`, `fig_pipeline.pdf` (needs `pdflatex`) |
+| `python paper/scripts/resource_scaling.py --figure-only` | `paper/figures/fig_resources.pdf`, `paper/tex/resources_table.tex` from the stored JSON; without the flag it re-measures (about six minutes) |
+| `python paper/scripts/family_table.py --out paper/tex/family_table.tex` | `paper/tex/family_table.tex` |
+| `python paper/scripts/zne_theory_check.py --figure-only paper/data/zne_theory.json` | `paper/figures/fig_zne_grid_theory.pdf` |
+| `python paper/scripts/alpha_robustness.py --figure-only paper/data/alpha_robustness.json` | `paper/figures/fig_alpha_depth.pdf` |
+| `python paper/scripts/make_numbers.py` | `paper/tex/numbers_auto.tex` (every number macro; `--check` says whether it is current) |
+| `cd paper/tex && latexmk -pdf main.tex` | `paper/tex/main.pdf` |
+
+Figures are written without a creation date. On 2026-11-02 the
+`make_figures.py` figures and the hardware and family tables regenerated
+byte-identical to the committed files. Hand-written numbers
+that exist only in the notes are in `paper/tex/numbers_manual.tex`, each with
+its source. Script-by-script details: [`paper/README.md`](paper/README.md).
+
+---
+
 ## Development
 
 ```bash
@@ -196,4 +230,5 @@ Per-module reference lives in [`docs/modules/`](docs/modules/). Start with
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Code: MIT, see [LICENSE](LICENSE). Data (`paper/data/`, `paper/hardware/`,
+`paper/instances/`): CC BY 4.0, see [LICENSE-data](LICENSE-data).
