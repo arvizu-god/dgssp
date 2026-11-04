@@ -1,0 +1,70 @@
+%% main.tex -- Paper A. Quantum Information Processing (Springer), sn-jnl class.
+%% Build:  cd paper/tex && latexmk -pdf main.tex
+%% .latexmkrc adds the template folder to TEXINPUTS and BSTINPUTS (see
+%% paper/notes/writing_scaffold.md §4, T1). Reference style: sn-mathphys-num
+%% (Math and Physical Sciences, numbered, square brackets).
+%% Rules: at most three heading levels; figure captions live here, not in the
+%% figure files; every number is a macro from numbers_auto.tex or
+%% numbers_manual.tex (paper/notes/style.md).
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{booktabs}%
+
+\graphicspath{{../figures/}}
+
+\input{numbers_auto}
+\input{numbers_manual}
+
+%% URLs built from macros (\url reads its argument verbatim).
+\newcommand{\repourl}{\expandafter\url\expandafter{\RepoURL}}
+\newcommand{\zenodourl}{\begingroup\edef\x{\endgroup\noexpand\url{https://doi.org/\ZenodoDOI}}\x}
+
+\raggedbottom
+
+\begin{document}
+
+% TODO(Arturo): choose the title. Candidates: paper/notes/paper_outline.md, Part 2 "Title".
+\title[Paper A]{TODO: title}
+
+% TODO(Arturo): names, ORCIDs, affiliations, corresponding author, e-mail.
+\author*[1]{\fnm{TODO} \sur{Author}}\email{TODO}
+
+\affil*[1]{\orgdiv{TODO}, \orgname{TODO}, \orgaddress{\city{TODO}, \country{TODO}}}
+
+%% Abstract: ~200 words (paper_outline.md, Part 2 "Abstract").
+\abstract{TODO: abstract.}
+
+%% 4--6 keywords.
+% TODO(Arturo): choose 4--6 keywords.
+\keywords{TODO, TODO, TODO, TODO}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/algorithm}
+\input{sections/resources}
+\input{sections/methods}
+\input{sections/simulation}
+\input{sections/hardware}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\backmatter
+
+\input{sections/declarations}
+
+\input{sections/appendix}
+
+% TODO: remove \nocite{*} once the sections cite their sources.
+\nocite{*}
+\bibliography{refs}
+
+\end{document}

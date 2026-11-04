@@ -45,7 +45,9 @@ The three contributions stay, but each now says what was found, not what was don
 3. **Zero-noise extrapolation for a sampling algorithm: when it can be trusted**
    (C2 + C3b). The scalar estimator plus a resolution gate. The fold grid decides
    whether extrapolation is possible at all. Extrapolating the whole distribution
-   point by point fails, worst on infeasible instances.
+   point by point fails, worst on infeasible instances. A resolved ZNE interval
+   does not guarantee coverage of the ideal value (2 of 4 on job 3). This is an
+   observation (n = 4), not a coverage rate.
 
 ### 1.4 Is it novel enough?
 

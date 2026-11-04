@@ -1,0 +1,98 @@
+%% numbers_manual.tex -- hand-written. Numbers that exist only in paper/notes/*.md
+%% (or only in git), each with "% src: <file> §<section>". Anything that also
+%% exists in a machine-readable file belongs in numbers_auto.tex instead
+%% (paper/scripts/make_numbers.py). Macro names: letters only.
+
+%% --- Archive -----------------------------------------------------------------
+% TODO(Arturo): paste DOI after release
+\newcommand{\ZenodoDOI}{10.5281/zenodo.TBD}% src: Zenodo version DOI of the release that matches the submitted paper
+% TODO(Arturo): paste DOI after release
+\newcommand{\ZenodoConceptDOI}{10.5281/zenodo.TBD}% src: Zenodo concept DOI (all versions)
+\newcommand{\RepoURL}{https://github.com/arvizu-god/dgssp}% src: git remote origin
+
+%% --- Pre-registration (git) --------------------------------------------------
+\newcommand{\PreregCommit}{198346d}% src: paper/notes/writing_scaffold.md §2 item 1
+\newcommand{\PreregCommitDate}{2026-10-30}% src: paper/notes/writing_scaffold.md §2 item 1 (UTC)
+\newcommand{\PreregCommitTime}{04:48:44}% src: paper/notes/writing_scaffold.md §2 item 1 (UTC)
+\newcommand{\PreregCodeCommit}{34a1d96}% src: paper/notes/writing_scaffold.md §2 item 2
+\newcommand{\PreregLeadMinutes}{10}% src: paper/notes/writing_scaffold.md §2 item 3 (commit to job creation: 10 min 17 s)
+\newcommand{\QpuRemainingBeforeJobThree}{456}% src: paper/hardware/CHECKLIST_2026-10-29.md "Estimated QPU time" line
+\newcommand{\QpuWindowEnd}{2026-11-21}% src: paper/notes/hw_results.md §5 (approximate)
+
+%% --- Resource model (fake twins, 2026-09-06 run) -----------------------------
+\newcommand{\ResCircuitsChecked}{144}% src: paper/notes/resource_model.md §10
+\newcommand{\ResRecords}{432}% src: paper/notes/resource_model.md §10
+\newcommand{\ResCells}{36}% src: paper/notes/resource_model.md §10
+\newcommand{\RoutingMin}{1.25}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\RoutingMax}{2.08}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\RoutingMedian}{1.64}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\BorrowMin}{0.63}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
+\newcommand{\BorrowMax}{1.00}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
+\newcommand{\BorrowMedian}{0.78}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
+\newcommand{\SignedDeltaMin}{\ensuremath{-}15}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedDeltaMax}{0}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedDeltaMedian}{0}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedPairs}{216}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedPhaseMin}{6}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedPhaseMax}{16}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\GuardTwoQMin}{29}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\GuardTwoQMax}{168}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\GuardCpMin}{12}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\GuardCpMax}{44}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\ItemStructureMedian}{\ensuremath{-}40}% src: paper/notes/resource_model.md §10 "Item structure"
+\newcommand{\DiffuserTakeoverBSix}{10}% src: paper/notes/resource_model.md §8 item 1 (n at b = 6)
+\newcommand{\DiffuserTakeoverBEight}{11}% src: paper/notes/resource_model.md §8 item 1 (n at b = 8)
+\newcommand{\DiffuserTakeoverBTen}{13}% src: paper/notes/resource_model.md §8 item 1 (n at b = 10)
+\newcommand{\MarrakeshMedianTwoQError}{\ensuremath{3.29\times 10^{-3}}}% src: paper/notes/resource_model.md §10 "Survival"
+
+%% --- Instance family ---------------------------------------------------------
+\newcommand{\FamilyCells}{44}% src: paper/notes/instance_family.md §1.4
+\newcommand{\FamilyFullCells}{40}% src: paper/notes/instance_family.md §1.4
+\newcommand{\FamilyFeasible}{347}% src: paper/notes/instance_family.md §2.3
+\newcommand{\FamilyInfeasible}{116}% src: paper/notes/instance_family.md §1.5
+\newcommand{\FamilySeed}{20261020}% src: paper/notes/instance_family.md §1.6
+\newcommand{\FamilyPerCellP}{20}% src: paper/notes/instance_family.md §1.1
+\newcommand{\FamilyPerCellS}{10}% src: paper/notes/instance_family.md §1.1
+\newcommand{\SubsetSize}{10}% src: paper/notes/instance_family.md §2.3
+\newcommand{\IdealShots}{20\,000}% src: paper/notes/instance_family.md §2.1 item 4
+\newcommand{\EdgeMarginPct}{1.3}% src: paper/notes/instance_family.md §2.4
+\newcommand{\EdgePassing}{55}% src: paper/notes/instance_family.md §2.4
+\newcommand{\EdgePassingSearch}{20}% src: paper/notes/instance_family.md §2.4 (r_opt >= 2)
+
+%% --- Hardware: derived in notes only -----------------------------------------
+\newcommand{\JobTwoRecoveryNTwo}{0.95}% src: paper/notes/hw_results.md §2 table "Recovery on gentle grid"
+\newcommand{\JobTwoRecoveryNThreeROne}{0.89}% src: paper/notes/hw_results.md §2 table
+\newcommand{\JobTwoRecoveryNThree}{0.82}% src: paper/notes/hw_results.md §2 table
+\newcommand{\HwFitBlocks}{75}% src: paper/notes/paper_outline.md §5 item 5 (rule v2 changed none of them)
+\newcommand{\JobTwoPredictionLeadMinutes}{14}% src: paper/notes/hw_results.md §1 (file stamp 01:04:36, job start 01:18:35 UTC)
+
+%% --- Simulation: per-n and Mitiq numbers stated only in notes ----------------
+\newcommand{\SimOddMedianBiasStrict}{\ensuremath{-}0.77}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimOddMedianBiasRelaxed}{\ensuremath{-}0.76}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRelaxedMedianBias}{\ensuremath{-}0.34}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRelaxedOutOfRange}{26}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRawMedianBias}{\ensuremath{-}0.17}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRawOutOfRange}{71}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRawMeanBias}{\ensuremath{+}16.7}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimMitiqDiffOdd}{0.016}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDiffPlanned}{0.061}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqResolvedOdd}{41}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqResolvedPlanned}{186}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedPlanned}{154}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedErrorPlanned}{0.86}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedOutOfRangePlanned}{47}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedOdd}{299}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedErrorOdd}{0.69}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedOutOfRangeOdd}{40}% src: paper/notes/hw_results.md §8
+\newcommand{\SimSweepNThreeNoisyPeak}{0.560}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNThreeZneROne}{0.736}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNThreeZneRTwo}{0.922}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNThreeZneRThree}{0.412}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNFourZneROne}{0.437}% src: paper/notes/hw_results.md §7 ¶6
+
+%% --- ZNE theory stated in notes ----------------------------------------------
+\newcommand{\RelSeFormulaLow}{0.3}% src: paper/notes/zne_theory.md §7.2 (formula runs low above this relative SE)
+
+%% --- Out of scope (future work, one sentence) ------------------------------
+\newcommand{\TruncKThreeTwoQSavingPct}{22}% src: paper/notes/future_work.md "Rotation truncation"
+\newcommand{\TruncKThreeIdealLossPct}{6}% src: paper/notes/future_work.md "Rotation truncation"
