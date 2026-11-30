@@ -4,8 +4,10 @@ a machine-readable file, as a LaTeX macro.
 Each macro is one lookup in one file under ``paper/data/`` or
 ``paper/hardware/``, formatted by a fixed rule, and carries a
 ``% src: <file>:<key>`` comment. Nothing is computed beyond a lookup, a unit
-change (fraction to percent, ISO time to HH:MM) and, where named, a minimum or
-maximum over a list. Numbers that exist only in ``paper/notes/*.md`` go in the
+change (fraction to percent, ISO time to HH:MM), where named, a minimum or
+maximum over a list, the last element of a stored half-open range
+``[lo, hi)`` (printed as ``hi - 1``), and a list of integers printed as a
+comma-separated tuple body or set body. Numbers that exist only in ``paper/notes/*.md`` go in the
 hand-written ``paper/tex/numbers_manual.tex`` instead.
 
 Naming (see ``paper/notes/style.md``):
@@ -46,9 +48,9 @@ OUT = REPO / "paper" / "tex" / "numbers_auto.tex"
 
 # A path is a sequence of steps: a dict key (str), a list index (int), a filter
 # on a list of dicts (dict: every item matches), or a split of a " / "-joined
-# string (("split", i)) as written by check_claims.py. Three list steps take more
-# than one item: ("where", {...}) keeps every match, ("min"|"max", field)
-# reduces the list to one number, and ("len", None) counts its items.
+# string (("split", i)) as written by check_claims.py. Two list steps take more
+# than one item: ("where", {...}) keeps every match, and ("min"|"max", field)
+# reduces the list to one number.
 Path_ = list[Any]
 
 
@@ -144,16 +146,26 @@ def fmt_hhmmss(x: Any) -> str:
     return ":".join(m.groups())
 
 
-def fmt_grid(x: Any) -> str:
-    """A list of noise scale factors as "1, 1.25, 1.5" (braces go in the text)."""
-    return ", ".join(format(float(v), "g") for v in x)
-
-
 def fmt_date(x: Any) -> str:
     m = re.match(r"(\d{4}-\d\d-\d\d)", str(x))
     if not m:
         raise ValueError(f"not an ISO date: {x!r}")
     return m.group(1)
+
+
+def fmt_range_last(x: Any) -> str:
+    """Last element of a stored half-open range ``[lo, hi)``: prints ``hi - 1``."""
+    return fmt_int(int(float(x)) - 1)
+
+
+def fmt_int_list(x: Any) -> str:
+    """Integers as a tuple body, e.g. ``2,1,1,\\ensuremath{-}2`` (wrap in parentheses)."""
+    return ",".join(fmt_int(v) for v in x)
+
+
+def fmt_scale_list(x: Any) -> str:
+    """Scale factors as a set body, e.g. ``1, 1.25, 1.5`` (wrap in braces)."""
+    return ", ".join(f"{float(v):g}" for v in x)
 
 
 F1, F2, F3, F4, F5 = (fmt_fixed(p) for p in (1, 2, 3, 4, 5))
@@ -186,8 +198,6 @@ def walk(obj: Any, path: Sequence[Any]) -> Any:
         elif isinstance(step, tuple) and step[0] in ("min", "max"):
             values = [float(x[step[1]]) for x in obj]
             obj = min(values) if step[0] == "min" else max(values)
-        elif isinstance(step, tuple) and step[0] == "len":
-            obj = len(obj)
         elif isinstance(step, dict):
             hits = [x for x in obj if all(x.get(k) == v for k, v in step.items())]
             if len(hits) != 1:
@@ -205,8 +215,6 @@ def render_path(path: Sequence[Any]) -> str:
             out += f"#{step[1]}"
         elif isinstance(step, tuple) and step[0] == "where":
             out += "[" + ",".join(f"{k}={v}" for k, v in step[1].items()) + ",*]"
-        elif isinstance(step, tuple) and step[0] == "len":
-            out += ".len()"
         elif isinstance(step, tuple):
             out += f".{step[0]}({step[1]})"
         elif isinstance(step, dict):
@@ -667,6 +675,7 @@ add("AlphaRDayThreeNTwoDiff", SC, ["questions", "Q6", "rows", {"key": "P-n2-M1-1
 # --- Simulation ---------------------------------------------------------------
 section("Simulation (fake_marrakesh, rule v2)")
 add("SimInstances", SIM, ["n_instances"], fmt_int)
+add("SimOddSevenInstances", SIM, ["per_grid", "odd7", "n_instances"], fmt_int)
 NW = {2: "NTwo", 3: "NThree", 4: "NFour", 5: "NFive", 6: "NSix"}
 for n, w in NW.items():
     for grid, gw in (("odd", "Odd"), ("planned", "Planned")):
@@ -689,6 +698,56 @@ for meth, mw in (("exponential", "Exp"), ("richardson", "Richardson"),
     add(f"SimModel{mw}MedianError", SIM, pm + ["median_abs_error"], F3)
     add(f"SimModel{mw}Used", SIM, pm + ["n_used"], fmt_int)
 add("SimModelCandidates", SIM, ["models", {"grid": "odd7", "method": "exponential"}, "n_candidates"], fmt_int)
+add("SimOddSevenWithSignal", SIM, ["per_grid", "odd7", "n_with_signal"], fmt_int)
+
+# Resolved fits against the exact ideal (gap G15; zne_theory.md section 7.4).
+# Bias and standardized error use the fitted value before clipping; coverage is
+# that of the stored (unclipped) bootstrap interval.
+section("Simulation: resolved fits against the exact ideal (zne_theory.json:simulation_se)")
+for grid, gw in (("odd", "Odd"), ("odd7", "OddSeven"), ("planned", "Planned")):
+    po: Path_ = ["simulation_se", grid, "overall"]
+    add(f"SimResolvedFits{gw}", ZT, po + ["n"], fmt_int)
+    add(f"SimStandardizedError{gw}", ZT, po + ["median_standardised_error"], fmt_fixed(1))
+    add(f"SimResolvedBias{gw}", ZT, po + ["median_bias"], S3)
+    add(f"SimCoveragePct{gw}", ZT, po + ["coverage_bootstrap"], P0)
+for n, w in NW.items():
+    pn: Path_ = ["simulation_se", "planned", "by_n", str(n)]
+    add(f"SimResolvedFitsPlanned{w}", ZT, pn + ["n"], fmt_int)
+    add(f"SimStandardizedErrorPlanned{w}", ZT, pn + ["median_standardised_error"], fmt_fixed(1))
+    add(f"SimResolvedBiasPlanned{w}", ZT, pn + ["median_bias"], S3)
+    add(f"SimCoveragePctPlanned{w}", ZT, pn + ["coverage_bootstrap"], P0)
+
+# --- Instances (family, hardware subset, sweep) -------------------------------
+section("Instances (hardware_subset.json, sweep.json)")
+HS = "paper/instances/hardware_subset.json"
+add("SubsetSeedMin", HS, ["policy", "sabre_seeds", 0], fmt_int)
+add("SubsetSeedMax", HS, ["policy", "sabre_seeds", 1], fmt_range_last)
+for name, stem in (("P-n2-M2-03", "NTwoMTwo"), ("P-n3-M1-17", "NThree"),
+                   ("P-n4-M1-10", "NFour"), ("S-n4-g1-M2-00", "SignedNFour")):
+    sel: Path_ = ["selected", {"name": name}]
+    add(f"{stem}Items", HS, sel + ["items"], fmt_int_list)
+    add(f"{stem}Target", HS, sel + ["target"], fmt_int)
+
+
+# --- Noise scaling (hardware manifests) ---------------------------------------
+section("Noise scaling (manifests)")
+M1 = "paper/hardware/manifest_2026-10-25.json"
+M2 = "paper/hardware/manifest_2026-10-28.json"
+M3 = "paper/hardware/manifest_2026-10-29.json"
+add("FoldSeed", M1, ["settings", "fold_seed"], fmt_int)
+add("ZneBootstrapSeed", M1, ["settings", "zne", "bootstrap_seed"], fmt_int)
+add("ResolvabilityK", "paper/data/hw_2026-10-25/P-n2-M1-11.json", ["zne_fit", "resolvability_k"], lambda x: fmt_int(int(float(x))))
+add("AlphaGrid", FIT, ["alphas"], fmt_scale_list)
+add("AlphaFitShots", FIT, ["shots"], fmt_int)
+add("SimulatorSeed", FIT, ["seed_simulator"], lambda x: str(int(x)))
+add("AlphaRecordBootstrapB", AR, ["depth", "B"], fmt_int)
+add("AlphaRecordBootstrapSeed", AR, ["depth", "seed"], fmt_int)
+add("TvBootstrapB", HW1, ["drift", 0, "tv_B"], fmt_int)
+add("TvBootstrapSeed", HW1, ["drift", 0, "tv_seed"], fmt_int)
+add("FezSafetyFactor", HW1, ["config", "qpu_estimate_safety_factor"], lambda x: f"{float(x):g}")
+add("GridOdd", M1, ["records", {"key": "P-n2-M1-11"}, "nominal_scales"], fmt_scale_list)
+add("GridGentle", M2, ["records", {"key": "P-n2-M1-11"}, "nominal_scales"], fmt_scale_list)
+add("GridRule", M3, ["records", {"key": "P-n2-M1-11_L1"}, "grids", "rule"], fmt_scale_list)
 
 # --- ZNE theory --------------------------------------------------------------
 section("ZNE theory (zne_theory.json)")
@@ -696,52 +755,6 @@ add("OptimalStepLimit", ZT, ["optimal_step", "limit"], F4)
 add("OptimalStepLimitShort", ZT, ["optimal_step", "limit"], F3)
 add("ExpRateMax", ZT, ["parameters", "exp_rate_max"], F0)
 add("CiToSe", ZT, ["parameters", "ci_to_se"], F2)
-
-# --- Methods (writing session 1) ---------------------------------------------
-section("Methods: family, grids, gate, bootstraps, protocol")
-FAM = "paper/instances/family.json"
-SUB = "paper/instances/hardware_subset.json"
-ODD7 = D + "sim_zne_fake_odd7/P-n2-M1-11.json"
-REC1 = D + "hw_2026-10-25/P-n2-M1-11.json"
-pol = ["policy"]
-add("FamilyPNMin", FAM, pol + ["family_P", "n_values", 0], fmt_int)
-add("FamilyPNMax", FAM, pol + ["family_P", "n_values", -1], fmt_int)
-add("FamilySNMin", FAM, pol + ["family_S", "n_values", 0], fmt_int)
-add("FamilySNMax", FAM, pol + ["family_S", "n_values", -1], fmt_int)
-add("FamilySNegMin", FAM, pol + ["family_S", "n_negative", 0], fmt_int)
-add("FamilySNegMax", FAM, pol + ["family_S", "n_negative", -1], fmt_int)
-add("FamilyMaxB", FAM, pol + ["max_n_sum"], fmt_int)
-add("SubsetNMin", SUB, pol + ["subset_cells", "n_items", 0], fmt_int)
-add("SubsetNMax", SUB, pol + ["subset_cells", "n_items", -1], fmt_int)
-add("SubsetMClassMax", SUB, pol + ["subset_cells", "m_classes", -1], fmt_str)
-add("SubsetBackend", SUB, ["backend"], fmt_str)
-add("SimZneShots", ZT, ["grid_rule", "shots"], fmt_int)
-add("SimOddSevenInstances", SIM, ["per_grid", "odd7", "n_instances"], fmt_int)
-add("PlanK", ZT, ["grid_rule", "plan_k"], F0)
-add("PlanPoints", ZT, ["grid_rule", "plan_points"], fmt_int)
-add("PlanCandidates", ZT, ["grid_rule", "plan_candidates"], fmt_grid)
-add("GridOdd", HW1, ["config", "scales"], fmt_grid)
-add("GridGentle", HW2, ["config", "scales"], fmt_grid)
-add("GridOddSeven", ODD7, ["zne_fit", "nominal_scales"], fmt_grid)
-add("GridRule", PREREG, ["rule_grids", "P-n2-M1-11_L1", "grid"], fmt_grid)
-add("RuleGridK", PREREG, ["rule_grids", "P-n2-M1-11_L1", "k"], F0)
-add("ResolvabilityK", REC1, ["zne_fit", "resolvability_k"], F0)
-add("TvBootstrapB", HW1, ["drift", {"key": "P-n2-M1-11_drift"}, "tv_B"], fmt_int)
-add("GridFitBootstrapB", DESIGN, ["grid_fit_bootstrap", "B"], fmt_int)
-add("AlphaGridMin", FIT, ["alphas", 0], F0)
-add("AlphaGridMax", FIT, ["alphas", -1], F0)
-add("AlphaErrorCap", PREREG, ["rule_grids", "P-n2-M1-11_L1", "scale_info", "max_error"], F1)
-add("PreregQuestions", PREREG, ["criteria", ("len", None)], fmt_int)
-add("QTwoDecidableMin", PREREG, ["criteria", {"id": "Q2"}, "decidable_min_predicted_rms_difference"], F2)
-add("QSixMaxChiSqRed", PREREG, ["criteria", {"id": "Q6"}, "max_chi2_red_differences"], F0)
-add("QSixMinBetweenChiSqRed", PREREG, ["criteria", {"id": "Q6"}, "min_chi2_red_between_day3"], F0)
-add("QSevenKSigma", PREREG, ["criteria", {"id": "Q7"}, "random_k_sigma"], F0)
-add("QSevenFineThreshold", PREREG, ["criteria", {"id": "Q7"}, "fine_threshold"], F2)
-for word, rel in (("One", HW1), ("Two", HW2), ("Three", HW3)):
-    add(f"FezJob{word}DriftPubs", rel, ["config", "circuits_by_role", "drift_repeat"], fmt_int)
-add("FezJobOneRecords", HW1, ["records", ("len", None)], fmt_int)
-add("FezJobTwoRecords", HW2, ["records", ("len", None)], fmt_int)
-add("FezJobThreeRecords", DESIGN, ["records", ("len", None)], fmt_int)
 
 
 # ---------------------------------------------------------------------------

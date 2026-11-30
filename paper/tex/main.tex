@@ -16,9 +16,11 @@
 \usepackage{xcolor}%
 \usepackage{textcomp}%
 \usepackage{booktabs}%
-\usepackage{array}% >{\raggedright\arraybackslash}p{...} columns (Table 3)
 
 \graphicspath{{../figures/}}
+
+%% Visible placeholder for a missing number or fact (scientific-prose skill).
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \input{numbers_auto}
 \input{numbers_manual}
@@ -64,8 +66,8 @@
 
 \input{sections/appendix}
 
-% TODO: remove \nocite{*} once the sections cite their sources.
-\nocite{*}
-\bibliography{refs}
+% \nocite{*} removed 2026-11-24: with soa-draper-thesis.bib (140 entries) it would print the whole pool.
+% Main reference pool: soa-draper-thesis.bib (thesis bibliography); refs.bib keeps the arXiv entries from the notes.
+\bibliography{soa-draper-thesis,refs}
 
 \end{document}

@@ -3,90 +3,10 @@
 \begin{appendices}
 
 \section{Instance family}\label{app:family}
-% TODO: tex/family_table.tex.
+\input{family_table}
 
 \section{Resource-model derivations}\label{app:resources}
 % TODO: from resource_model.md sections 1--8.
-
-\section{Zero-noise extrapolation: equations}\label{app:zne}
-%% Written in session 1 (rewrite of Methods). Sources: zne.py (fold_isa,
-%% realised_scale, the fixed-asymptote fit, project_to_simplex); zne_theory.md §1, §2,
-%% §3, §5, §7.1. Every sentence with a number or a fact ends in "% src:".
-
-\emph{Folding.}
-Let $N_2$ be the number of two-qubit gates of the transpiled circuit. % src: zne.py fold_isa docstring
-For a requested scale $\lambda \ge 1$, every gate is folded $k = \lfloor(\lambda - 1)/2\rfloor$ times, and a seeded subset of
-\begin{equation}
-  m = \operatorname{round}\!\big(N_2(\lambda - 2k - 1)/2\big)
-\end{equation}
-two-qubit gates is folded once more, with the same fraction of the physical single-qubit gates; virtual $R_z$ gates are never in that subset. % src: zne.py fold_isa docstring
-The realised scale, used in every fit, is
-\begin{equation}
-  \lambda_\mathrm{r} = 2k + 1 + \frac{2m}{N_2}.
-  \label{eq:realised-scale}
-\end{equation}
-% src: zne.py realised_scale docstring ("The realised scale is 2k + 1 + 2m / n_gates")
-For a fixed seed the subsets are prefixes of one permutation, so a larger scale folds a superset of the gates of a smaller one. % src: zne.py fold_isa docstring
-
-\emph{The model.}
-If the noise on the measured register is a depolarising channel whose strength grows with $\lambda$,
-\begin{equation}
-  \rho(\lambda) = F(\lambda)\,\rho_0 + \big(1 - F(\lambda)\big)\,\frac{I}{2^n}, \qquad F(\lambda) = e^{-c\lambda},
-\end{equation}
-then for any projector $\Pi$ of rank $m_\Pi$ the probability $P_\Pi(\lambda) = \operatorname{Tr}\Pi\rho(\lambda)$ obeys
-\begin{equation}
-  P_\Pi(\lambda) = \frac{m_\Pi}{2^n} + \Big(P_\Pi(0) - \frac{m_\Pi}{2^n}\Big)\,e^{-c\lambda}.
-  \label{eq:depol-exp}
-\end{equation}
-% src: zne_theory.md §1
-For the projector onto the solutions $m_\Pi = M$, which gives Eq.~\eqref{eq:zne-exp} with $P_\mathrm{u} = M/2^n$ and $A = P_\mathrm{sol}(0) - P_\mathrm{u}$. % src: zne_theory.md §1
-The fraction of the signal kept at $\lambda = 1$ is $e^{-c}$, and $P_\mathrm{sol}(0) = P_\mathrm{u} + (P_\mathrm{sol}(1) - P_\mathrm{u})\,e^{c}$. % src: zne_theory.md §1
-
-\emph{Scalar fit.}
-At scales $\lambda_j$ with $N_j$ shots and measured $\hat P_j$, the binomial standard error is $\sigma_j = \sqrt{\tilde P_j(1 - \tilde P_j)/N_j}$, with $\tilde P_j = (\hat P_j N_j + 1/2)/(N_j + 1)$ so that it never vanishes. % src: metrics.py proportion_sigma docstring (Jeffreys-smoothed); zne.py fit docstring
-We minimise
-\begin{equation}
-  \chi^2(A, c) = \sum_j \frac{\big(\hat P_j - P_\mathrm{u} - A e^{-c\lambda_j}\big)^2}{\sigma_j^2}, \qquad c \le c_{\max} = \ExpRateMax,
-\end{equation}
-and report $\hat P_\mathrm{sol}(0) = P_\mathrm{u} + \hat A$. % src: zne_theory.md §4; zne_theory.json parameters.exp_rate_max
-If only one scale is informative, $\chi^2$ is flat in $c$, its infimum lies at $c \to \infty$, and the fit stops at the cap, where $\hat P_\mathrm{sol}(0) = P_\mathrm{u} + (\hat P_1 - P_\mathrm{u})\,e^{c_{\max}}$. % src: zne_theory.md §4
-
-\emph{Error formula.}
-For two scales $\lambda_1 < \lambda_2$ with excesses $D_j = P_\mathrm{sol}(\lambda_j) - P_\mathrm{u}$, signal-to-noise ratios $s_j = D_j/\sigma_j$ and $\kappa = \lambda_1/(\lambda_2 - \lambda_1)$, the fit passes through both points and
-\begin{equation}
-  P_\mathrm{sol}(0) - P_\mathrm{u} = D_1 \Big(\frac{D_1}{D_2}\Big)^{\kappa}, \qquad
-  \frac{\mathrm{SE}}{P_\mathrm{sol}(0) - P_\mathrm{u}} = \sqrt{\frac{(1+\kappa)^2}{s_1^2} + \frac{\kappa^2}{s_2^2}}
-  \label{eq:se-formula}
-\end{equation}
-by the delta method. % src: zne_theory.md §2
-The error diverges as $s_2 \to 0$: the last scale must still carry signal. % src: zne_theory.md §2
-For more than two scales, $\mathrm{SE}_\mathrm{formula}$ is the linearised covariance of the weighted fit. % src: zne_theory.md §2 ("weighted 3-point fit, linearised covariance")
-With $\lambda_1 = 1$, equal shots and $\lambda_2 = 1 + \Delta$, the relative error is proportional to $\sqrt{(1 + 1/\Delta)^2 + e^{2c\Delta}/\Delta^2}$. % src: zne_theory.md §3
-Its minimum lies at $\Delta^* \to u^*/c$ for large $c$, where $u^* = \OptimalStepLimit$ is the root of $u = 1 + e^{-2u}$. % src: zne_theory.md §7.1; zne_theory.json optimal_step.limit
-
-\emph{Reporting gate.}
-Let $\eta = \operatorname{sign}(P_\mathrm{ideal} - P_\mathrm{u})$; $\eta = 0$ for $M = 0$ and $M = 2^{n-1}$, so no scale of those instances is informative. % src: zne.py signal_direction (cfg docstring "sets which side of the null counts as signal")
-Scale $j$ is informative if
-\begin{equation}
-  \eta\,\frac{\hat P_j - P_\mathrm{u}}{\sigma_j} \ge \ResolvabilityK.
-  \label{eq:informative}
-\end{equation}
-% src: zne.py RESOLVABILITY_K, resolved docstring; style.md §2
-A fit is identifiable if at least two scales are informative and resolved if all are. % src: style.md §2
-Reported values and interval ends are clipped to $[P_\mathrm{u}, 1]$. % src: zne.py REPORT_BOUNDS
-
-\emph{Pointwise fit.}
-For each outcome $z$ of the $n$-qubit index register, Eq.~\eqref{eq:depol-exp} with $m_\Pi = 1$ gives
-\begin{equation}
-  p_z(\lambda) = 2^{-n} + A_z\,e^{-c_z\lambda},
-\end{equation}
-fitted as above with its own rate $c_z \le c_{\max}$, so that $\hat p_z(0) = 2^{-n} + \hat A_z$. % src: zne_theory.md §5
-The vector $\hat p(0)$ is mapped to a distribution either by clipping, $\tilde p_z = \max(\hat p_z, 0)/\sum_{z'} \max(\hat p_{z'}, 0)$, or by Euclidean projection onto the probability simplex, $\tilde p = \arg\min_{q \ge 0,\ \sum q = 1} \lVert q - \hat p \rVert_2$. % src: zne.py ZNERenorm, project_to_simplex docstring
-Because the rates differ between outcomes and depend on the data, the map from counts to $\hat p(0)$ is not linear and $\sum_z \hat p_z(0) \ne 1$ in general. % src: zne_theory.md §5, §7.7
-
-\emph{Bootstrap.}
-The counts at each scale are resampled from a multinomial distribution, the whole estimator is recomputed on each of $B$ resamples, and the interval is the 95\,\% percentile interval; $\mathrm{SE}_\mathrm{boot} = (\mathrm{hi} - \mathrm{lo})/\CiToSe$. % src: hw_2026-10-25/*.json zne_fit.B; zne_theory.json parameters.ci_to_se
-Per-record intervals use $B = \FezJobOneZneBootstrap$; the job-3 grid fits, the cross-job test of the error formula and the drift null use $B = \GridFitBootstrapB$. % src: hw_summary*.json config.zne_bootstrap; design_job3.json grid_fit_bootstrap.B; hw_crossjob.json error_formula.bootstrap.B; hw_summary.json drift[*].tv_B
 
 \section{Calibration snapshots and the alpha fit}\label{app:alpha}
 % TODO: lambda subsets, leave-one-out, chi-squared; per-PUB deviations;
@@ -104,59 +24,7 @@ Per-record intervals use $B = \FezJobOneZneBootstrap$; the job-3 grid fits, the 
 \section{P-n3-M2-17 diagnostics}\label{app:pn3m217}
 % TODO: marginals, distribution, layouts; Q7.
 
-\section{Pre-registered questions}\label{app:prereg}
-%% Moved from Methods in the session 1 rewrite.
-
-The questions and decision rules fixed before job~3, with predictions on the plan calibration, are: % src: preregistration_2026-10-29.json criteria; prompts_steps6-7.md "Pre-declared criteria"
-\begin{description}
-\item[Q1] Does $\hat\alpha$ hold on a third day? Held if every record has $|P_\mathrm{sol}^\mathrm{hw} - P_\mathrm{sol}^\mathrm{pred}| \le \QOneThreshold$ at $\lambda = 1$, separately for L1 (fitted) and L2 (out-of-sample) circuits; \texttt{P-n3-M2-17} is excluded here and in Q2. % src: preregistration_2026-10-29.json criteria Q1; design_job3.json circuit_sets
-\item[Q2] All errors $\times\,\hat\alpha$ or CZ errors $\times\,\hat\alpha_{2q}$? ``Better'' if one $\lambda = 1$ RMS is lower by at least \QTwoMargin{}, else ``indistinguishable''; not decidable if the predicted difference is below \QTwoDecidableMin{}. Out of sample is primary. % src: preregistration_2026-10-29.json criteria Q2
-\item[Q3] Does the grid alone decide? Confirmed if, on \texttt{P-n3-M1-17\_L1}'s counts, the odd grid is not resolved and the gentle grid is. % src: preregistration_2026-10-29.json criteria Q3
-\item[Q4] Does the error formula predict hardware? (a) For resolved fits with predicted relative SE $\le \QFourRelSeMax$, $\mathrm{SE}_\mathrm{boot}/\mathrm{SE}_\mathrm{formula} \in [\QFourWindowLo, \QFourWindowHi]$; (b) $\mathrm{SE}_\mathrm{boot}/\mathrm{SE}_\mathrm{pred}$ declared untested; (c) on \texttt{P-n2-M1-11\_L1}, the gentle-to-rule SE ratio within \QFourCTolerancePct{}\,\% of prediction. % src: preregistration_2026-10-29.json criteria Q4 parts
-\item[Q5] Predicted ZNE statuses: matches against the expected number. Reported, not tested. % src: preregistration_2026-10-29.json criteria Q5
-% TODO(Arturo): C13 -- the notes write "n is small" for Spearman and "n = 4" for counts of fits;
-% n is the item count. This draft avoids n for counts; check Hardware does too.
-\item[Q6] Is $\alpha_r$ a property of the circuit? Reproducible if the differences from the reference job, less one shift per reference job, have $\chi^2/\mathrm{dof} \le \QSixMaxChiSqRed$, and job~3's between-circuit $\chi^2/\mathrm{dof}$ exceeds \QSixMinBetweenChiSqRed{}. % src: preregistration_2026-10-29.json criteria Q6
-\item[Q7] \texttt{P-n3-M2-17}: layout or day? A layout is at random if $\lambda = 1$ lies less than \QSevenKSigma{} standard errors above $P_\mathrm{u}$, fine if not and at most \QSevenFineThreshold{} below prediction; the pair maps to a pre-written sentence. % src: preregistration_2026-10-29.json criteria Q7
-\item[Q8] Does gentle-grid ZNE reach $n = \SubsetNMax$? Yes if \texttt{P-n4-M1-10\_r1\_L1} is resolved. % src: preregistration_2026-10-29.json criteria Q8
-\item[Q9] Does job~1's $\lambda = 1$ residual of \texttt{P-n4-M1-10\_r2} reproduce? Reported, not tested. % src: preregistration_2026-10-29.json criteria Q9
-\end{description}
-
 \section{Reproducibility}\label{app:repro}
-%% Pre-registration record and job table moved here from Methods in the session 1 rewrite.
-% TODO: package lock.
-
-\emph{Pre-registration record.}
-The file \texttt{preregistration\_2026-10-29.json} fixes the questions, decision rules, thresholds and predictions; it copies the design file \texttt{design\_job3.json}, committed earlier in \DesignCommit{}. % src: writing_scaffold.md §2 item 2; preregistration_2026-10-29.json design; git log -- paper/hardware/design_job3.json
-With the manifest, circuits, plan calibration and dry run, it was committed to the public repository in \PreregCommit{} at \PreregCommitDate{} \PreregCommitTime{} UTC; job~3 was created at \FezJobThreeCreatedDate{} \JobThreeCreatedTime{} UTC. % src: writing_scaffold.md §2 items 1-3; usage.json
-The submit script refused to submit unless the commit it ran from, a descendant of \PreregCommit{}, was on GitHub, so the pre-registration was public before submission. % src: writing_scaffold.md §2 item 4; style.md §0 (D7)
-The analysis code was frozen at \PreregCodeCommit{}, which wrote the file; the scoring code is unchanged since. % src: writing_scaffold.md §2 items 2, 6
-At scoring, the file's sha256 (\PreregShaShort{}\ldots) equalled the one recorded at submission, and the scorecard lists no deviations. % src: writing_scaffold.md §2 items 5, 7; scorecard_2026-10-29.json preregistration, deviations
-Code and data are archived at \zenodourl{}. % src: numbers_manual.tex \ZenodoDOI
-
-\emph{Jobs.}
-Table~\ref{tab:jobs} gives the job ids, times and device time. % src: hw_summary*.json; usage.json
-
-\begin{table}[h]
-\caption{Hardware jobs on ibm\_fez. Times UTC. A probe job (\FezProbeQpuSeconds{}~s) before job~1 brings the charged total to \FezTotalQpuSeconds{}~s.}
-\label{tab:jobs}
-% src: hw_summary.json, hw_summary_2026-10-28.json, hw_summary_2026-10-29.json (config);
-% hw_crossjob.json and usage.json (QPU).
-\centering
-\footnotesize
-\begin{tabular}{@{}llll@{}}
-\toprule
- & Job 1 & Job 2 & Job 3 \\
-\midrule
-Created & \FezJobOneCreatedDate{} \FezJobOneCreatedTime{} & \FezJobTwoCreatedDate{} \FezJobTwoCreatedTime{} & \FezJobThreeCreatedDate{} \FezJobThreeCreatedTime{} \\
-Ran & \FezJobOneRunDate{} \FezJobOneRunStart--\FezJobOneRunEnd{} & \FezJobTwoRunDate{} \FezJobTwoRunStart--\FezJobTwoRunEnd{} & \FezJobThreeRunDate{} \FezJobThreeRunStart--\FezJobThreeRunEnd{} \\
-QPU charged (s) & \FezJobOneQpuSeconds{} & \FezJobTwoQpuSeconds{} & \FezJobThreeQpuSeconds{} \\
-ZNE bootstrap $B$ & \FezJobOneZneBootstrap{} & \FezJobTwoZneBootstrap{} & \FezJobThreeZneBootstrap{}; grid fits \GridFitBootstrapB{} \\
-Job ID & \texttt{\FezJobOneId} & \texttt{\FezJobTwoId} & \texttt{\FezJobThreeId} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The job-2 prediction at $\hat\alpha$ was written to a file timestamped \JobTwoPredictionLeadMinutes{}~min before the job started and committed after it. % src: hw_results.md §1 "Job 2 is the test"
+% TODO: commit hashes, job ids, QPU seconds, package lock.
 
 \end{appendices}
