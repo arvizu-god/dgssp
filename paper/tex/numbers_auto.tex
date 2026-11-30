@@ -673,4 +673,45 @@
 \newcommand{\ExpRateMax}{10}% src: paper/data/zne_theory.json:parameters.exp_rate_max
 \newcommand{\CiToSe}{3.92}% src: paper/data/zne_theory.json:parameters.ci_to_se
 
-%% 643 macros.
+%% --- Methods: family, grids, gate, bootstraps, protocol ---
+\newcommand{\FamilyPNMin}{2}% src: paper/instances/family.json:policy.family_P.n_values[0]
+\newcommand{\FamilyPNMax}{6}% src: paper/instances/family.json:policy.family_P.n_values[-1]
+\newcommand{\FamilySNMin}{3}% src: paper/instances/family.json:policy.family_S.n_values[0]
+\newcommand{\FamilySNMax}{5}% src: paper/instances/family.json:policy.family_S.n_values[-1]
+\newcommand{\FamilySNegMin}{1}% src: paper/instances/family.json:policy.family_S.n_negative[0]
+\newcommand{\FamilySNegMax}{2}% src: paper/instances/family.json:policy.family_S.n_negative[-1]
+\newcommand{\FamilyMaxB}{5}% src: paper/instances/family.json:policy.max_n_sum
+\newcommand{\SubsetNMin}{2}% src: paper/instances/hardware_subset.json:policy.subset_cells.n_items[0]
+\newcommand{\SubsetNMax}{4}% src: paper/instances/hardware_subset.json:policy.subset_cells.n_items[-1]
+\newcommand{\SubsetMClassMax}{2}% src: paper/instances/hardware_subset.json:policy.subset_cells.m_classes[-1]
+\newcommand{\SubsetBackend}{fake\_marrakesh}% src: paper/instances/hardware_subset.json:backend
+\newcommand{\SimZneShots}{8192}% src: paper/data/zne_theory.json:grid_rule.shots
+\newcommand{\SimOddSevenInstances}{197}% src: paper/data/sim_summary.json:per_grid.odd7.n_instances
+\newcommand{\PlanK}{3}% src: paper/data/zne_theory.json:grid_rule.plan_k
+\newcommand{\PlanPoints}{3}% src: paper/data/zne_theory.json:grid_rule.plan_points
+\newcommand{\PlanCandidates}{1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 7}% src: paper/data/zne_theory.json:grid_rule.plan_candidates
+\newcommand{\GridOdd}{1, 3, 5}% src: paper/data/hw_summary.json:config.scales
+\newcommand{\GridGentle}{1, 1.25, 1.5}% src: paper/data/hw_summary_2026-10-28.json:config.scales
+\newcommand{\GridOddSeven}{1, 3, 5, 7}% src: paper/data/sim_zne_fake_odd7/P-n2-M1-11.json:zne_fit.nominal_scales
+\newcommand{\GridRule}{1, 2, 2.5}% src: paper/hardware/preregistration_2026-10-29.json:rule_grids.P-n2-M1-11_L1.grid
+\newcommand{\RuleGridK}{3}% src: paper/hardware/preregistration_2026-10-29.json:rule_grids.P-n2-M1-11_L1.k
+\newcommand{\ResolvabilityK}{2}% src: paper/data/hw_2026-10-25/P-n2-M1-11.json:zne_fit.resolvability_k
+\newcommand{\TvBootstrapB}{2000}% src: paper/data/hw_summary.json:drift[key=P-n2-M1-11_drift].tv_B
+\newcommand{\GridFitBootstrapB}{2000}% src: paper/hardware/design_job3.json:grid_fit_bootstrap.B
+\newcommand{\AlphaGridMin}{1}% src: paper/data/hw_alpha_exec_2026-10-25/fit.json:alphas[0]
+\newcommand{\AlphaGridMax}{8}% src: paper/data/hw_alpha_exec_2026-10-25/fit.json:alphas[-1]
+\newcommand{\AlphaErrorCap}{0.5}% src: paper/hardware/preregistration_2026-10-29.json:rule_grids.P-n2-M1-11_L1.scale_info.max_error
+\newcommand{\PreregQuestions}{9}% src: paper/hardware/preregistration_2026-10-29.json:criteria.len()
+\newcommand{\QTwoDecidableMin}{0.01}% src: paper/hardware/preregistration_2026-10-29.json:criteria[id=Q2].decidable_min_predicted_rms_difference
+\newcommand{\QSixMaxChiSqRed}{2}% src: paper/hardware/preregistration_2026-10-29.json:criteria[id=Q6].max_chi2_red_differences
+\newcommand{\QSixMinBetweenChiSqRed}{2}% src: paper/hardware/preregistration_2026-10-29.json:criteria[id=Q6].min_chi2_red_between_day3
+\newcommand{\QSevenKSigma}{2}% src: paper/hardware/preregistration_2026-10-29.json:criteria[id=Q7].random_k_sigma
+\newcommand{\QSevenFineThreshold}{0.05}% src: paper/hardware/preregistration_2026-10-29.json:criteria[id=Q7].fine_threshold
+\newcommand{\FezJobOneDriftPubs}{2}% src: paper/data/hw_summary.json:config.circuits_by_role.drift_repeat
+\newcommand{\FezJobTwoDriftPubs}{2}% src: paper/data/hw_summary_2026-10-28.json:config.circuits_by_role.drift_repeat
+\newcommand{\FezJobThreeDriftPubs}{2}% src: paper/data/hw_summary_2026-10-29.json:config.circuits_by_role.drift_repeat
+\newcommand{\FezJobOneRecords}{15}% src: paper/data/hw_summary.json:records.len()
+\newcommand{\FezJobTwoRecords}{4}% src: paper/data/hw_summary_2026-10-28.json:records.len()
+\newcommand{\FezJobThreeRecords}{10}% src: paper/hardware/design_job3.json:records.len()
+
+%% 682 macros.

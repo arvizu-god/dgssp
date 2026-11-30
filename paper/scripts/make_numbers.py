@@ -46,9 +46,9 @@ OUT = REPO / "paper" / "tex" / "numbers_auto.tex"
 
 # A path is a sequence of steps: a dict key (str), a list index (int), a filter
 # on a list of dicts (dict: every item matches), or a split of a " / "-joined
-# string (("split", i)) as written by check_claims.py. Two list steps take more
-# than one item: ("where", {...}) keeps every match, and ("min"|"max", field)
-# reduces the list to one number.
+# string (("split", i)) as written by check_claims.py. Three list steps take more
+# than one item: ("where", {...}) keeps every match, ("min"|"max", field)
+# reduces the list to one number, and ("len", None) counts its items.
 Path_ = list[Any]
 
 
@@ -144,6 +144,11 @@ def fmt_hhmmss(x: Any) -> str:
     return ":".join(m.groups())
 
 
+def fmt_grid(x: Any) -> str:
+    """A list of noise scale factors as "1, 1.25, 1.5" (braces go in the text)."""
+    return ", ".join(format(float(v), "g") for v in x)
+
+
 def fmt_date(x: Any) -> str:
     m = re.match(r"(\d{4}-\d\d-\d\d)", str(x))
     if not m:
@@ -181,6 +186,8 @@ def walk(obj: Any, path: Sequence[Any]) -> Any:
         elif isinstance(step, tuple) and step[0] in ("min", "max"):
             values = [float(x[step[1]]) for x in obj]
             obj = min(values) if step[0] == "min" else max(values)
+        elif isinstance(step, tuple) and step[0] == "len":
+            obj = len(obj)
         elif isinstance(step, dict):
             hits = [x for x in obj if all(x.get(k) == v for k, v in step.items())]
             if len(hits) != 1:
@@ -198,6 +205,8 @@ def render_path(path: Sequence[Any]) -> str:
             out += f"#{step[1]}"
         elif isinstance(step, tuple) and step[0] == "where":
             out += "[" + ",".join(f"{k}={v}" for k, v in step[1].items()) + ",*]"
+        elif isinstance(step, tuple) and step[0] == "len":
+            out += ".len()"
         elif isinstance(step, tuple):
             out += f".{step[0]}({step[1]})"
         elif isinstance(step, dict):
@@ -687,6 +696,52 @@ add("OptimalStepLimit", ZT, ["optimal_step", "limit"], F4)
 add("OptimalStepLimitShort", ZT, ["optimal_step", "limit"], F3)
 add("ExpRateMax", ZT, ["parameters", "exp_rate_max"], F0)
 add("CiToSe", ZT, ["parameters", "ci_to_se"], F2)
+
+# --- Methods (writing session 1) ---------------------------------------------
+section("Methods: family, grids, gate, bootstraps, protocol")
+FAM = "paper/instances/family.json"
+SUB = "paper/instances/hardware_subset.json"
+ODD7 = D + "sim_zne_fake_odd7/P-n2-M1-11.json"
+REC1 = D + "hw_2026-10-25/P-n2-M1-11.json"
+pol = ["policy"]
+add("FamilyPNMin", FAM, pol + ["family_P", "n_values", 0], fmt_int)
+add("FamilyPNMax", FAM, pol + ["family_P", "n_values", -1], fmt_int)
+add("FamilySNMin", FAM, pol + ["family_S", "n_values", 0], fmt_int)
+add("FamilySNMax", FAM, pol + ["family_S", "n_values", -1], fmt_int)
+add("FamilySNegMin", FAM, pol + ["family_S", "n_negative", 0], fmt_int)
+add("FamilySNegMax", FAM, pol + ["family_S", "n_negative", -1], fmt_int)
+add("FamilyMaxB", FAM, pol + ["max_n_sum"], fmt_int)
+add("SubsetNMin", SUB, pol + ["subset_cells", "n_items", 0], fmt_int)
+add("SubsetNMax", SUB, pol + ["subset_cells", "n_items", -1], fmt_int)
+add("SubsetMClassMax", SUB, pol + ["subset_cells", "m_classes", -1], fmt_str)
+add("SubsetBackend", SUB, ["backend"], fmt_str)
+add("SimZneShots", ZT, ["grid_rule", "shots"], fmt_int)
+add("SimOddSevenInstances", SIM, ["per_grid", "odd7", "n_instances"], fmt_int)
+add("PlanK", ZT, ["grid_rule", "plan_k"], F0)
+add("PlanPoints", ZT, ["grid_rule", "plan_points"], fmt_int)
+add("PlanCandidates", ZT, ["grid_rule", "plan_candidates"], fmt_grid)
+add("GridOdd", HW1, ["config", "scales"], fmt_grid)
+add("GridGentle", HW2, ["config", "scales"], fmt_grid)
+add("GridOddSeven", ODD7, ["zne_fit", "nominal_scales"], fmt_grid)
+add("GridRule", PREREG, ["rule_grids", "P-n2-M1-11_L1", "grid"], fmt_grid)
+add("RuleGridK", PREREG, ["rule_grids", "P-n2-M1-11_L1", "k"], F0)
+add("ResolvabilityK", REC1, ["zne_fit", "resolvability_k"], F0)
+add("TvBootstrapB", HW1, ["drift", {"key": "P-n2-M1-11_drift"}, "tv_B"], fmt_int)
+add("GridFitBootstrapB", DESIGN, ["grid_fit_bootstrap", "B"], fmt_int)
+add("AlphaGridMin", FIT, ["alphas", 0], F0)
+add("AlphaGridMax", FIT, ["alphas", -1], F0)
+add("AlphaErrorCap", PREREG, ["rule_grids", "P-n2-M1-11_L1", "scale_info", "max_error"], F1)
+add("PreregQuestions", PREREG, ["criteria", ("len", None)], fmt_int)
+add("QTwoDecidableMin", PREREG, ["criteria", {"id": "Q2"}, "decidable_min_predicted_rms_difference"], F2)
+add("QSixMaxChiSqRed", PREREG, ["criteria", {"id": "Q6"}, "max_chi2_red_differences"], F0)
+add("QSixMinBetweenChiSqRed", PREREG, ["criteria", {"id": "Q6"}, "min_chi2_red_between_day3"], F0)
+add("QSevenKSigma", PREREG, ["criteria", {"id": "Q7"}, "random_k_sigma"], F0)
+add("QSevenFineThreshold", PREREG, ["criteria", {"id": "Q7"}, "fine_threshold"], F2)
+for word, rel in (("One", HW1), ("Two", HW2), ("Three", HW3)):
+    add(f"FezJob{word}DriftPubs", rel, ["config", "circuits_by_role", "drift_repeat"], fmt_int)
+add("FezJobOneRecords", HW1, ["records", ("len", None)], fmt_int)
+add("FezJobTwoRecords", HW2, ["records", ("len", None)], fmt_int)
+add("FezJobThreeRecords", DESIGN, ["records", ("len", None)], fmt_int)
 
 
 # ---------------------------------------------------------------------------

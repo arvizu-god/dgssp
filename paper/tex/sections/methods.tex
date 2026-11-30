@@ -1,39 +1,229 @@
 %% Section 5 Methods -- word budget ~1200, Fig 3, Table 3 (paper_outline.md, section 5).
-%% In pipeline order (Fig 3, figures/fig_pipeline.pdf). Table 3: hardware protocol
-%% (today three files, tex/hw_table_config*.tex; writing_scaffold.md section 3, G2).
-%% Pre-registration facts that may be stated: writing_scaffold.md section 2.
+%% Session 1 rewrite (2026-11-03), after Arturo's review: four subsections
+%% (instances, metrics, error mitigation, hardware protocol), a general account
+%% for a reader who will not open the repository. Equations of the estimators are
+%% in Appendix app:zne; the pre-registered questions in app:prereg; commits, job
+%% ids and times in app:repro. Every number is a macro; every sentence with a
+%% number or a fact ends in "% src: <file> <section>". Terms: paper/notes/style.md.
 \section{Methods}\label{sec:methods}
 
+Figure~\ref{fig:pipeline} shows how an instance becomes a reported number. % src: fig_pipeline.tex
+The circuit and the signed encoding are described in Section~\ref{sec:algorithm}, and their gate counts in Section~\ref{sec:resources}. % src: paper_outline.md Part 2 §3, §4
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_pipeline}
+\caption{From instance to reported number. Each instance is transpiled once; the transpiled circuit is then folded to each noise scale factor $\lambda$. The folded circuits run on the simulator, on the calibration-scaled noise model or on the device. From the same counts we compute the scalar extrapolation, which passes through the reporting gate, the pointwise extrapolation and a Mitiq cross-check. The hardware box shows job~1 only; Table~\ref{tab:protocol} lists all three jobs.}
+% TODO(Arturo): fig_pipeline.pdf predates jobs 2-3 and the style sheet. Its hardware box
+% shows job 1 only (47 PUBs x 4096, twirling 32 x 128), the scalar box says "reported
+% only if identifiable" (the gate reports only resolved fits), and it writes P_unif and
+% P(solution). Redraw from tex/diagrams/fig_pipeline.tex in a later session, or keep
+% this caption's last sentence.
+\label{fig:pipeline}
+\end{figure}
+
 \subsection{Instances}\label{sec:methods-instances}
-% TODO: draft. Family P and S, cells, M-classes, seed; hardware subset = best cases.
+
+An instance is a list of $n$ integer items and a target $t$; the algorithm searches the $2^n$ subsets for those that sum to $t$. % src: style.md §1
+Its difficulty for the circuit depends on three numbers: the number of items $n$, the width $b$ of the sum register, and the number of solutions $M$. % src: instance_family.md §1.1-§1.3; resource_model.md (Section 4)
+We built a fixed family of \SimInstances{} instances that varies these three numbers in a controlled way (Appendix~\ref{app:family}). % src: instance_family.md §1.4; sim_summary.json n_instances
+% TODO(Arturo): C5 -- "family S" (signed instances, record prefix S-n4-...) and S the survival
+% estimate (Section 4) share a letter. Rename one (e.g. "family N" for negated items, or
+% S_surv)? Not resolved here.
+Family P has $n = \FamilyPNMin$ to \FamilyPNMax{} positive items. % src: family.json policy.family_P; instance_family.md §1.1
+Family S has $n = \FamilySNMin$ to \FamilySNMax{} items, \FamilySNegMin{} or \FamilySNegMax{} of them negative, so that the signed encoding is exercised at the same register widths. % src: family.json policy.family_S; instance_family.md §1.1, §1.2
+Item sizes are drawn uniformly up to a bound that depends on $n$, chosen so that the sum register never needs more than \FamilyMaxB{} qubits; no draw is ever rejected, so the items stay uniformly distributed. % src: instance_family.md §1.2; family.json policy.a_max_rule
+
+The target sets $M$. % src: instance_family.md §1.3
+% TODO(Arturo): C14 -- the class is written "3+" here (instance_family.md §1.3) but instance
+% ids write M3p (P-n6-M3p-00). Keep "3+" in prose and M3p only inside ids?
+For each item list we count how many subsets reach every possible sum, then draw the target from a chosen multiplicity class, $M = 0$, 1, 2 or $3{+}$. % src: instance_family.md §1.3
+An $M = 0$ target lies inside the range of reachable sums but no subset reaches it. % src: instance_family.md §1.3, §1.5
+The circuit for such a target is well formed, but its oracle marks nothing, so these instances test what error mitigation does when there is no answer to find. % src: instance_family.md §1.5
+The family has \FamilyCells{} cells, one per family, $n$ and $M$ class, with \FamilyPerCellP{} instances per cell in family P and \FamilyPerCellS{} in family S; a few cells hold fewer because fewer instances exist. % src: instance_family.md §1.1, §1.4
+Everything is drawn from one seeded generator, so the family can be rebuilt exactly. % src: instance_family.md §1.6
+Each instance runs at the iteration count $r_\mathrm{opt}$ that maximises its noiseless success probability. % src: instance_family.md §1.3
+
+All \SimInstances{} instances were simulated with the noise model of a twin of the device (\SubsetBackend{}), at \SimZneShots{} shots per circuit. % src: sim_summary.json n_instances, noise; sim_zne_fake_odd7/*.json shots; instance_family.md §2.1
+Only a small subset ran on the device. % src: instance_family.md §2
+For each cell with $n = \SubsetNMin$ to \SubsetNMax{} and $M \le \SubsetMClassMax$ we took the instance with the shallowest transpiled circuit, because a shallow circuit is the one most likely to keep a signal. % src: instance_family.md §2.1, §2.3; hardware_subset.json policy
+We added one edge instance, \texttt{S-n4-g1-M2-00}: the largest instance whose estimated success probability is still twice that of random guessing. % src: instance_family.md §2.2, §2.3
+It is also a signed instance, and it pairs with a positive instance of the same $n$, $M$ and $b$, which allows a direct comparison of the two encodings on the device. % src: instance_family.md §2.4
+Two instances, \texttt{P-n3-M1-17} and \texttt{P-n4-M1-10}, were also run at every iteration count from $r = 1$ to $r_\mathrm{opt} + 1$ (the sweep), to see whether the success probability rises with $r$ before noise takes over. % src: instance_family.md §3
+After transpilation on ibm\_fez the subset circuits have \JobOneNTwoTwoQ{} to \JobOneNFourMZeroTwoQ{} two-qubit gates. % src: hw_summary.json records[].two_q (JobOneNTwoTwoQ, JobOneNFourMZeroTwoQ)
+These are best cases, not a random sample, and some are degenerate: all items of \texttt{P-n3-M1-17} are equal. % src: paper_outline.md §1.2, §5 item 1; sweep.json instances[0].items
 
 \subsection{Metrics}\label{sec:methods-metrics}
-% TODO: draft. P(solution); signal kept; D_TV; bootstrap (B differs by use: G7).
 
-\subsection{Noise scaling}\label{sec:methods-scaling}
-% TODO: draft. Transpile once, fold the ISA circuit; the named grids.
+The main metric is the success probability $P_\mathrm{sol}$: the probability that one shot returns a subset that sums to the target. % src: style.md §1 (D3)
+It is the quantity a user of the algorithm cares about, because a returned subset is checked classically at almost no cost. % src: zne_theory.md §6
+Two reference values frame it. % src: style.md §1 (D4)
+$P_\mathrm{ideal}$ is the noiseless value, and $P_\mathrm{u} = M/2^n$ is what random guessing gives. % src: style.md §1 (D4)
+$P_\mathrm{u}$ is also what a device returns when noise has erased all information, so a value near $P_\mathrm{u}$ means that the circuit has done no search. % src: zne_theory.md §1
 
-\subsection{Scalar zero-noise extrapolation}\label{sec:methods-scalar}
-% TODO: draft. Exponential with the asymptote fixed at P_u.
+To compare instances with different $P_\mathrm{ideal}$ and $P_\mathrm{u}$ we use the signal kept,
+\begin{equation}
+  \mathrm{kept} = \frac{P_\mathrm{sol} - P_\mathrm{u}}{P_\mathrm{ideal} - P_\mathrm{u}},
+  \label{eq:kept}
+\end{equation}
+the fraction of the ideal advantage over guessing that survives the noise: one for a noiseless device, zero for a device that guesses. % src: paper_outline.md §5 item 2; style.md §2
+% TODO(Arturo): C18 -- "kept" is defined here; zne_theory.md §1 also calls e^{-c} "signal kept",
+% and "recovery" (used in Hardware) has two variants (sampled vs exact P_ideal,
+% hw_results.md §7 para 1). Which definition of recovery does the paper use?
+It is undefined when $P_\mathrm{ideal} = P_\mathrm{u}$, that is for $M = 0$ and for $M = 2^{n-1}$, where the ideal output is itself uniform. % src: hw_results.md §1 "PUBs"; instance_family.md §2.3
 
-\subsection{The reporting gate}\label{sec:methods-gate}
-% TODO: draft. Informative scale, identifiable, resolved; rule v2 after job 1
-% (changed none of the \HwFitBlocks{} hardware fit blocks).
+$P_\mathrm{sol}$ looks only at the solutions. % src: paper_outline.md §5 item 2
+For the whole output distribution we use the total-variation distance $D_\mathrm{TV}$ to the exact distribution: half the sum of the absolute differences over all $2^n$ outcomes, zero when the two agree and one when they share no outcome. % src: paper_outline.md §5 item 2
+It is the only meaningful metric for $M = 0$, where $P_\mathrm{sol}$ is zero whatever the noise, and for the pointwise extrapolation, which returns a distribution. % src: hw_results.md §2 "Pointwise"; zne_theory.md §5
 
-\subsection{Pointwise extrapolation}\label{sec:methods-pointwise}
-% TODO: draft.
+Every interval is a 95\,\% bootstrap interval. % src: hw_results.md §9.2; zne_theory.md §7 (B = 500, seed 0)
+We resample the measured counts of each circuit from a multinomial distribution, repeat the whole analysis on each resample (the extrapolation included), and take the central 95\,\% of the results; on the hardware we used $B = \FezJobOneZneBootstrap$ resamples with a fixed seed. % src: hw_2026-10-25/*.json zne_fit.B, bootstrap_seed; hw_summary*.json config.zne_bootstrap
+We quote a standard error as $\mathrm{SE}_\mathrm{boot} = (\mathrm{hi} - \mathrm{lo})/\CiToSe$, the width of a normal 95\,\% interval. % src: zne_theory.json parameters.ci_to_se; hw_results.md §9.2
 
-\subsection{Mitiq cross-check}\label{sec:methods-mitiq}
-% TODO: draft.
+\subsection{Error mitigation}\label{sec:methods-em}
 
-\subsection{Noise model and the factor alpha}\label{sec:methods-alpha}
-% TODO: draft.
+We used zero-noise extrapolation (ZNE)~\cite{giurgicatiron2020folding}: run the circuit at several amplified noise levels, fit how the result falls with the noise, and extrapolate back to zero noise. % src: zne_theory.md §1
+The equations are collected in Appendix~\ref{app:zne}. % src: this paper
 
-\subsection{Hardware protocol and pre-registration}\label{sec:methods-hardware}
-% TODO: draft. Cite commit \PreregCommit{} as a verifiable timestamp.
+\emph{Noise scaling.}
+We amplify the noise by gate folding: a gate $G$ is replaced by $G\,G^\dagger G$, which does the same thing but runs three gates, and so carries about three times the noise~\cite{giurgicatiron2020folding}. % src: zne.py fold_isa docstring
+The noise scale factor $\lambda$ is the number of two-qubit gates in the folded circuit divided by the number in the original, because two-qubit errors dominate the noise of these circuits (Section~\ref{sec:resources}). % src: zne.py fold_isa docstring, module docstring ("realised scale")
+Each instance was transpiled once, and the folds were made on the transpiled circuit, so the qubits, the routing and the gate order are the same at every $\lambda$, and the folds cannot be undone by the compiler. % src: zne.py module docstring "Transpile first, then fold"; hw_summary.json config.fold
+Folding every gate once gives $\lambda = 3$, twice gives $\lambda = 5$. % src: zne.py fold_isa docstring
+For a scale between two odd integers we fold, in addition, a randomly chosen fraction of the two-qubit gates once more, together with the same fraction of the single-qubit gates; a scale $\lambda$ between 1 and 3 folds a fraction $(\lambda - 1)/2$ of them. % src: zne.py fold_isa docstring, realised_scale
+The choice is seeded and nested: a larger scale folds every gate that a smaller one folds, plus more. % src: zne.py fold_isa docstring
+The fit uses the scale realised on the circuit, the exact ratio of gate counts, not the requested one. % src: zne.py module docstring
 
-\subsection{Use of AI tools}\label{sec:methods-ai}
+A fractional scale rests on the same assumption as an odd one: that the total noise grows in proportion to the number of noisy gates. % src: zne_theory.md §1; resource_model.md (Section 4 survival estimate)
+The survival estimate of Section~\ref{sec:resources} makes this explicit: it multiplies one factor per gate, so adding a fraction $f$ of extra two-qubit gates raises the exponent of the dominant factor by $f$, whether the extra gates come from folding every gate or from folding some of them. % src: hw_results.md §3 "A folded circuit keeps S^lambda"; resource_model.md
+Because the folded gates are chosen at random, the added noise is on average that of a typical gate, and gate twirling turns coherent errors, which a fold could partly cancel, into random ones that add up. % src: zne_theory.md §1 (twirling pushes towards depolarising); zne.py fold_isa docstring
+Folding does not amplify readout or idle errors at either kind of scale; Section~\ref{sec:simulation} discusses the bias this may cause. % src: zne_theory.md §7.4 "Hypothesis, not tested here"
+Section~\ref{sec:hardware} tests the assumption directly: one noise model describes the unfolded and the folded circuits. % src: zne_theory.md §1 "one alpha fits lambda = 1, 3, 5"; alpha_robustness.md §1
+
+\emph{The grids.}
+A grid is the set of scales at which a circuit is run. % src: style.md §2 "grids"
+The usual choice, which we call the odd grid, is $\{\GridOdd\}$: it needs only whole folds. % src: style.md §2; hw_summary.json config.scales
+It suits circuits that keep most of their signal. % src: zne_theory.md §3
+If a circuit keeps a fraction $\kappa$ of its signal at $\lambda = 1$, it keeps about $\kappa^3$ at $\lambda = 3$ and $\kappa^5$ at $\lambda = 5$, so for our deeper circuits the folded points fall to random guessing and carry no information. % src: zne_theory.md §1 (kept = e^{-c lambda}), §3
+The error analysis in Appendix~\ref{app:zne} gives the best spacing: the second scale should sit about $\OptimalStepLimitShort/c$ above the first, where $c = -\ln\kappa$ is the decay rate per unit of $\lambda$. % src: zne_theory.md §7.1; zne_theory.json optimal_step.limit
+For the rates we expected on the device this is well below $\lambda = 2$. % src: zne_theory.md §3, §7.1 table (Delta* = 0.67-1.77)
+We therefore also used a gentle grid, $\{\GridGentle\}$, whose points stay close enough to $\lambda = 1$ to keep a signal. % src: hw_results.md §2 "Gentle grid"; hw_summary_2026-10-28.json config.scales
+Three more grids appear in the results. % src: style.md §2 "grids"
+The odd7 grid $\{\GridOddSeven\}$ was run in simulation on \SimOddSevenInstances{} family-P instances. % src: sim_summary.json per_grid.odd7
+% TODO(Arturo): C7 -- the planner's sigma multiplier is k = \PlanK{} here (PLAN_K, also the job-3
+% rule grid), but hw_results.md §3 and zne_theory.md §7.5 describe the survival plan with
+% k = 2. The letter k also names MCX controls f(k), item a_k and truncation K. Which symbol
+% and which value does the paper state for the a priori survival test?
+The planned grid was chosen for each instance before the simulation, from the survival estimate: of the candidate scales $\{\PlanCandidates\}$, it keeps the longest run whose predicted signal stays \PlanK{} shot-noise standard errors above random guessing, thinned to \PlanPoints{} points, or $\{\GridPlannedFallback\}$ if only one scale passes. % src: sim_campaign.py docstring "planned", "planned_floor"; zne_theory.json grid_rule; zne_theory.md §7.5
+The rule grid, used once on the device, is the grid that the error formula predicts to give the smallest error among those expected to pass the reporting gate below. % src: zne_theory.md §7.5 "plan_scales_spacing"; preregistration_2026-10-29.json rule_grids
+
+\emph{Scalar extrapolation.}
+The scalar estimator extrapolates $P_\mathrm{sol}$ alone. % src: zne_theory.md §1
+We fit an exponential decay towards random guessing,
+\begin{equation}
+  P_\mathrm{sol}(\lambda) = P_\mathrm{u} + A\,e^{-c\lambda},
+  \label{eq:zne-exp}
+\end{equation}
+and report $P_\mathrm{sol}(0) = P_\mathrm{u} + A$. % src: zne_theory.md §1; style.md §0 (D5)
+The form is not a guess. % src: zne_theory.md §1
+If the noise acts on the measured qubits as a depolarising channel whose strength grows with $\lambda$, which is the limit that gate twirling pushes towards, then $P_\mathrm{sol}$ decays exactly like Eq.~\eqref{eq:zne-exp}. % src: zne_theory.md §1
+The asymptote is fixed at $P_\mathrm{u}$, not fitted, because a fully depolarised device guesses at random; this leaves only $A$ and $c$ to be fitted. % src: zne_theory.md §1; paper_outline.md §5 item 4
+The fit is a weighted least-squares fit, each point weighted by its binomial standard error, and the rate is capped at $c_{\max} = \ExpRateMax$. % src: zne.py fit docstring ("binomial sigma"); zne_theory.json parameters.exp_rate_max
+The extrapolation can be read as dividing the excess over random guessing at $\lambda = 1$ by the fraction $e^{-c}$ of the signal that survived; the folded points are there to measure $c$. % src: zne_theory.md §1
+As an independent check of our fit code we passed the same counts to the exponential extrapolation of Mitiq (\MitiqVersion{}), with the same asymptote and bootstrap. % src: hw_results.md §8; hw_summary.json config.packages.mitiq
+% TODO(cite): Mitiq (LaRose et al.) is not in refs.bib (writing_scaffold.md G13).
+
+\emph{Pointwise extrapolation.}
+The pointwise estimator applies the same fit to each of the $2^n$ outcome probabilities separately, with asymptote $2^{-n}$ and its own rate, and so returns a whole mitigated distribution. % src: zne_theory.md §5; paper_outline.md §5 item 6
+The extrapolated values need not be positive or sum to one, so we either set negative values to zero and renormalise, or project onto the nearest probability distribution. % src: zne.py ZNERenorm docstring ("clip", "simplex"); hw_results.md §2 "Pointwise"
+No reporting gate is applied to the individual outcomes. % src: zne_theory.md §5
+% TODO(Arturo): confirm "no gate per string" is how the pointwise code behaves; the notes
+% say the rates are per string and capped at c_max, but not whether any informativeness
+% test is applied per string.
+
+\emph{The reporting gate.}
+Extrapolation can fail without warning. % src: zne_theory.md §4
+If the folded points have fallen to random guessing, they say nothing about how fast the signal decays. % src: zne_theory.md §4
+The fit then prefers the fastest decay it is allowed, the rate runs to the cap, and the estimate becomes $P_\mathrm{u} + (P_\mathrm{sol}(1) - P_\mathrm{u})\,e^{c_{\max}}$: a number that can be far above one and that looks like a result. % src: zne_theory.md §4
+The error formula of Appendix~\ref{app:zne} shows the same thing: the error grows without bound as the signal at the last scale goes to zero. % src: zne_theory.md §2
+We therefore decide, before looking at the extrapolated value, whether a fit may be reported. % src: zne_theory.md §4 ("The gate is the condition that the chi^2 minimum in c is interior"); paper_outline.md §5 item 5
+A scale is \emph{informative} if its measured $P_\mathrm{sol}$ lies at least \ResolvabilityK{} binomial standard errors away from $P_\mathrm{u}$, on the side of the ideal. % src: style.md §2; zne.py RESOLVABILITY_K, resolved docstring
+A fit is \emph{identifiable} if at least two of its scales are informative, the minimum needed to measure a rate, and \emph{resolved} if all of them are. % src: style.md §2; paper_outline.md §5 item 5
+We report the extrapolation only for a resolved fit, together with its \emph{resolved interval}; otherwise we report the $\lambda = 1$ value, flagged with the fit's status. % src: paper_outline.md §1.2; sim_results.md §3; style.md §2
+Instances without signal ($M = 0$ and $M = 2^{n-1}$) are therefore never resolved. % src: sim_results.md §2
+The gate looks only at the measured points, so it can be checked by anyone from the counts, and the same test applied to the expected points tells in advance whether a grid can work. % src: zne_theory.md §7.5 ("expected gate"); zne.py resolved docstring
+The test is one-sided; an earlier two-sided version was replaced after job~1, and the change altered none of the \HwFitBlocks{} hardware fits (Appendix~\ref{app:rule}). % src: paper_outline.md §5 item 5; zne.py RESOLVED_RULE
+
+A resolved fit can still land slightly outside $[P_\mathrm{u}, 1]$ through shot noise. % src: hw_results.md §2 ("does not remove every unphysical one")
+Reported values and intervals are clipped to that range, so that a probability stays a probability. % src: prompts_steps6-7.md "Pre-declared criteria"; zne.py REPORT_BOUNDS
+When we compare errors, for instance a bootstrap error with the error formula, we use the unclipped bootstrap, because clipping at one shortens the interval and would make the error look smaller than it is. % src: prompts_steps6-7.md "Pre-declared criteria"
+
+\emph{The noise model and the factor $\alpha$.}
+To predict what the device should return, we simulated each circuit with a noise model built from the device's published calibration: an error rate for every gate and readout, the relaxation times $T_1$ and $T_2$, and the gate durations. % src: hw_summary*.json config.calibration_plan, calibration_exec; status_after_wp6.md item 3
+Each job has two such models: one from the calibration before submission, used for the dry run and the predictions, and one from the calibration in force while the job ran, used for comparison afterwards. % src: hw_summary*.json config.calibration_plan, calibration_exec
+A model built from calibration data need not match the device, because the calibration measures gates one at a time. % src: hw_results.md §3 ("optimistic because it ignores idling, crosstalk and leakage")
+We therefore added one free parameter, $\alpha$, which multiplies every calibrated gate, readout and reset error, each capped at \AlphaErrorCap{}, a coin flip, while $T_1$, $T_2$ and the durations stay as calibrated. % src: hw_alpha_exec_2026-10-25/fit.json what_alpha_scales; prereg rule_grids scale_info.max_error
+The calibrated model is $\alpha = 1$. % src: hw_results.md §1
+We fitted $\alpha$ once, to the $P_\mathrm{sol}$ of the first job, by minimising $\chi^2$ over a grid of simulated values from \AlphaGridMin{} to \AlphaGridMax{}, with a bootstrap interval. % src: fit.json fits.all; status_after_wp6.md item 3
+The fitted value $\hat\alpha$ was then kept fixed and used to predict the later jobs. % src: preregistration_2026-10-29.json alphas; hw_results.md §1 "Job 2 is the test"
+To ask which errors carry the excess, a second model multiplies only the two-qubit errors, by its own factor $\hat\alpha_{2q}$. % src: alpha_robustness.md §1; style.md §5
+% TODO(Arturo): C4 -- alpha_r uses r for the record, while r is the Grover iteration count;
+% "alpha_r" reads as "alpha at r iterations". Rename (alpha_rec, alpha_i)?
+To ask whether $\alpha$ belongs to the device or to the circuit, the same fit on a single record's unfolded circuit gives a per-record $\alpha_r$. % src: hw_results.md §3; preregistration_2026-10-29.json criteria Q6.data
+Since every error enters the survival estimate as one factor per gate, scaling all errors by $\alpha$ turns the estimate $S$ into about $S^\alpha$; this is how the estimate of Section~\ref{sec:resources} was used to predict which records a grid would resolve. % src: hw_results.md §3 ("scaling every error by alpha turns S into about S^alpha"); style.md §0 (D1)
+
+\subsection{Hardware protocol}\label{sec:methods-hardware}
+
+% TODO(Arturo): C19 -- the notes say "day 1/2/3" and "job 1/2/3" interchangeably. This draft
+% writes "job". Keep "day" anywhere?
+All hardware data come from three jobs on ibm\_fez, an IBM Heron device with \FezNumQubits{} qubits, run on different days (Table~\ref{tab:protocol}). % src: hw_summary*.json config; paper_outline.md §5 item 9
+Each job held all of its circuits, so they ran within minutes of each other under one calibration. % src: zne.py module docstring ("the monthly hardware run is one job"); hw_summary*.json config
+Every circuit was transpiled once at the highest optimisation level, trying routing seeds \FezSeedMin{} to \FezSeedMax{} and keeping the circuit with the best estimated survival. % src: hw_summary.json config; hw_table_config.tex "Transpilation"
+Gate twirling was on; dynamical decoupling, measurement twirling and readout mitigation were off, so that the only mitigation in the data is the one we study. % src: hw_summary*.json config; hw_table_config.tex
+Before each submission the whole job was run on the noise model of the current calibration, through the same code, to check the circuits and the analysis from end to end. % src: paper_outline.md §5 item 9; paper/hardware/jobs_dryrun_*.json
+% TODO(Arturo): C6 -- z is both the number of zero bits of the target (Section 4) and a
+% z-score (drift, Q7, Q9). Write the score as z' or "standard score" in words?
+In each job, \FezJobOneDriftPubs{} circuits were run both at the start and at the end; comparing the two copies tests whether the device drifted while the job ran. % src: hw_summary*.json config.circuits_by_role.drift_repeat; hw_results.md §6
+
+The three jobs had different purposes. % src: hw_results.md header; prompts_steps6-7.md "The design"
+Job~1 ran the whole subset and the sweep on the odd grid; it measured where the signal dies and gave the data for fitting $\alpha$. % src: hw_results.md header, §1, §3
+Job~2 ran \FezJobTwoRecords{} of those circuits again on the gentle grid, with more shots per circuit, after the prediction for each had been written down. % src: hw_results.md header, §1 "Job 2 is the test"; hw_summary_2026-10-28.json
+Job~3 re-sent \FezJobThreeRecords{} circuits of the first two jobs unchanged, on the same qubits, each on several grids. % src: prompts_steps6-7.md "The design"; design_job3.json records
+Because the circuits were identical, job~3 could separate the effect of the grid from that of the day and the qubit layout, which jobs~1 and~2 could not. % src: hw_results.md §2 "Why 'the grid decided' needs that argument"; prompts_steps6-7.md "The design"
+The three jobs used \FezTotalQpuSeconds{}~s of device time in total. % src: hw_crossjob.json qpu.total_seconds; usage.md
+
+Job~3 was pre-registered. % src: style.md §0 (D1)
+Before it ran, we wrote down \PreregQuestions{} questions, the rule that decides each one, its thresholds and the predicted outcome, together with the circuits, the calibration used for the predictions and the dry-run results. % src: writing_scaffold.md §2 items 1-2; preregistration_2026-10-29.json criteria
+The questions ask whether $\hat\alpha$ holds on a third day, which errors carry it, whether the grid alone decides if a fit is resolved, whether the error formula predicts the device's error, and whether a per-record $\alpha_r$ is a property of the circuit (Appendix~\ref{app:prereg}). % src: preregistration_2026-10-29.json criteria Q1-Q9
+This record was made public in the code repository before the job was submitted, and the submission script would not run otherwise. % src: writing_scaffold.md §2 items 1, 4; style.md §0 (D7)
+No third-party registry was used; the public commit serves as the time stamp (Appendix~\ref{app:repro}). % src: writing_scaffold.md §2 items 1, 4
+When the job was scored, the file was unchanged, and no rule was departed from. % src: writing_scaffold.md §2 items 5, 7; scorecard_2026-10-29.json preregistration, deviations
+
+\begin{table}[t]
+\caption{The three hardware jobs on ibm\_fez. Job ids, dates and device time per job are in Appendix~\ref{app:repro}.}
+\label{tab:protocol}
+% src: hw_summary.json, hw_summary_2026-10-28.json, hw_summary_2026-10-29.json (config);
+% design_job3.json (records, grids); preregistration_2026-10-29.json (rule grid).
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+ & Job 1 & Job 2 & Job 3 (pre-registered) \\
+\midrule
+Purpose & survey: where the signal dies; fit of $\alpha$ & gentle grid; out-of-sample test of $\hat\alpha$ & grid vs day vs layout; error formula; $\hat\alpha$ on a third day \\
+Circuits & subset and sweep, new layouts & from job~1, new layouts & from jobs~1 and~2, same layouts \\
+Records & \FezJobOneRecords{} & \FezJobTwoRecords{} & \FezJobThreeRecords{} \\
+Grids ($\lambda$) & odd $\{\GridOdd\}$ & gentle $\{\GridGentle\}$ & odd, gentle, rule $\{\GridRule\}$, or $\lambda = 1$ only \\
+Circuits run (drift) & \FezJobOnePubs{} (\FezJobOneDriftPubs{}) & \FezJobTwoPubs{} (\FezJobTwoDriftPubs{}) & \FezJobThreePubs{} (\FezJobThreeDriftPubs{}) \\
+Shots per circuit & \FezJobOneShots{} & \FezJobTwoShots{} & \FezJobThreeShots{} \\
+Gate twirling & \FezTwirlRandomizations{} $\times$ \FezJobOneTwirlShotsPerRandomization{} & \FezTwirlRandomizations{} $\times$ \FezJobTwoTwirlShotsPerRandomization{} & \FezTwirlRandomizations{} $\times$ \FezJobThreeTwirlShotsPerRandomization{} \\
+\midrule
+All jobs & \multicolumn{3}{p{0.69\textwidth}}{transpiled once (optimisation level \FezOptLevel{}, routing seeds \FezSeedMin--\FezSeedMax{}), folded after transpilation; no measurement twirling, no dynamical decoupling, no readout mitigation} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 % TODO(Arturo): AI-use statement. The journal asks Methods to disclose use of
 % large language models beyond copy editing. Write it yourself; nothing here.
-
-% TODO: Fig 3 (fig_pipeline), Table 3 (protocol).
+% (The former subsection heading was dropped to keep Methods at four subsections;
+% put it back as \subsection{Use of AI tools} or move it to Declarations.)
