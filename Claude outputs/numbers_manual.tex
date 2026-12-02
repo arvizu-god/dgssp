@@ -1,0 +1,218 @@
+%% numbers_manual.tex -- hand-written. Numbers that exist only in paper/notes/*.md
+%% (or only in git), each with "% src: <file> §<section>". Anything that also
+%% exists in a machine-readable file belongs in numbers_auto.tex instead
+%% (paper/scripts/make_numbers.py). Macro names: letters only.
+
+%% --- Archive -----------------------------------------------------------------
+% TODO(Arturo): at submission, replace with the version DOI of the v1.0 release.
+\newcommand{\ZenodoDOI}{10.5281/zenodo.23933951}% src: https://zenodo.org/api/records/23933951 "doi" (release v0.1-update, commit 2f51a72, 2026-11-04)
+\newcommand{\ZenodoConceptDOI}{10.5281/zenodo.23933950}% src: https://zenodo.org/api/records/23933951 "conceptdoi" (all versions)
+\newcommand{\RepoURL}{https://github.com/arvizu-god/dgssp}% src: git remote origin
+
+%% --- Pre-registration (git) --------------------------------------------------
+\newcommand{\PreregCommit}{198346d}% src: paper/notes/writing_scaffold.md §2 item 1
+\newcommand{\PreregCommitDate}{2026-10-30}% src: paper/notes/writing_scaffold.md §2 item 1 (UTC)
+\newcommand{\PreregCommitTime}{04:48:44}% src: paper/notes/writing_scaffold.md §2 item 1 (UTC)
+\newcommand{\PreregCodeCommit}{34a1d96}% src: paper/notes/writing_scaffold.md §2 item 2
+\newcommand{\PreregLeadMinutes}{10}% src: paper/notes/writing_scaffold.md §2 item 3 (commit to job creation: 10 min 17 s)
+\newcommand{\QpuRemainingBeforeJobThree}{456}% src: paper/hardware/CHECKLIST_2026-10-29.md "Estimated QPU time" line
+\newcommand{\QpuWindowEnd}{2026-11-21}% src: paper/notes/hw_results.md §5 (approximate)
+
+%% --- Resource model (fake twins, 2026-09-06 run) -----------------------------
+\newcommand{\ResCircuitsChecked}{144}% src: paper/notes/resource_model.md §10
+\newcommand{\ResRecords}{432}% src: paper/notes/resource_model.md §10
+\newcommand{\ResCells}{36}% src: paper/notes/resource_model.md §10
+\newcommand{\RoutingMin}{1.25}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\RoutingMax}{2.08}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\RoutingMedian}{1.64}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\BorrowMin}{0.63}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
+\newcommand{\BorrowMax}{1.00}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
+\newcommand{\BorrowMedian}{0.78}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
+\newcommand{\SignedDeltaMin}{\ensuremath{-}15}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedDeltaMax}{0}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedDeltaMedian}{0}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedPairs}{216}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedPhaseMin}{6}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\SignedPhaseMax}{16}% src: paper/notes/resource_model.md §10 "Signed encoding"
+\newcommand{\GuardTwoQMin}{29}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\GuardTwoQMax}{168}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\GuardCpMin}{12}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\GuardCpMax}{44}% src: paper/notes/resource_model.md §10 "Guard bit"
+\newcommand{\ItemStructureMedian}{\ensuremath{-}40}% src: paper/notes/resource_model.md §10 "Item structure"
+\newcommand{\DiffuserTakeoverBSix}{10}% src: paper/notes/resource_model.md §8 item 1 (n at b = 6)
+\newcommand{\DiffuserTakeoverBEight}{11}% src: paper/notes/resource_model.md §8 item 1 (n at b = 8)
+\newcommand{\DiffuserTakeoverBTen}{13}% src: paper/notes/resource_model.md §8 item 1 (n at b = 10)
+\newcommand{\MarrakeshMedianTwoQError}{\ensuremath{3.29\times 10^{-3}}}% src: paper/notes/resource_model.md §10 "Survival"
+
+%% --- Instance family ---------------------------------------------------------
+\newcommand{\FamilyCells}{44}% src: paper/notes/instance_family.md §1.4
+\newcommand{\FamilyFullCells}{40}% src: paper/notes/instance_family.md §1.4
+\newcommand{\FamilyFeasible}{347}% src: paper/notes/instance_family.md §2.3
+\newcommand{\FamilyInfeasible}{116}% src: paper/notes/instance_family.md §1.5
+\newcommand{\FamilySeed}{20261020}% src: paper/notes/instance_family.md §1.6
+\newcommand{\FamilyPerCellP}{20}% src: paper/notes/instance_family.md §1.1
+\newcommand{\FamilyPerCellS}{10}% src: paper/notes/instance_family.md §1.1
+\newcommand{\FamilyPerSignCount}{5}% src: paper/notes/instance_family.md §1.1 (family S: 5 per sign count, i.e. per cell of family, g, n, M-class)
+\newcommand{\SubsetSize}{10}% src: paper/notes/instance_family.md §2.3
+\newcommand{\IdealShots}{20\,000}% src: paper/notes/instance_family.md §2.1 item 4
+\newcommand{\EdgeMarginPct}{1.3}% src: paper/notes/instance_family.md §2.4
+\newcommand{\EdgePassing}{55}% src: paper/notes/instance_family.md §2.4
+\newcommand{\EdgePassingSearch}{20}% src: paper/notes/instance_family.md §2.4 (r_opt >= 2)
+
+%% --- Metric intervals (code constants; no data file stores them) -------------
+\newcommand{\MetricBootstrapB}{500}% src: paper/scripts/sim_campaign.py BOOTSTRAP_B (imported by hardware_batch.py). Checked 2026-11-22: B = 500, seed 0 reproduces metrics.solution_probability_ci and tv_to_reference of hw_2026-10-25/P-n3-M1-17 and hw_2026-10-29/P-n2-M1-11_L1 exactly; B = 2000 does not
+\newcommand{\MetricBootstrapSeed}{0}% src: paper/scripts/sim_campaign.py BOOTSTRAP_SEED (same check)
+\newcommand{\MetricConfidencePct}{95}% src: src/dgssp/metrics.py bootstrap_metric, alpha = 0.05
+
+\newcommand{\MetricPercentileLo}{2.5}% src: src/dgssp/metrics.py percentile_interval, 100 * alpha / 2 at alpha = 0.05
+\newcommand{\MetricPercentileHi}{97.5}% src: src/dgssp/metrics.py percentile_interval, 100 * (1 - alpha / 2) at alpha = 0.05
+
+%% --- Simulation grids and planner (code constants in paper/scripts/sim_campaign.py) ---
+\newcommand{\GridOddSeven}{1, 3, 5, 7}% src: paper/scripts/sim_campaign.py ODD7_SCALES
+\newcommand{\GridOddSevenMaxN}{4}% src: paper/scripts/sim_campaign.py ODD7_MAX_N (family P only, ODD7_FAMILY)
+\newcommand{\GridPathology}{1, 1.5, 2}% src: paper/scripts/sim_campaign.py PATHOLOGY_GRID
+\newcommand{\PlanCandidates}{1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 7}% src: paper/scripts/sim_campaign.py PLAN_CANDIDATES
+\newcommand{\PlanK}{3}% src: paper/scripts/sim_campaign.py PLAN_K
+\newcommand{\PlanPoints}{3}% src: paper/scripts/sim_campaign.py PLAN_POINTS
+\newcommand{\SimZneShots}{8192}% src: paper/scripts/sim_campaign.py ZNE_SHOTS (shots per scale)
+\newcommand{\SimPlannedFloorTotal}{277}% src: count of paper/data/sim_zne_fake_planned/*.json with metrics.campaign.grid_source == "planned_floor" (counted 2026-11-22; no summary field stores it)
+\newcommand{\SimPlannedFloorNoSignal}{123}% src: same count restricted to M = 0 (116) or p_uniform = 1/2 (7)
+\newcommand{\SimPlannedFloorSignal}{154}% src: same count restricted to M > 0 and p_uniform != 1/2
+\newcommand{\SimPlannedOnGrid}{186}% src: count with grid_source == "planned"
+
+%% --- Scalar ZNE: is the large-lambda limit P_u? (job 1, odd grid) --------------
+\newcommand{\FoldedPointsNThreePlus}{20}% src: paper/notes/hw_results.md §3 ("the 20 folded n >= 3 points"); records with n >= 3 and M > 0, lambda = 3 and 5. Recounted 2026-11-22 from paper/data/hw_2026-10-25/*.json counts
+\newcommand{\FoldedPointsAtRandom}{18}% src: paper/notes/hw_results.md §? table row 8 (all but the two exceptions); recount 2026-11-22: 18 of 20 with |z| <= 2.27, z = (P - P_u)/sigma, sigma from the smoothed binomial proportion
+\newcommand{\FoldedPointsAtRandomMaxZ}{2.3}% src: paper/notes/hw_results.md table row 8 ("|z| <= 2.3 vs P_uniform"); recount max |z| = 2.27 (P-n4-M1-10_r2, lambda = 5)
+\newcommand{\NThreeROneLambdaThreeZ}{5.2}% src: paper/notes/hw_results.md table row 8 (P-n3-M1-17_r1 at lambda = 3, z = 5.2); recount 5.23
+
+%% --- Reporting gate: rule v1 -> v2 in simulation -------------------------------
+\newcommand{\SimFitsTotal}{1123}% src: paper/data/sim_per_instance.csv (rows: odd 463 + planned 463 + odd7 197)
+\newcommand{\SimRuleVTwoChanged}{27}% src: paper/data/sim_per_instance.csv rows with reported_source != reported_source_v1 (counted 2026-11-24); all 27 go from "extrapolation" (v1) to "min_scale" (v2)
+
+%% --- Hardware protocol ------------------------------------------------------------
+\newcommand{\OpenPlanSeconds}{600}% src: paper/hardware/account_facts.md §1 (usage_limit_seconds, rolling window)
+\newcommand{\ScaledErrorMax}{0.5}% src: src/dgssp/backends.py SCALED_ERROR_MAX (cap on alpha-scaled errors)
+\newcommand{\ProbePubs}{2}% src: paper/hardware/probe_2026-10-25.json:pubs (manifest PUBs 0 and 20: the shortest and the longest circuit of job 1)
+\newcommand{\JobTwoPredictionStamp}{01:04:36}% src: paper/notes/hw_results.md §1 ("prediction file 01:04:36 UTC, job start 01:18:35 UTC")
+\newcommand{\JobTwoPredictionCommit}{09b9c46}% src: paper/notes/hw_results.md §1 ("09b9c46 is 01:32 UTC, after the job started")
+\newcommand{\DriftMinGap}{0.25}% src: paper/hardware/manifest_*.json:settings.drift_check ("ideal P_sol exceeds P_uniform by >= 0.25")
+\newcommand{\PreregQuestions}{9}% src: paper/hardware/preregistration_2026-10-29.md, questions table (Q1-Q9)
+\newcommand{\PreregTested}{7}% src: same table, column "Tested" = yes for Q1-Q4, Q6-Q8; Q5 and Q9 "reported"
+
+%% --- Hardware: derived in notes only -----------------------------------------
+\newcommand{\JobTwoRecoveryNTwo}{0.95}% src: paper/notes/hw_results.md §2 table "Recovery on gentle grid"
+\newcommand{\JobTwoRecoveryNThreeROne}{0.89}% src: paper/notes/hw_results.md §2 table
+\newcommand{\JobTwoRecoveryNThree}{0.82}% src: paper/notes/hw_results.md §2 table
+\newcommand{\HwFitBlocks}{75}% src: paper/notes/paper_outline.md §5 item 5 (rule v2 changed none of them). Checked 2026-11-24: paper/data/hw_2026-10-25/*.json hold 75 blocks with resolved/identifiable and no resolved_rule stamp (15 records x [4 metrics.zne_fits + zne_fit]); v2 re-derived from observed/shots reproduces all 75 flag pairs
+\newcommand{\JobTwoPredictionLeadMinutes}{14}% src: paper/notes/hw_results.md §1 (file stamp 01:04:36, job start 01:18:35 UTC)
+
+%% --- Simulation: per-n and Mitiq numbers stated only in notes ----------------
+\newcommand{\SimOddMedianBiasStrict}{\ensuremath{-}0.77}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimOddMedianBiasRelaxed}{\ensuremath{-}0.76}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRelaxedMedianBias}{\ensuremath{-}0.34}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRelaxedOutOfRange}{26}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRawMedianBias}{\ensuremath{-}0.17}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRawOutOfRange}{71}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimRawMeanBias}{\ensuremath{+}16.7}% src: paper/notes/hw_results.md §7 ¶3
+\newcommand{\SimMitiqDiffOdd}{0.016}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDiffPlanned}{0.061}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqResolvedOdd}{41}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqResolvedPlanned}{186}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedPlanned}{154}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedErrorPlanned}{0.86}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedOutOfRangePlanned}{47}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedOdd}{299}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedErrorOdd}{0.69}% src: paper/notes/hw_results.md §8
+\newcommand{\SimMitiqDeclinedOutOfRangeOdd}{40}% src: paper/notes/hw_results.md §8
+\newcommand{\SimSweepNThreeNoisyPeak}{0.560}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNThreeZneROne}{0.736}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNThreeZneRTwo}{0.922}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNThreeZneRThree}{0.412}% src: paper/notes/hw_results.md §7 ¶6
+\newcommand{\SimSweepNFourZneROne}{0.437}% src: paper/notes/hw_results.md §7 ¶6
+
+%% --- ZNE theory stated in notes ----------------------------------------------
+\newcommand{\RelSeFormulaLow}{0.3}% src: paper/notes/zne_theory.md §7.2 (formula runs low above this relative SE)
+
+%% --- Out of scope (future work, one sentence) ------------------------------
+\newcommand{\TruncKThreeTwoQSavingPct}{22}% src: paper/notes/future_work.md "Rotation truncation"
+\newcommand{\TruncKThreeIdealLossPct}{6}% src: paper/notes/future_work.md "Rotation truncation"
+
+%% --- Simulation, Sect. 6.1-6.2: counts and medians over sim_per_instance.csv (session 2) ---
+%% Rule 1: counted or medianed from existing columns of paper/data/sim_per_instance.csv
+%% (rule v2 columns, no _v1), 2026-11-24. "With signal" = signal_direction != 0.
+%% "On grid" = grid == planned and grid_source == planned; "fallback" = grid_source ==
+%% planned_floor (the fallback grid {1, 1.5, 2}). Recovery R = (zne_scalar_reported -
+%% zne_lambda1) / (p_ideal_exact - zne_lambda1), exact ideal; medians half-up to 3 dp.
+\newcommand{\SimWithSignalNTwo}{20}% src: count/median over sim_per_instance.csv: rows grid=odd, n_items=2, signal_direction!=0 (same count on planned)
+\newcommand{\SimOddIdentifiableCountNTwo}{20}% src: count/median over sim_per_instance.csv: grid=odd, n_items=2, signal_direction!=0, identifiable
+\newcommand{\SimOddResolvedCountNTwo}{11}% src: count/median over sim_per_instance.csv: grid=odd, n_items=2, signal_direction!=0, resolved
+\newcommand{\SimOnGridCountNTwo}{20}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned, n_items=2, signal_direction!=0
+\newcommand{\SimOnGridResolvedCountNTwo}{20}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimOnGridIdentifiableCountNTwo}{20}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimRecPlannedResolvedNTwo}{0.854}% src: count/median over sim_per_instance.csv: median R over grid=planned (planned and fallback grids), n_items=2, signal_direction!=0, resolved
+\newcommand{\SimRecOnGridNTwo}{0.854}% src: count/median over sim_per_instance.csv: median R over grid_source=planned, n_items=2, signal_direction!=0
+\newcommand{\SimRecOddNTwo}{0.589}% src: count/median over sim_per_instance.csv: median R over grid=odd, n_items=2, signal_direction!=0
+\newcommand{\SimOddSevenWithSignalNTwo}{20}% src: count/median over sim_per_instance.csv: grid=odd7, n_items=2, signal_direction!=0
+\newcommand{\SimOddSevenResolvedCountNTwo}{6}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimWithSignalNThree}{80}% src: count/median over sim_per_instance.csv: rows grid=odd, n_items=3, signal_direction!=0 (same count on planned)
+\newcommand{\SimOddIdentifiableCountNThree}{62}% src: count/median over sim_per_instance.csv: grid=odd, n_items=3, signal_direction!=0, identifiable
+\newcommand{\SimOddResolvedCountNThree}{22}% src: count/median over sim_per_instance.csv: grid=odd, n_items=3, signal_direction!=0, resolved
+\newcommand{\SimOnGridCountNThree}{80}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned, n_items=3, signal_direction!=0
+\newcommand{\SimOnGridResolvedCountNThree}{78}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimOnGridIdentifiableCountNThree}{80}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimRecPlannedResolvedNThree}{0.890}% src: count/median over sim_per_instance.csv: median R over grid=planned (planned and fallback grids), n_items=3, signal_direction!=0, resolved
+\newcommand{\SimRecOnGridNThree}{0.886}% src: count/median over sim_per_instance.csv: median R over grid_source=planned, n_items=3, signal_direction!=0
+\newcommand{\SimRecOddNThree}{0.000}% src: count/median over sim_per_instance.csv: median R over grid=odd, n_items=3, signal_direction!=0
+\newcommand{\SimOddSevenWithSignalNThree}{50}% src: count/median over sim_per_instance.csv: grid=odd7, n_items=3, signal_direction!=0
+\newcommand{\SimOddSevenResolvedCountNThree}{6}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimWithSignalNFour}{90}% src: count/median over sim_per_instance.csv: rows grid=odd, n_items=4, signal_direction!=0 (same count on planned)
+\newcommand{\SimOddIdentifiableCountNFour}{35}% src: count/median over sim_per_instance.csv: grid=odd, n_items=4, signal_direction!=0, identifiable
+\newcommand{\SimOddResolvedCountNFour}{5}% src: count/median over sim_per_instance.csv: grid=odd, n_items=4, signal_direction!=0, resolved
+\newcommand{\SimOnGridCountNFour}{66}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned, n_items=4, signal_direction!=0
+\newcommand{\SimOnGridResolvedCountNFour}{63}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimOnGridIdentifiableCountNFour}{66}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimFallbackCountNFour}{24}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned_floor, n_items=4, signal_direction!=0
+\newcommand{\SimFallbackResolvedCountNFour}{2}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimFallbackIdentifiableCountNFour}{11}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimRecPlannedResolvedNFour}{0.707}% src: count/median over sim_per_instance.csv: median R over grid=planned (planned and fallback grids), n_items=4, signal_direction!=0, resolved
+\newcommand{\SimRecOnGridNFour}{0.698}% src: count/median over sim_per_instance.csv: median R over grid_source=planned, n_items=4, signal_direction!=0
+\newcommand{\SimRecOddNFour}{0.000}% src: count/median over sim_per_instance.csv: median R over grid=odd, n_items=4, signal_direction!=0
+\newcommand{\SimRecFallbackNFour}{0.000}% src: count/median over sim_per_instance.csv: median R over grid_source=planned_floor, n_items=4, signal_direction!=0
+\newcommand{\SimOddSevenWithSignalNFour}{60}% src: count/median over sim_per_instance.csv: grid=odd7, n_items=4, signal_direction!=0
+\newcommand{\SimOddSevenResolvedCountNFour}{1}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimWithSignalNFive}{90}% src: count/median over sim_per_instance.csv: rows grid=odd, n_items=5, signal_direction!=0 (same count on planned)
+\newcommand{\SimOddIdentifiableCountNFive}{13}% src: count/median over sim_per_instance.csv: grid=odd, n_items=5, signal_direction!=0, identifiable
+\newcommand{\SimOddResolvedCountNFive}{1}% src: count/median over sim_per_instance.csv: grid=odd, n_items=5, signal_direction!=0, resolved
+\newcommand{\SimOnGridCountNFive}{8}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned, n_items=5, signal_direction!=0
+\newcommand{\SimOnGridResolvedCountNFive}{7}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimOnGridIdentifiableCountNFive}{8}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimFallbackCountNFive}{82}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned_floor, n_items=5, signal_direction!=0
+\newcommand{\SimFallbackResolvedCountNFive}{4}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimFallbackIdentifiableCountNFive}{32}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimRecPlannedResolvedNFive}{0.543}% src: count/median over sim_per_instance.csv: median R over grid=planned (planned and fallback grids), n_items=5, signal_direction!=0, resolved
+\newcommand{\SimRecOnGridNFive}{0.627}% src: count/median over sim_per_instance.csv: median R over grid_source=planned, n_items=5, signal_direction!=0
+\newcommand{\SimRecOddNFive}{0.000}% src: count/median over sim_per_instance.csv: median R over grid=odd, n_items=5, signal_direction!=0
+\newcommand{\SimRecFallbackNFive}{0.000}% src: count/median over sim_per_instance.csv: median R over grid_source=planned_floor, n_items=5, signal_direction!=0
+\newcommand{\SimWithSignalNSix}{60}% src: count/median over sim_per_instance.csv: rows grid=odd, n_items=6, signal_direction!=0 (same count on planned)
+\newcommand{\SimOddIdentifiableCountNSix}{10}% src: count/median over sim_per_instance.csv: grid=odd, n_items=6, signal_direction!=0, identifiable
+\newcommand{\SimOddResolvedCountNSix}{2}% src: count/median over sim_per_instance.csv: grid=odd, n_items=6, signal_direction!=0, resolved
+\newcommand{\SimOnGridCountNSix}{12}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned, n_items=6, signal_direction!=0
+\newcommand{\SimOnGridResolvedCountNSix}{9}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimOnGridIdentifiableCountNSix}{12}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimFallbackCountNSix}{48}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned_floor, n_items=6, signal_direction!=0
+\newcommand{\SimFallbackResolvedCountNSix}{3}% src: count/median over sim_per_instance.csv: same rows, resolved
+\newcommand{\SimFallbackIdentifiableCountNSix}{9}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimRecPlannedResolvedNSix}{0.684}% src: count/median over sim_per_instance.csv: median R over grid=planned (planned and fallback grids), n_items=6, signal_direction!=0, resolved
+\newcommand{\SimRecOnGridNSix}{0.684}% src: count/median over sim_per_instance.csv: median R over grid_source=planned, n_items=6, signal_direction!=0
+\newcommand{\SimRecOddNSix}{0.000}% src: count/median over sim_per_instance.csv: median R over grid=odd, n_items=6, signal_direction!=0
+\newcommand{\SimRecFallbackNSix}{0.000}% src: count/median over sim_per_instance.csv: median R over grid_source=planned_floor, n_items=6, signal_direction!=0
+\newcommand{\SimOnGridResolved}{177}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned, signal_direction!=0, resolved (all n)
+\newcommand{\SimOnGridIdentifiable}{186}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimFallbackResolved}{9}% src: count/median over sim_per_instance.csv: grid=planned, grid_source=planned_floor, signal_direction!=0, resolved (all n)
+\newcommand{\SimFallbackIdentifiable}{52}% src: count/median over sim_per_instance.csv: same rows, identifiable
+\newcommand{\SimRecResolvedOdd}{0.819}% src: count/median over sim_per_instance.csv: median R over grid=odd, signal_direction!=0, resolved (all n)
+\newcommand{\SimRecResolvedOddSeven}{0.888}% src: count/median over sim_per_instance.csv: median R over grid=odd7, signal_direction!=0, resolved (all n)
+\newcommand{\SimRecResolvedPlanned}{0.815}% src: count/median over sim_per_instance.csv: median R over grid=planned, signal_direction!=0, resolved (all n)
+\newcommand{\SimPlannedThreePoint}{168}% src: count/median over sim_per_instance.csv: grid_source=planned rows whose scales list has 3 entries
+\newcommand{\SimPlannedTwoPoint}{18}% src: count/median over sim_per_instance.csv: grid_source=planned rows whose scales list has 2 entries

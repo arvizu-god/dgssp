@@ -872,9 +872,7 @@ def make_figure(
     ax_a.set_ylim(0.5, 6.5)
     ax_b.set_ylim(0.0, 6.0)
     ax_a.set_ylabel(r"$\alpha_r$ (per-record fit)")
-    ax_b.set_ylabel(r"exponent $\ln(\mathrm{kept}) / \ln S$")
-    ax_a.set_title("(a)", loc="left")
-    ax_b.set_title("(b)", loc="left")
+    ax_b.set_ylabel(r"exponent $\ln(\mathrm{kept}) / \ln S_{\mathrm{surv}}$")
     ax_b.legend(*ax_a.get_legend_handles_labels(), loc="upper left", fontsize=6.0, ncol=2)
     return save_figure(fig, FIGURE, directory=directory)
 

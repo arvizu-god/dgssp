@@ -69,6 +69,10 @@ OKABE_ITO = {
     "grey": "#7F7F7F",
 }
 
+#: Okabe & Ito (2008) categorical order, for series with no registered style.
+OKABE_ITO_CYCLE: list[str] = ["#E69F00", "#56B4E9", "#009E73", "#F0E442",
+                              "#0072B2", "#D55E00", "#CC79A7", "#000000"]
+
 
 @dataclass(frozen=True)
 class SeriesStyle:
@@ -368,9 +372,13 @@ def backend_style(name: str) -> SeriesStyle:
 
 #: rcParams applied by :func:`apply_style`.
 PAPER_RCPARAMS: dict[str, Any] = {
-    # Fonts: a serif body to match the journal, at final print size.
+    # Fonts: Computer Modern, to match the paper body, at final print size.
+    # cmr10 ships with matplotlib; no usetex. Axes carry no titles (the
+    # caption carries that text).
     "font.family": "serif",
-    "font.serif": ["DejaVu Serif", "Times New Roman", "Times", "serif"],
+    "font.serif": ["cmr10"],
+    "axes.formatter.use_mathtext": True,
+    "axes.unicode_minus": False,
     "font.size": 8,
     "axes.titlesize": 8,
     "axes.labelsize": 8,
@@ -378,7 +386,7 @@ PAPER_RCPARAMS: dict[str, Any] = {
     "ytick.labelsize": 7,
     "legend.fontsize": 7,
     "figure.titlesize": 9,
-    "mathtext.fontset": "dejavuserif",
+    "mathtext.fontset": "cm",
     # Lines and markers: thin enough for a 3.35 in column.
     "lines.linewidth": 1.2,
     "lines.markersize": 4.0,
@@ -389,7 +397,7 @@ PAPER_RCPARAMS: dict[str, Any] = {
     "axes.axisbelow": True,
     "axes.spines.top": False,
     "axes.spines.right": False,
-    "axes.prop_cycle": cycler(color=[s.color for s in EXECUTORS.values()]),
+    "axes.prop_cycle": cycler(color=OKABE_ITO_CYCLE),
     "grid.linewidth": 0.5,
     "grid.alpha": 0.3,
     "grid.color": OKABE_ITO["grey"],

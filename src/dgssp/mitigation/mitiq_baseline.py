@@ -224,9 +224,11 @@ def mitiq_extrapolate(
     Returns
     -------
     float
-        The extrapolated value, or ``nan`` if Mitiq's fit fails (e.g.
-        ``ExpFactory``'s log-linear fit meeting a value on the wrong side of
-        the asymptote).  Not clipped.
+        The extrapolated value, or ``nan`` if Mitiq raises during the fit.
+        Not clipped.  A value on the wrong side of the asymptote does *not*
+        make ``ExpFactory`` fail: Mitiq (1.1.0) raises
+        ``sign * (y - asymptote)`` to a floor ``eps`` (1e-6) before the
+        log-linear fit, so such a point enters the fit with a tiny weight.
 
     Raises
     ------

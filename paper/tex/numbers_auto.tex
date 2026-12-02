@@ -141,6 +141,8 @@
 \newcommand{\EplgRatioDayThree}{2.11}% src: paper/data/scorecard_2026-10-29.json:reported_untested.layer_fidelity.day_3.ratio_eplg_to_device_cz
 \newcommand{\MedianCzDayThree}{\ensuremath{2.43\times 10^{-3}}}% src: paper/data/scorecard_2026-10-29.json:reported_untested.layer_fidelity.day_3.device_cz_median
 \newcommand{\LfAgeHoursDayThree}{9.4}% src: paper/data/scorecard_2026-10-29.json:reported_untested.layer_fidelity.day_3.lf_age_at_run_h
+\newcommand{\EplgChainRatioDayOne}{1.43}% src: paper/data/alpha_robustness.json:layered.days["2026-10-25"].ratio_eplg_to_chain_isolated_process
+\newcommand{\EplgChainRatioDayTwo}{1.49}% src: paper/data/alpha_robustness.json:layered.days["2026-10-28"].ratio_eplg_to_chain_isolated_process
 
 %% --- Job 1, odd grid, per record (lambda = 1 unless stated) ---
 \newcommand{\JobOneNTwoTwoQ}{71}% src: paper/data/hw_summary.json:records[key=P-n2-M1-11].two_q_count
@@ -311,6 +313,13 @@
 \newcommand{\JobOneDriftNTwoP}{0.50}% src: paper/data/hw_summary.json:drift[0].tv_p_value
 \newcommand{\JobOneDriftNThreeMTwoZ}{0.00}% src: paper/data/hw_summary.json:drift[1].z
 \newcommand{\JobOneDriftNThreeMTwoP}{0.78}% src: paper/data/hw_summary.json:drift[1].tv_p_value
+\newcommand{\JobOneNTwoPu}{0.250}% src: paper/data/hw_summary.json:records[key=P-n2-M1-11].p_uniform
+\newcommand{\JobOneNThreePu}{0.125}% src: paper/data/hw_summary.json:records[key=P-n3-M1-17].p_uniform
+\newcommand{\JobOneNThreeMTwoPu}{0.250}% src: paper/data/hw_summary.json:records[key=P-n3-M2-17].p_uniform
+\newcommand{\JobOneNFourPu}{0.0625}% src: paper/data/hw_summary.json:records[key=P-n4-M1-10].p_uniform
+\newcommand{\JobOneNFourMTwoPu}{0.125}% src: paper/data/hw_summary.json:records[key=P-n4-M2-02].p_uniform
+\newcommand{\JobOneNThreeMTwoLambdaThree}{0.243}% src: paper/data/hw_summary.json:records[key=P-n3-M2-17].detail.hardware[1]
+\newcommand{\JobOneNThreeMTwoLambdaFive}{0.243}% src: paper/data/hw_summary.json:records[key=P-n3-M2-17].detail.hardware[2]
 \newcommand{\JobOneModelDevAllPubs}{\ensuremath{-}0.115}% src: paper/data/hw_summary.json:model_vs_hardware.p_solution.alpha_1.all.mean_signed
 \newcommand{\JobOneModelPubsWithSignal}{35}% src: paper/data/hw_summary.json:model_vs_hardware.p_solution.alpha_1.all.n
 \newcommand{\JobOneModelPubsBelow}{32}% src: paper/data/hw_summary.json:model_vs_hardware.p_solution.alpha_1.all.n_negative
@@ -359,6 +368,15 @@
 \newcommand{\JobTwoDriftNThreeMTwoZ}{0.31}% src: paper/data/hw_summary_2026-10-28.json:drift[1].z
 \newcommand{\JobTwoDriftNThreeMTwoP}{0.36}% src: paper/data/hw_summary_2026-10-28.json:drift[1].tv_p_value
 \newcommand{\JobTwoModelDevAllPubs}{\ensuremath{-}0.275}% src: paper/data/hw_summary_2026-10-28.json:model_vs_hardware.p_solution.alpha_1.all.mean_signed
+\newcommand{\JobTwoNTwoTvRaw}{0.354}% src: paper/data/hw_summary_2026-10-28.json:records[key=P-n2-M1-11].tv_raw
+\newcommand{\JobTwoNTwoTvClip}{0.052}% src: paper/data/hw_summary_2026-10-28.json:records[key=P-n2-M1-11].tv_pointwise_clip
+\newcommand{\JobTwoNThreeTvRaw}{0.698}% src: paper/data/hw_summary_2026-10-28.json:records[key=P-n3-M1-17].tv_raw
+\newcommand{\JobTwoNThreeTvClip}{0.157}% src: paper/data/hw_summary_2026-10-28.json:records[key=P-n3-M1-17].tv_pointwise_clip
+\newcommand{\JobTwoNThreeROneTvRaw}{0.452}% src: paper/data/hw_summary_2026-10-28.json:records[key=P-n3-M1-17_r1].tv_raw
+\newcommand{\JobTwoNThreeROneTvClip}{0.090}% src: paper/data/hw_summary_2026-10-28.json:records[key=P-n3-M1-17_r1].tv_pointwise_clip
+\newcommand{\SurvivalJobTwoAgreementAlphaOne}{3}% src: paper/data/hw_summary_2026-10-28.json:survival.identifiable_agreement.alpha_1.agree
+\newcommand{\SurvivalJobTwoAgreementAlphaHat}{3}% src: paper/data/hw_summary_2026-10-28.json:survival.identifiable_agreement.alpha_hat.agree
+\newcommand{\SurvivalJobTwoRecords}{4}% src: paper/data/hw_summary_2026-10-28.json:survival.identifiable_agreement.alpha_1.of
 
 %% --- Recomputed by check_claims.py (pre-rounded tokens) ---
 \newcommand{\JobOneMitiqDiffNTwo}{0.010}% src: paper/data/claims_check.json:claims[id=R1a].recomputed#0
@@ -618,6 +636,15 @@
 \newcommand{\PostHocQSixBetweenChiSqRed}{31.39}% src: paper/data/hw_crossjob.json:post_hoc.q6.without_records_on_candidates.chi2_red_between_day3
 \newcommand{\PostHocNTwoLTwoDeviation}{\ensuremath{-}0.350}% src: paper/data/hw_crossjob.json:post_hoc.deviations_all.P-n2-M1-11_L2
 \newcommand{\PostHocNTwoLTwoDayTwoDeviation}{\ensuremath{+}0.007}% src: paper/data/hw_crossjob.json:post_hoc.same_qubits_on_day_2.P-n2-M1-11_L2_deviation
+\newcommand{\PostHocBelowCount}{4}% src: paper/data/hw_crossjob.json:post_hoc.below_prediction
+\newcommand{\PostHocAboveCount}{6}% src: paper/data/hw_crossjob.json:post_hoc.at_or_above_prediction
+\newcommand{\PostHocQubitA}{90}% src: paper/data/hw_crossjob.json:post_hoc.qubits_in_every_below_and_no_above[0]
+\newcommand{\PostHocQubitB}{91}% src: paper/data/hw_crossjob.json:post_hoc.qubits_in_every_below_and_no_above[1]
+\newcommand{\PostHocQubitC}{92}% src: paper/data/hw_crossjob.json:post_hoc.qubits_in_every_below_and_no_above[2]
+\newcommand{\PostHocCzA}{0.0022}% src: paper/data/hw_crossjob.json:post_hoc.calibration_of_candidates["2026-10-29"].cz["90-91"]
+\newcommand{\PostHocCzB}{0.0019}% src: paper/data/hw_crossjob.json:post_hoc.calibration_of_candidates["2026-10-29"].cz["91-92"]
+\newcommand{\PostHocCzC}{0.0028}% src: paper/data/hw_crossjob.json:post_hoc.calibration_of_candidates["2026-10-29"].cz["91-98"]
+\newcommand{\PostHocCzMedian}{0.0024}% src: paper/data/hw_crossjob.json:post_hoc.calibration_of_candidates["2026-10-29"].device_cz_median
 \newcommand{\AlphaRDayThreeNTwo}{2.35}% src: paper/data/scorecard_2026-10-29.json:questions.Q6.rows[key=P-n2-M1-11_L1].alpha_day3
 \newcommand{\AlphaRDayThreeNTwoDiff}{\ensuremath{-}0.68}% src: paper/data/scorecard_2026-10-29.json:questions.Q6.rows[key=P-n2-M1-11_L1].difference
 
@@ -649,14 +676,14 @@
 \newcommand{\SimPlannedRecoveryN}{347}% src: paper/data/sim_summary.json:per_grid.planned.signal_recovery_n
 \newcommand{\SimPlannedMZeroInstances}{116}% src: paper/data/sim_summary.json:per_grid.planned.pathology.n_m0
 \newcommand{\SimPlannedMZeroTvRaw}{0.023}% src: paper/data/sim_summary.json:per_grid.planned.pathology.median_tv_lambda1
-\newcommand{\SimPlannedMZeroTvClip}{0.86}% src: paper/data/sim_summary.json:per_grid.planned.pathology.median_tv_clip
+\newcommand{\SimPlannedMZeroTvClip}{0.861}% src: paper/data/sim_summary.json:per_grid.planned.pathology.median_tv_clip
 \newcommand{\SimPlannedMZeroTvSimplex}{0.9375}% src: paper/data/sim_summary.json:per_grid.planned.pathology.median_tv_simplex
 \newcommand{\SimOddWithSignal}{340}% src: paper/data/sim_summary.json:per_grid.odd.n_with_signal
 \newcommand{\SimOddRecoveryPooled}{0.00}% src: paper/data/sim_summary.json:per_grid.odd.signal_recovery_median
 \newcommand{\SimOddRecoveryN}{347}% src: paper/data/sim_summary.json:per_grid.odd.signal_recovery_n
 \newcommand{\SimOddMZeroInstances}{116}% src: paper/data/sim_summary.json:per_grid.odd.pathology.n_m0
 \newcommand{\SimOddMZeroTvRaw}{0.023}% src: paper/data/sim_summary.json:per_grid.odd.pathology.median_tv_lambda1
-\newcommand{\SimOddMZeroTvClip}{0.86}% src: paper/data/sim_summary.json:per_grid.odd.pathology.median_tv_clip
+\newcommand{\SimOddMZeroTvClip}{0.861}% src: paper/data/sim_summary.json:per_grid.odd.pathology.median_tv_clip
 \newcommand{\SimOddMZeroTvSimplex}{0.9375}% src: paper/data/sim_summary.json:per_grid.odd.pathology.median_tv_simplex
 \newcommand{\SimModelExpMedianError}{0.113}% src: paper/data/sim_summary.json:models[grid=odd7,method=exponential].median_abs_error
 \newcommand{\SimModelExpUsed}{75}% src: paper/data/sim_summary.json:models[grid=odd7,method=exponential].n_used
@@ -703,6 +730,36 @@
 \newcommand{\SimResolvedBiasPlannedNSix}{\ensuremath{-}0.187}% src: paper/data/zne_theory.json:simulation_se.planned.by_n["6"].median_bias
 \newcommand{\SimCoveragePctPlannedNSix}{67}% src: paper/data/zne_theory.json:simulation_se.planned.by_n["6"].coverage_bootstrap
 
+%% --- Simulation: pointwise ZNE at M = 0 (zne_theory.json:pointwise_m0) ---
+\newcommand{\SimOddMZeroAnyCap}{100}% src: paper/data/zne_theory.json:pointwise_m0.odd.tv_clip_any_cap.n
+\newcommand{\SimOddMZeroTvClipAnyCap}{0.869}% src: paper/data/zne_theory.json:pointwise_m0.odd.tv_clip_any_cap.median
+\newcommand{\SimOddMZeroTvClipNoCap}{0.028}% src: paper/data/zne_theory.json:pointwise_m0.odd.tv_clip_no_cap.median
+\newcommand{\SimOddMZeroSingleStringPct}{76}% src: paper/data/zne_theory.json:pointwise_m0.odd.fraction_simplex_single_string
+\newcommand{\SimPlannedMZeroAnyCap}{102}% src: paper/data/zne_theory.json:pointwise_m0.planned.tv_clip_any_cap.n
+\newcommand{\SimPlannedMZeroTvClipAnyCap}{0.868}% src: paper/data/zne_theory.json:pointwise_m0.planned.tv_clip_any_cap.median
+\newcommand{\SimPlannedMZeroTvClipNoCap}{0.039}% src: paper/data/zne_theory.json:pointwise_m0.planned.tv_clip_no_cap.median
+\newcommand{\SimPlannedMZeroSingleStringPct}{76}% src: paper/data/zne_theory.json:pointwise_m0.planned.fraction_simplex_single_string
+
+%% --- Simulation: Grover-iteration sweep (sim_sweep_fake) ---
+\newcommand{\SimSweepNThreeAnalyticROne}{0.781}% src: paper/data/sim_sweep_fake/P-n3-M1-17_noisy.json:rows[iterations=1].analytic
+\newcommand{\SimSweepNThreeNoisyROne}{0.560}% src: paper/data/sim_sweep_fake/P-n3-M1-17_noisy.json:rows[iterations=1].p_sol
+\newcommand{\SimSweepNThreeZneROneRep}{0.736}% src: paper/data/sim_sweep_fake/P-n3-M1-17_zne.json:rows[iterations=1].zne.reported_value
+\newcommand{\SimSweepNThreeAnalyticRTwo}{0.945}% src: paper/data/sim_sweep_fake/P-n3-M1-17_noisy.json:rows[iterations=2].analytic
+\newcommand{\SimSweepNThreeNoisyRTwo}{0.524}% src: paper/data/sim_sweep_fake/P-n3-M1-17_noisy.json:rows[iterations=2].p_sol
+\newcommand{\SimSweepNThreeZneRTwoRep}{0.922}% src: paper/data/sim_sweep_fake/P-n3-M1-17_zne.json:rows[iterations=2].zne.reported_value
+\newcommand{\SimSweepNThreeAnalyticRThree}{0.330}% src: paper/data/sim_sweep_fake/P-n3-M1-17_noisy.json:rows[iterations=3].analytic
+\newcommand{\SimSweepNThreeNoisyRThree}{0.264}% src: paper/data/sim_sweep_fake/P-n3-M1-17_noisy.json:rows[iterations=3].p_sol
+\newcommand{\SimSweepNThreeZneRThreeRep}{0.412}% src: paper/data/sim_sweep_fake/P-n3-M1-17_zne.json:rows[iterations=3].zne.reported_value
+\newcommand{\SimSweepNFourAnalyticROne}{0.473}% src: paper/data/sim_sweep_fake/P-n4-M1-10_noisy.json:rows[iterations=1].analytic
+\newcommand{\SimSweepNFourZneROneRep}{0.437}% src: paper/data/sim_sweep_fake/P-n4-M1-10_zne.json:rows[iterations=1].zne.reported_value
+\newcommand{\SimSweepNFourAnalyticRTwo}{0.908}% src: paper/data/sim_sweep_fake/P-n4-M1-10_noisy.json:rows[iterations=2].analytic
+\newcommand{\SimSweepNFourZneRTwoRep}{0.214}% src: paper/data/sim_sweep_fake/P-n4-M1-10_zne.json:rows[iterations=2].zne.reported_value
+\newcommand{\SimSweepNFourAnalyticRThree}{0.961}% src: paper/data/sim_sweep_fake/P-n4-M1-10_noisy.json:rows[iterations=3].analytic
+\newcommand{\SimSweepNFourZneRThreeRep}{0.147}% src: paper/data/sim_sweep_fake/P-n4-M1-10_zne.json:rows[iterations=3].zne.reported_value
+\newcommand{\SimSweepNFourAnalyticRFour}{0.582}% src: paper/data/sim_sweep_fake/P-n4-M1-10_noisy.json:rows[iterations=4].analytic
+\newcommand{\SimSweepNFourZneRFourRep}{0.125}% src: paper/data/sim_sweep_fake/P-n4-M1-10_zne.json:rows[iterations=4].zne.reported_value
+\newcommand{\SimSweepNoisyShots}{10\,000}% src: paper/data/sim_sweep_fake/P-n3-M1-17_noisy.json:rows[0].shots
+
 %% --- Instances (hardware_subset.json, sweep.json) ---
 \newcommand{\SubsetSeedMin}{0}% src: paper/instances/hardware_subset.json:policy.sabre_seeds[0]
 \newcommand{\SubsetSeedMax}{31}% src: paper/instances/hardware_subset.json:policy.sabre_seeds[1]
@@ -731,10 +788,23 @@
 \newcommand{\GridGentle}{1, 1.25, 1.5}% src: paper/hardware/manifest_2026-10-28.json:records[key=P-n2-M1-11].nominal_scales
 \newcommand{\GridRule}{1, 2, 2.5}% src: paper/hardware/manifest_2026-10-29.json:records[key=P-n2-M1-11_L1].grids.rule
 
+%% --- Resource model (resources_fits.json, resources.json) ---
+\newcommand{\ResOptLevel}{3}% src: paper/data/resources_fits.json:optimization_level
+\newcommand{\ResSeedMin}{0}% src: paper/data/resources_fits.json:seed_range[0]
+\newcommand{\ResSeedMax}{31}% src: paper/data/resources_fits.json:seed_range[1]
+\newcommand{\GwThree}{6}% src: paper/data/resources_fits.json:mcx_noaux_cx_cost["2"]
+\newcommand{\GwFour}{14}% src: paper/data/resources_fits.json:mcx_noaux_cx_cost["3"]
+\newcommand{\GwFive}{36}% src: paper/data/resources_fits.json:mcx_noaux_cx_cost["4"]
+\newcommand{\GwSix}{84}% src: paper/data/resources_fits.json:mcx_noaux_cx_cost["5"]
+\newcommand{\GwSeven}{140}% src: paper/data/resources_fits.json:mcx_noaux_cx_cost["6"]
+\newcommand{\GwEight}{220}% src: paper/data/resources_fits.json:mcx_noaux_cx_cost["7"]
+\newcommand{\ResMarrakeshTwoQNEightBEight}{1382}% src: paper/data/resources.json:[metrics.grid.n=8,metrics.grid.b=8,metrics.grid.family=dense,metrics.grid.sign=positive,backend=fake_marrakesh].transpiled.two_q_count
+\newcommand{\ResMarrakeshSurvNEightBEight}{\ensuremath{5.2\times 10^{-3}}}% src: paper/data/resources.json:[metrics.grid.n=8,metrics.grid.b=8,metrics.grid.family=dense,metrics.grid.sign=positive,backend=fake_marrakesh].transpiled.survival
+
 %% --- ZNE theory (zne_theory.json) ---
 \newcommand{\OptimalStepLimit}{1.1089}% src: paper/data/zne_theory.json:optimal_step.limit
 \newcommand{\OptimalStepLimitShort}{1.109}% src: paper/data/zne_theory.json:optimal_step.limit
 \newcommand{\ExpRateMax}{10}% src: paper/data/zne_theory.json:parameters.exp_rate_max
 \newcommand{\CiToSe}{3.92}% src: paper/data/zne_theory.json:parameters.ci_to_se
 
-%% 701 macros.
+%% 765 macros.

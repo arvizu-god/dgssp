@@ -1,0 +1,122 @@
+%% Section 6 Simulation results -- outline budget ~1100 words (paper_outline.md, section 6).
+%% fake_marrakesh, \SimInstances{} instances: the method study. Order: grid; recovery;
+%% the reporting rule; model choice; M = 0 pathology; Mitiq; sweep.
+%% Every value is rule v2 (sim_per_instance.csv columns without _v1) and uses the exact
+%% ideal (methods.tex, sec:methods-metrics). No hardware number appears here; at most one
+%% forward pointer to sec:hardware per subsection.
+\section{Simulation results}\label{sec:simulation}
+
+The simulation campaign ran every instance of the family (Sect.~\ref{sec:methods-instances}) on the noise model of \texttt{fake\_marrakesh} (Sect.~\ref{sec:methods-alpha}) with \SimZneShots{} shots per scale factor. % src: paper/data/sim_summary.json:n_instances; numbers_manual.tex SimZneShots (sim_campaign.py ZNE_SHOTS)
+Each instance ran on the odd grid and on its planned grid, or on the fallback grid where the planner admitted none (together, the planned run), and the \SimOddSevenInstances{} instances of family P with $n \le \GridOddSevenMaxN$ also ran on the odd7 grid (Sect.~\ref{sec:methods-scaling}). % src: paper/data/sim_per_instance.csv (463 odd, 463 planned of which 277 grid_source = planned_floor, 197 odd7)
+Every gate flag and reported value below follows the one-sided rule of Sect.~\ref{sec:methods-gate}, and every reference value is the exact ideal (Sect.~\ref{sec:methods-metrics}). % src: sim_per_instance.csv columns resolved, identifiable, reported_source (rule v2, re-derived by aggregate.py), p_ideal_exact
+No number in this section comes from hardware.
+
+\subsection{Scale-factor grid and resolution}\label{sec:sim-grid}
+
+Table~\ref{tab:sim-grid} counts, at each $n$, the instances with signal ($P_{\mathrm{ideal}} \ne P_u$) whose fit was identifiable or resolved (Sect.~\ref{sec:methods-gate}). % src: sim_per_instance.csv (signal_direction != 0; identifiable, resolved); numbers_manual.tex session-2 block
+Instances without signal are never extrapolated and are left out. % src: methods.tex sec:methods-gate (d = 0 never extrapolated)
+The table splits the planned run by the grid each instance ran on: a planned grid, where the planner admitted at least two scale factors, or the fallback grid. % src: sim_per_instance.csv:grid_source (planned, planned_floor)
+% TODO(Arturo): "the planned run" (defined in the section opening) names the 463 instances run with grid = planned, on a planned or the fallback grid. Replace if you prefer another name.
+Of the \SimPlannedOnGrid{} planned grids, \SimPlannedThreePoint{} have three scale factors, as the odd grid has, and \SimPlannedTwoPoint{} have two. % src: numbers_manual.tex SimPlannedThreePoint, SimPlannedTwoPoint (length of sim_per_instance.csv:scales, grid_source = planned)
+
+\begin{table}[t]
+\caption{Identifiable and resolved fits in simulation, counted over the instances with signal at each $n$ (\texttt{fake\_marrakesh} noise model, \SimZneShots{} shots per scale factor). Odd: the odd grid, run on every instance. Planned and fallback: the planned run, split by the grid each instance ran on; every fit on a planned grid was identifiable. $\tilde{R}$: median recovery (Eq.~\eqref{eq:recovery}) over the instances of the column group. On the fallback grid fewer than half of the fits are resolved at every $n$, so its median recovery is zero. A dash marks an empty group.}
+\label{tab:sim-grid}
+\footnotesize
+\begin{tabular}{@{}cc ccc ccc cc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Odd grid} & \multicolumn{3}{c}{Planned grid} & \multicolumn{2}{c}{Fallback grid} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(l){9-10}
+$n$ & With signal & Ident. & Res. & $\tilde{R}$ & Inst. & Res. & $\tilde{R}$ & Inst. & Res. \\
+\midrule
+2 & \SimWithSignalNTwo & \SimOddIdentifiableCountNTwo & \SimOddResolvedCountNTwo & \SimRecOddNTwo & \SimOnGridCountNTwo & \SimOnGridResolvedCountNTwo & \SimRecOnGridNTwo & -- & -- \\
+3 & \SimWithSignalNThree & \SimOddIdentifiableCountNThree & \SimOddResolvedCountNThree & \SimRecOddNThree & \SimOnGridCountNThree & \SimOnGridResolvedCountNThree & \SimRecOnGridNThree & -- & -- \\
+4 & \SimWithSignalNFour & \SimOddIdentifiableCountNFour & \SimOddResolvedCountNFour & \SimRecOddNFour & \SimOnGridCountNFour & \SimOnGridResolvedCountNFour & \SimRecOnGridNFour & \SimFallbackCountNFour & \SimFallbackResolvedCountNFour \\
+5 & \SimWithSignalNFive & \SimOddIdentifiableCountNFive & \SimOddResolvedCountNFive & \SimRecOddNFive & \SimOnGridCountNFive & \SimOnGridResolvedCountNFive & \SimRecOnGridNFive & \SimFallbackCountNFive & \SimFallbackResolvedCountNFive \\
+6 & \SimWithSignalNSix & \SimOddIdentifiableCountNSix & \SimOddResolvedCountNSix & \SimRecOddNSix & \SimOnGridCountNSix & \SimOnGridResolvedCountNSix & \SimRecOnGridNSix & \SimFallbackCountNSix & \SimFallbackResolvedCountNSix \\
+\bottomrule
+\end{tabular}
+% src: numbers_manual.tex, session-2 block (counts and medians over paper/data/sim_per_instance.csv, signal_direction != 0, rule v2, exact ideal)
+\end{table}
+
+On the odd grid the number of resolved fits falls with $n$, from \SimOddResolvedCountNTwo{} of \SimWithSignalNTwo{} at $n = 2$ and \SimOddResolvedCountNThree{} of \SimWithSignalNThree{} at $n = 3$ to \SimOddResolvedCountNFour{} of \SimWithSignalNFour{} at $n = 4$, \SimOddResolvedCountNFive{} of \SimWithSignalNFive{} at $n = 5$ and \SimOddResolvedCountNSix{} of \SimWithSignalNSix{} at $n = 6$. % src: numbers_manual.tex SimOddResolvedCount*, SimWithSignal*
+Identifiable fits fall from all \SimWithSignalNTwo{} at $n = 2$ to \SimOddIdentifiableCountNFive{} of \SimWithSignalNFive{} at $n = 5$ and \SimOddIdentifiableCountNSix{} of \SimWithSignalNSix{} at $n = 6$. % src: numbers_manual.tex SimOddIdentifiableCount*
+
+Where the planner admitted a grid, the fit was identifiable on all \SimPlannedOnGrid{} instances and resolved on \SimOnGridResolved{} of them; the lowest share is \SimOnGridResolvedCountNSix{} of \SimOnGridCountNSix{}, at $n = 6$ (Table~\ref{tab:sim-grid}). % src: numbers_manual.tex SimOnGridIdentifiable (186), SimOnGridResolved, SimOnGridResolvedCount*; shares 20/20, 78/80, 63/66, 7/8, 9/12
+The planner admitted a grid to every instance with signal at $n = 2$ and~3, to \SimOnGridCountNFour{} of \SimWithSignalNFour{} at $n = 4$, to \SimOnGridCountNFive{} of \SimWithSignalNFive{} at $n = 5$ and to \SimOnGridCountNSix{} of \SimWithSignalNSix{} at $n = 6$. % src: numbers_manual.tex SimOnGridCount*, SimWithSignal*
+The other \SimPlannedFloorSignal{} ran on the fallback grid, where \SimFallbackIdentifiable{} fits were identifiable and \SimFallbackResolved{} resolved. % src: numbers_manual.tex SimPlannedFloorSignal, SimFallbackIdentifiable, SimFallbackResolved
+Pooled over both grids, the planned run resolves \SimPlannedResolvedPctNFive\% of the instances with signal at $n = 5$; this share combines \SimOnGridResolvedCountNFive{} of \SimOnGridCountNFive{} on planned grids with \SimFallbackResolvedCountNFive{} of \SimFallbackCountNFive{} on the fallback grid. % src: paper/data/sim_summary.json:grid_comparison.5.planned.fraction_resolved_with_signal; numbers_manual.tex cross-tab
+% TODO(Arturo): this is the cross-tab of TRAP 1. The pooled per-n planned fractions (\SimPlannedResolvedPct*, also plotted in fig:sim-grid) are quoted only here, once, as the example.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_sim_grid}
+\caption{Odd and planned run in simulation (\texttt{fake\_marrakesh} noise model, \SimZneShots{} shots per scale factor). Left: fraction of all instances, with or without signal, whose fit is resolved (squares) or identifiable (triangles) on the odd grid (dashed) and in the planned run (solid), which includes the instances that ran on the fallback grid. Each point is the unweighted mean of the fractions of families P and S at that $n$ (family P alone at $n = 2$ and~6). Right: mean bias of the reported value over the feasible instances, against the sampled ideal, with the same averaging; error bars are the mean of the two families' standard errors of the mean. Table~\ref{tab:sim-grid} counts instances with signal and separates the fallback grid.}
+\label{fig:sim-grid}
+% src: paper/scripts/make_figures.py fig_sim_grid (sim_cells.csv rows m_class = all, series = ideal, fraction_resolved / fraction_identifiable; m_class = feasible, series = bias_zne_scalar_reported, value and se; np.mean over the family rows at each n). bias_* columns use the sampled ideal (checked: planned, P, n = 3 cell mean -0.0963 = mean(zne_scalar_reported - ideal)).
+% TODO(Arturo): the figure does not match the text (all-instance fractions, fallback pooled into planned, family-unweighted means, sampled ideal in the right panel). Proposed regeneration (code change, not run): see status_after_s2.md, item F1.
+\end{figure}
+
+The planned grids were chosen on the device model the campaign then simulated. % src: paper/scripts/sim_campaign.py planned-grid docstring and grid_for (plan_scales from hardware_subset.json survival, p_ideal)
+The planner's survival estimate $S$ (Sect.~\ref{sec:resources}) combines the median one- and two-qubit gate errors of the \texttt{fake\_marrakesh} calibration with the physical gate counts of each transpiled circuit, and the same calibration defines the campaign's noise model. % src: paper/instances/hardware_subset.json:backend = fake_marrakesh, median_gate_errors, policy.survival_gate_counts; sim_campaign.py (NoiseModel.from_backend(fake_marrakesh))
+% TODO(Arturo): C5 -- S (survival estimate) vs family S; both appear in this subsection.
+The comparison at equal shots per scale factor is therefore between a grid fixed in advance (odd) and grids tuned to the noise they were tested on (planned). % src: as above
+Section~\ref{sec:hardware} reports the odd and the gentle grid on \texttt{ibm\_fez}. % src: methods.tex tab:hw-protocol (job 1 odd, job 2 gentle)
+% Grid choice in general (what a planner needs to know about the device) is left to the Discussion.
+
+The odd7 grid, which adds $\lambda = 7$ to the odd grid, resolved \SimResolvedFitsOddSeven{} of its \SimOddSevenWithSignal{} instances with signal: \SimOddSevenResolvedCountNTwo{} of \SimOddSevenWithSignalNTwo{} at $n = 2$, \SimOddSevenResolvedCountNThree{} of \SimOddSevenWithSignalNThree{} at $n = 3$ and \SimOddSevenResolvedCountNFour{} of \SimOddSevenWithSignalNFour{} at $n = 4$. % src: paper/data/zne_theory.json:simulation_se.odd7.overall.n; sim_summary.json:per_grid.odd7.n_with_signal; numbers_manual.tex SimOddSeven*Count*
+A resolved fit needs every scale factor to be informative, $\lambda = 7$ included (Sect.~\ref{sec:methods-gate}). % src: methods.tex sec:methods-gate
+% Round 2 adds: "Section~\ref{sec:sim-models} uses the odd7 grid for the model comparison." once 6.4 exists.
+
+\subsection{What the reported value recovers}\label{sec:sim-recovery}
+% TODO(Arturo): C18 -- recovery is defined here, once, with the exact ideal and over instances with signal. The notes' 0.81 / 0.90 / 0.58 (\SimRecoveryPlanned*) use the sampled ideal over all feasible instances and the planned run pooled; they are not used.
+For an instance with signal, the recovery of its reported value $P_{\mathrm{rep}}$ is
+\begin{equation}
+  R = \frac{P_{\mathrm{rep}} - P_1}{P_{\mathrm{ideal}} - P_1},
+  \label{eq:recovery}
+\end{equation}
+where $P_1$ is the $\lambda = 1$ value of the same series (Sect.~\ref{sec:methods-scalar}). % src: definition used for numbers_manual.tex SimRec* (zne_scalar_reported, zne_lambda1, p_ideal_exact); paper/notes/style.md section 2 "recovery"
+% TODO(Arturo): P_rep is new notation for the reported value (P_ZNE when resolved and identifiable, else P_1).
+$R = 1$ when the reported value equals $P_{\mathrm{ideal}}$, and $R = 0$ when the gate reports $P_1$. % src: Eq. recovery
+The signal kept (Eq.~\eqref{eq:kept}) is the share of the ideal excess over $P_u$ left at $\lambda = 1$; $R$ is the share of the remaining gap that the reported value closes. % src: paper/notes/style.md section 2 "signal kept vs recovery"
+Because every declined fit has $R = 0$, the median of $R$ over a group of instances is zero whenever fewer than half of their fits are resolved. % src: Eq. recovery with P_rep = P_1
+
+On the planned grids the median recovery is \SimRecOnGridNTwo{}, \SimRecOnGridNThree{} and \SimRecOnGridNFour{} at $n = 2$, 3 and~4, and \SimRecOnGridNFive{} and \SimRecOnGridNSix{} at $n = 5$ and~6, where these grids hold \SimOnGridCountNFive{} and \SimOnGridCountNSix{} instances (Table~\ref{tab:sim-grid}). % src: numbers_manual.tex SimRecOnGrid*, SimOnGridCount*
+On the odd grid it is \SimRecOddNTwo{} at $n = 2$ and zero at $n \ge 3$, and on the fallback grid it is zero at every $n$, because fewer than half of the fits are resolved. % src: numbers_manual.tex SimRecOddNTwo, SimRecOdd* (0.000), SimRecFallback* (0.000)
+
+Resolved fits close most of the gap but land below the ideal: the median error, in units of the fit's own standard error, is negative on every grid and at every $n$ (Table~\ref{tab:sim-gap}). % src: paper/data/zne_theory.json:simulation_se; paper/notes/zne_theory.md §7.4
+Over the resolved fits, the median recovery is \SimRecResolvedOdd{} on the odd grid (\SimResolvedFitsOdd{} fits), \SimRecResolvedOddSeven{} on the odd7 grid (\SimResolvedFitsOddSeven{}) and \SimRecResolvedPlanned{} on the planned and fallback grids (\SimResolvedFitsPlanned{}). % src: numbers_manual.tex SimRecResolved*; zne_theory.json:simulation_se.<grid>.overall.n
+On the same fits, the median of $(P_{\mathrm{ZNE}} - P_{\mathrm{ideal}})/\mathrm{SE}$, with SE the linearized standard error of Sect.~\ref{sec:methods-scalar}, is \SimStandardizedErrorOdd{}, \SimStandardizedErrorOddSeven{} and \SimStandardizedErrorPlanned{}, and the median of $P_{\mathrm{ZNE}} - P_{\mathrm{ideal}}$ is \SimResolvedBiasOdd{}, \SimResolvedBiasOddSeven{} and \SimResolvedBiasPlanned{}; both use the fitted $P_{\mathrm{ZNE}}$ before clipping. % src: paper/data/zne_theory.json:simulation_se.<grid>.overall.median_standardised_error, median_bias (value = recomputed fit, unclipped; p_ideal = exact_p_ideal)
+The unclipped bootstrap interval of a resolved fit contains $P_{\mathrm{ideal}}$ for \SimCoveragePctOdd\%, \SimCoveragePctOddSeven\% and \SimCoveragePctPlanned\% of these fits. % src: paper/data/zne_theory.json:simulation_se.<grid>.overall.coverage_bootstrap (stored ci, unclipped)
+On the planned and fallback grids, the coverage runs from \SimCoveragePctPlannedNFive\% at $n = 5$ (\SimResolvedFitsPlannedNFive{} fits) to \SimCoveragePctPlannedNThree\% at $n = 3$ (\SimResolvedFitsPlannedNThree{} fits). % src: zne_theory.json:simulation_se.planned.by_n.<n>.coverage_bootstrap, n
+Under this noise model, therefore, the bootstrap interval of a resolved fit falls short of its nominal \MetricConfidencePct\% coverage of $P_{\mathrm{ideal}}$ on every grid; Sect.~\ref{sec:hardware} reports the intervals of the resolved hardware fits.
+% Untested hypothesis for the Discussion (zne_theory.md §7.4): folding scales gate noise but not readout or idling, so a rate learned from lambda >= 1 understates the decay from 0 to 1.
+
+\begin{table}[t]
+\caption{Resolved fits in simulation against the exact ideal (\texttt{fake\_marrakesh} noise model, \SimZneShots{} shots per scale factor). The first six rows are the resolved fits of the planned run (planned and fallback grids), at each $n$ and over all $n$. $\tilde{R}$: median recovery (Eq.~\eqref{eq:recovery}) over these fits. Bias: median of $P_{\mathrm{ZNE}} - P_{\mathrm{ideal}}$. $\tilde{z}$: median of $(P_{\mathrm{ZNE}} - P_{\mathrm{ideal}})/\mathrm{SE}$, with the linearized SE. Bias and $\tilde{z}$ use the fitted value before clipping. Coverage: share of the fits whose unclipped \MetricConfidencePct\% bootstrap interval contains $P_{\mathrm{ideal}}$.}
+\label{tab:sim-gap}
+\footnotesize
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Grid & $n$ & Fits & $\tilde{R}$ & Bias & $\tilde{z}$ & Coverage (\%) \\
+\midrule
+Planned and fallback & 2 & \SimResolvedFitsPlannedNTwo & \SimRecPlannedResolvedNTwo & \SimResolvedBiasPlannedNTwo & \SimStandardizedErrorPlannedNTwo & \SimCoveragePctPlannedNTwo \\
+ & 3 & \SimResolvedFitsPlannedNThree & \SimRecPlannedResolvedNThree & \SimResolvedBiasPlannedNThree & \SimStandardizedErrorPlannedNThree & \SimCoveragePctPlannedNThree \\
+ & 4 & \SimResolvedFitsPlannedNFour & \SimRecPlannedResolvedNFour & \SimResolvedBiasPlannedNFour & \SimStandardizedErrorPlannedNFour & \SimCoveragePctPlannedNFour \\
+ & 5 & \SimResolvedFitsPlannedNFive & \SimRecPlannedResolvedNFive & \SimResolvedBiasPlannedNFive & \SimStandardizedErrorPlannedNFive & \SimCoveragePctPlannedNFive \\
+ & 6 & \SimResolvedFitsPlannedNSix & \SimRecPlannedResolvedNSix & \SimResolvedBiasPlannedNSix & \SimStandardizedErrorPlannedNSix & \SimCoveragePctPlannedNSix \\
+ & all & \SimResolvedFitsPlanned & \SimRecResolvedPlanned & \SimResolvedBiasPlanned & \SimStandardizedErrorPlanned & \SimCoveragePctPlanned \\
+\midrule
+Odd & all & \SimResolvedFitsOdd & \SimRecResolvedOdd & \SimResolvedBiasOdd & \SimStandardizedErrorOdd & \SimCoveragePctOdd \\
+Odd7 & all & \SimResolvedFitsOddSeven & \SimRecResolvedOddSeven & \SimResolvedBiasOddSeven & \SimStandardizedErrorOddSeven & \SimCoveragePctOddSeven \\
+\bottomrule
+\end{tabular}
+% src: paper/data/zne_theory.json:simulation_se (overall, planned.by_n); numbers_manual.tex SimRecPlannedResolved*, SimRecResolved* (sim_per_instance.csv)
+% Population check: planned.by_n counts 20, 78, 65, 11, 12 = resolved rows of sim_per_instance.csv (grid = planned, both sources) at each n.
+\end{table}
+
+% TODO: 6.3 The reporting rule (strict vs relaxed vs raw; the rate cap).
+% TODO: 6.4 Choice of extrapolation model (odd7) -- \label{sec:sim-models}.
+% TODO: 6.5 Pointwise extrapolation on infeasible instances (M = 0).
+% TODO: 6.6 Mitiq comparison.
+% TODO: 6.7 Grover-iteration sweep.

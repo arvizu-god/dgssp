@@ -187,6 +187,12 @@ def load(rel: str) -> Any:
     return _cache[rel]
 
 
+def _dotted(obj: Any, key: str) -> Any:
+    for part in key.split("."):
+        obj = obj.get(part) if isinstance(obj, dict) else None
+    return obj
+
+
 def walk(obj: Any, path: Sequence[Any]) -> Any:
     for step in path:
         if isinstance(step, tuple) and step[0] == "split":
@@ -198,6 +204,12 @@ def walk(obj: Any, path: Sequence[Any]) -> Any:
         elif isinstance(step, tuple) and step[0] in ("min", "max"):
             values = [float(x[step[1]]) for x in obj]
             obj = min(values) if step[0] == "min" else max(values)
+        elif isinstance(step, tuple) and step[0] == "find":
+            # The one list element whose dotted keys (e.g. "metrics.grid.n") match.
+            hits = [x for x in obj if all(_dotted(x, k) == v for k, v in step[1].items())]
+            if len(hits) != 1:
+                raise KeyError(f"{step}: {len(hits)} matches")
+            obj = hits[0]
         elif isinstance(step, dict):
             hits = [x for x in obj if all(x.get(k) == v for k, v in step.items())]
             if len(hits) != 1:
@@ -215,6 +227,8 @@ def render_path(path: Sequence[Any]) -> str:
             out += f"#{step[1]}"
         elif isinstance(step, tuple) and step[0] == "where":
             out += "[" + ",".join(f"{k}={v}" for k, v in step[1].items()) + ",*]"
+        elif isinstance(step, tuple) and step[0] == "find":
+            out += "[" + ",".join(f"{k}={v}" for k, v in step[1].items()) + "]"
         elif isinstance(step, tuple):
             out += f".{step[0]}({step[1]})"
         elif isinstance(step, dict):
@@ -374,6 +388,11 @@ for word, path in (("One", ["days_1_2", "2026-10-25"]), ("Two", ["days_1_2", "20
     add(f"EplgRatioDay{word}", SC, lf + path + ["ratio_eplg_to_device_cz"], F2)
     add(f"MedianCzDay{word}", SC, lf + path + ["device_cz_median"], fmt_sci(2))
     add(f"LfAgeHoursDay{word}", SC, lf + path + ["lf_age_at_run_h"], F1)
+# EPLG over the process infidelity implied by the same chain's isolated CZ errors
+# (alpha_robustness.md §5; jobs 1 and 2 only, the layered block has no job-3 entry).
+for word, date in (("One", "2026-10-25"), ("Two", "2026-10-28")):
+    add(f"EplgChainRatioDay{word}", AR,
+        ["layered", "days", date, "ratio_eplg_to_chain_isolated_process"], F2)
 
 # --- Job 1 (odd grid) --------------------------------------------------------
 section("Job 1, odd grid, per record (lambda = 1 unless stated)")
@@ -436,6 +455,15 @@ for i, key in enumerate(("P-n2-M1-11", "P-n3-M2-17")):
     stem = STEMS[key]
     add(f"JobOneDrift{stem}Z", HW1, ["drift", i, "z"], F2)
     add(f"JobOneDrift{stem}P", HW1, ["drift", i, "tv_p_value"], F2)
+# Session 3 (Sect. 7): P_u of the records the prose names (exact fractions: 4 decimals
+# where 3 would round), and the folded points of P-n3-M2-17 that Mitiq floors.
+for key, stem, fmt in (("P-n2-M1-11", "NTwo", F3), ("P-n3-M1-17", "NThree", F3),
+                       ("P-n3-M2-17", "NThreeMTwo", F3), ("P-n4-M1-10", "NFour", F4),
+                       ("P-n4-M2-02", "NFourMTwo", F3)):
+    add(f"JobOne{stem}Pu", HW1, ["records", {"key": key}, "p_uniform"], fmt)
+rec = ["records", {"key": "P-n3-M2-17"}, "detail", "hardware"]
+add("JobOneNThreeMTwoLambdaThree", HW1, rec + [1], F3)
+add("JobOneNThreeMTwoLambdaFive", HW1, rec + [2], F3)
 mvh = ["model_vs_hardware", "p_solution", "alpha_1", "all"]
 add("JobOneModelDevAllPubs", HW1, mvh + ["mean_signed"], F3)
 add("JobOneModelPubsWithSignal", HW1, mvh + ["n"], fmt_int)
@@ -468,6 +496,16 @@ for i, key in enumerate(("P-n2-M1-11", "P-n3-M2-17")):
     add(f"JobTwoDrift{STEMS[key]}P", HW2, ["drift", i, "tv_p_value"], F2)
 mvh = ["model_vs_hardware", "p_solution", "alpha_1", "all"]
 add("JobTwoModelDevAllPubs", HW2, mvh + ["mean_signed"], F3)
+# Session 3 (Sect. 7.5, 7.2): pointwise distances of the resolved job-2 records, and the
+# a priori survival test on job 2 (status agreement at alpha = 1 and alpha-hat).
+for key in ("P-n2-M1-11", "P-n3-M1-17", "P-n3-M1-17_r1"):
+    rec = ["records", {"key": key}]
+    add(f"JobTwo{STEMS[key]}TvRaw", HW2, rec + ["tv_raw"], F3)
+    add(f"JobTwo{STEMS[key]}TvClip", HW2, rec + ["tv_pointwise_clip"], F3)
+ag = ["survival", "identifiable_agreement"]
+add("SurvivalJobTwoAgreementAlphaOne", HW2, ag + ["alpha_1", "agree"], fmt_int)
+add("SurvivalJobTwoAgreementAlphaHat", HW2, ag + ["alpha_hat", "agree"], fmt_int)
+add("SurvivalJobTwoRecords", HW2, ag + ["alpha_1", "of"], fmt_int)
 
 # --- Claims recomputed by check_claims.py -----------------------------------
 section("Recomputed by check_claims.py (pre-rounded tokens)")
@@ -669,6 +707,16 @@ add("PostHocQSixBetweenChiSqRed", CJ, ph + ["q6", "without_records_on_candidates
                                             "chi2_red_between_day3"], F2)
 add("PostHocNTwoLTwoDeviation", CJ, ph + ["deviations_all", "P-n2-M1-11_L2"], F3)
 add("PostHocNTwoLTwoDayTwoDeviation", CJ, ph + ["same_qubits_on_day_2", "P-n2-M1-11_L2_deviation"], S3)
+# Session 3 (Sect. 7.2, post hoc paragraph): the records below prediction and the
+# qubits they share; CZ errors of their shared couplers on job 3's execution calibration.
+add("PostHocBelowCount", CJ, ph + ["below_prediction"], lambda x: str(len(x)))
+add("PostHocAboveCount", CJ, ph + ["at_or_above_prediction"], lambda x: str(len(x)))
+for i, word in enumerate(("A", "B", "C")):
+    add(f"PostHocQubit{word}", CJ, ph + ["qubits_in_every_below_and_no_above", i], fmt_int)
+cal3 = ph + ["calibration_of_candidates", "2026-10-29"]
+for coupler, word in (("90-91", "A"), ("91-92", "B"), ("91-98", "C")):
+    add(f"PostHocCz{word}", CJ, cal3 + ["cz", coupler], F4)
+add("PostHocCzMedian", CJ, cal3 + ["device_cz_median"], F4)
 add("AlphaRDayThreeNTwo", SC, ["questions", "Q6", "rows", {"key": "P-n2-M1-11_L1"}, "alpha_day3"], F2)
 add("AlphaRDayThreeNTwoDiff", SC, ["questions", "Q6", "rows", {"key": "P-n2-M1-11_L1"}, "difference"], F2)
 
@@ -690,7 +738,7 @@ for grid, gw in (("planned", "Planned"), ("odd", "Odd")):
     pa = pg + ["pathology"]
     add(f"Sim{gw}MZeroInstances", SIM, pa + ["n_m0"], fmt_int)
     add(f"Sim{gw}MZeroTvRaw", SIM, pa + ["median_tv_lambda1"], F3)
-    add(f"Sim{gw}MZeroTvClip", SIM, pa + ["median_tv_clip"], F2)
+    add(f"Sim{gw}MZeroTvClip", SIM, pa + ["median_tv_clip"], F3)
     add(f"Sim{gw}MZeroTvSimplex", SIM, pa + ["median_tv_simplex"], F4)
 for meth, mw in (("exponential", "Exp"), ("richardson", "Richardson"),
                  ("quadratic", "Quadratic"), ("linear", "Linear")):
@@ -716,6 +764,32 @@ for n, w in NW.items():
     add(f"SimStandardizedErrorPlanned{w}", ZT, pn + ["median_standardised_error"], fmt_fixed(1))
     add(f"SimResolvedBiasPlanned{w}", ZT, pn + ["median_bias"], S3)
     add(f"SimCoveragePctPlanned{w}", ZT, pn + ["coverage_bootstrap"], P0)
+
+# M = 0 pointwise diagnostic (Sect. 6.5): every M = 0 instance, odd grid and
+# planned run (all on the fallback grid). Distances to the exact (uniform) ideal.
+section("Simulation: pointwise ZNE at M = 0 (zne_theory.json:pointwise_m0)")
+for grid, gw in (("odd", "Odd"), ("planned", "Planned")):
+    pm0: Path_ = ["pointwise_m0", grid]
+    add(f"Sim{gw}MZeroAnyCap", ZT, pm0 + ["tv_clip_any_cap", "n"], fmt_int)
+    add(f"Sim{gw}MZeroTvClipAnyCap", ZT, pm0 + ["tv_clip_any_cap", "median"], F3)
+    add(f"Sim{gw}MZeroTvClipNoCap", ZT, pm0 + ["tv_clip_no_cap", "median"], F3)
+    add(f"Sim{gw}MZeroSingleStringPct", ZT, pm0 + ["fraction_simplex_single_string"], P0)
+
+# Grover-iteration sweep on fake_marrakesh (Sect. 6.7). Noisy: the 10 000-shot
+# noisy stage; ZNE: the reported value of the odd-grid scalar fit (8192 shots
+# per scale factor); analytic: sin^2((2r+1) theta), the exact ideal here.
+section("Simulation: Grover-iteration sweep (sim_sweep_fake)")
+RW = {1: "ROne", 2: "RTwo", 3: "RThree", 4: "RFour"}
+for inst, stem, rs in (("P-n3-M1-17", "NThree", (1, 2, 3)), ("P-n4-M1-10", "NFour", (1, 2, 3, 4))):
+    noisy = D + f"sim_sweep_fake/{inst}_noisy.json"
+    zne = D + f"sim_sweep_fake/{inst}_zne.json"
+    for r in rs:
+        row: Path_ = ["rows", {"iterations": r}]
+        add(f"SimSweep{stem}Analytic{RW[r]}", noisy, row + ["analytic"], F3)
+        if stem == "NThree":
+            add(f"SimSweep{stem}Noisy{RW[r]}", noisy, row + ["p_sol"], F3)
+        add(f"SimSweep{stem}Zne{RW[r]}Rep", zne, row + ["zne", "reported_value"], F3)
+add("SimSweepNoisyShots", D + "sim_sweep_fake/P-n3-M1-17_noisy.json", ["rows", 0, "shots"], fmt_int)
 
 # --- Instances (family, hardware subset, sweep) -------------------------------
 section("Instances (hardware_subset.json, sweep.json)")
@@ -748,6 +822,23 @@ add("FezSafetyFactor", HW1, ["config", "qpu_estimate_safety_factor"], lambda x: 
 add("GridOdd", M1, ["records", {"key": "P-n2-M1-11"}, "nominal_scales"], fmt_scale_list)
 add("GridGentle", M2, ["records", {"key": "P-n2-M1-11"}, "nominal_scales"], fmt_scale_list)
 add("GridRule", M3, ["records", {"key": "P-n2-M1-11_L1"}, "grids", "rule"], fmt_scale_list)
+
+# --- Resource model (Sect. 4) -------------------------------------------------
+# Transpile-only sweep on three fake backends; one Grover iteration. g(w), the
+# CX count of a width-w MCZ in the ancilla-free reference, is the stored MCX
+# cost with w - 1 controls (resource_model.md §5.2).
+section("Resource model (resources_fits.json, resources.json)")
+RF = D + "resources_fits.json"
+RJ = D + "resources.json"
+add("ResOptLevel", RF, ["optimization_level"], fmt_int)
+add("ResSeedMin", RF, ["seed_range", 0], fmt_int)
+add("ResSeedMax", RF, ["seed_range", 1], fmt_range_last)
+for w, word in ((3, "Three"), (4, "Four"), (5, "Five"), (6, "Six"), (7, "Seven"), (8, "Eight")):
+    add(f"Gw{word}", RF, ["mcx_noaux_cx_cost", str(w - 1)], fmt_int)
+EIGHT: Path_ = [("find", {"metrics.grid.n": 8, "metrics.grid.b": 8, "metrics.grid.family": "dense",
+                          "metrics.grid.sign": "positive", "backend": "fake_marrakesh"}), "transpiled"]
+add("ResMarrakeshTwoQNEightBEight", RJ, EIGHT + ["two_q_count"], fmt_int)
+add("ResMarrakeshSurvNEightBEight", RJ, EIGHT + ["survival"], fmt_sci(1))
 
 # --- ZNE theory --------------------------------------------------------------
 section("ZNE theory (zne_theory.json)")

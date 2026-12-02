@@ -15,14 +15,15 @@ frozen: a 463-instance simulation campaign on fake_marrakesh, and three ibm_fez
 jobs (the third pre-registered), archived on Zenodo.
 
 State at the start of this session:
-- Section 5 (Methods) is drafted in paper/tex/sections/methods.tex: nine
-  subsections, the protocol table (tab:hw-protocol), about 3 400 words. I
-  accepted a long Methods. Apply methods_s1-s9.patch first if it is not yet
-  committed (it also adds paper/tex/soa-draper-thesis.bib and new macros).
-- The other sections are stubs. Section 6 is
-  paper/tex/sections/simulation.tex (label sec:simulation).
-- main.tex reads \bibliography{soa-draper-thesis,refs}; \nocite{*} is gone,
-  so the reference list holds only what the text cites.
+- Section 5 (Methods) is committed: nine subsections, tab:hw-protocol.
+- Section 6 round 1 is committed in paper/tex/sections/simulation.tex:
+  6.1 (sec:sim-grid, tab:sim-grid, fig:sim-grid) and 6.2 (sec:sim-recovery,
+  eq:recovery, tab:sim-gap). Build is clean (only TODO-verify citations).
+- Round 1 decisions: <paste my answers to items 1-6 here>.
+- THIS SESSION: round 2 = 6.3 (reporting rule) and 6.4 (model choice, odd7,
+  label sec:sim-models; add the forward sentence left as a comment at the end
+  of 6.1). Then stop and wait for my OK. Rounds 3 (6.5, 6.6) and 4 (6.7 +
+  status_after_s2.md) follow.
 
 USE THE WRITING SKILL. Load the scientific-prose skill (anthropic-skills:
 scientific-prose) before writing a line, and follow it for every sentence:

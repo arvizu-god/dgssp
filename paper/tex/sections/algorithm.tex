@@ -5,5 +5,62 @@
 %% Fig 1: figures/fig_circuit.pdf (build_diagrams.py).
 \section{The algorithm and its encoding}\label{sec:algorithm}
 
-% TODO: draft.
-% TODO: Fig 1 (fig_circuit).
+\subsection{Registers and one Grover iteration}\label{sec:alg-iteration}
+% TODO(Arturo): C7 -- k is the item index here (a_k, x_k), as in Methods.
+An instance has $n$ integer items $a_1, \dots, a_n$, which may be negative, and a target $T$; a subset is a string $x = x_1 \cdots x_n \in \{0,1\}^n$, and it is a solution if $\sum_k x_k a_k = T$. % src: src/dgssp/encoding.py build_encoding docstring (items may be negative; target may be negative)
+The circuit acts on two registers: an index register of $n$ qubits, one per item, and a sum register of $b$ qubits that holds the subset sum (Sect.~\ref{sec:alg-encoding}). % src: paper/notes/resource_model.md §0, §6
+It declares no ancilla, so it uses $n + b$ qubits. % src: paper/notes/resource_model.md §5.1, §6 (mcx called with no ancilla argument)
+Hadamard gates put the index register in the uniform superposition of all $2^n$ subsets, the sum register starts in $|0\rangle^{\otimes b}$, $r$ Grover iterations follow, and the index register is measured. % src: paper/notes/resource_model.md §1 (H on the index register; r x [step, diffuser]; measure index register)
+
+One iteration has four blocks (Fig.~\ref{fig:circuit}a). % src: paper/notes/resource_model.md §1 (_step_gate, GroverDiffuser)
+The first adds the subset sum to the sum register with the Draper adder~\cite{Draper2000}: a quantum Fourier transform (QFT) without the final qubit swaps, then, for each item, a controlled phase $P(\theta_j)$ with $\theta_j = 2\pi a_k / 2^{j+1}$ from index qubit $x_k$ onto every sum qubit $s_j$, $j = 0, \dots, b-1$, then the inverse QFT (Fig.~\ref{fig:circuit}b). % src: paper/notes/resource_model.md §2 (qft_no_swaps), §3 (_sum_gate: cp(2 pi a_mod / 2**(j+1), ind[k], summ[j])); tex/diagrams/fig_circuit.tex panel (b)
+Because each item is a classical number, its addition is a set of rotations controlled by one index qubit, and the Draper adder needs no carry qubit. % src: paper/notes/paper_outline.md Part 2 §1 ("Draper's adder does the addition in the Fourier basis with controlled phases, needing no carry ancillas"); paper/notes/resource_model.md §6 (ancillas = 0)
+The same block adds the offset $\omega$ of Sect.~\ref{sec:alg-encoding} by uncontrolled phase gates of the same angles, so it leaves the sum register in $|\sum_k x_k a_k + \omega \bmod 2^b\rangle$. % src: paper/notes/resource_model.md §4 (uncontrolled p gates in _sum_gate); src/dgssp/solvers/draper_grover.py module docstring ("encoded_sum(i) = sum(i) + offset")
+The second block, the target comparison $O_{\tilde t}$, flips the phase of the sum-register state $|\tilde t\rangle$, where $\tilde t$ is the encoded target: $X$ gates on the zero bits of $\tilde t$, a multi-controlled $Z$ on all $b$ sum qubits, and the same $X$ gates again (Fig.~\ref{fig:circuit}c). % src: paper/notes/resource_model.md §5 (_oracle_gate); src/dgssp/solvers/draper_grover.py _oracle_gate
+The third block is the exact inverse of the first and returns the sum register to $|0\rangle^{\otimes b}$, so that it ends unentangled from the index register. % src: src/dgssp/solvers/draper_grover.py module docstring ("Subtract: the exact inverse of step 1"); paper/notes/resource_model.md §4 (tests/test_sum_register_uncomputes.py)
+The fourth, the diffuser $D$, reflects the index register about the uniform superposition with Hadamard and $X$ layers around a multi-controlled $Z$ on all $n$ index qubits (Fig.~\ref{fig:circuit}d)~\cite{Grover1997}. % src: paper/notes/resource_model.md §5 (_grover_diffuser: H, X, MCZ, X, H)
+
+Each iteration therefore holds four QFT blocks on the sum register, two forward and two inverse. % src: paper/notes/resource_model.md §1
+The inverse QFT that closes the addition and the QFT that opens the uncompute block do not cancel, because the target comparison sits between them: it is diagonal in the computational basis, not in the Fourier basis, so it does not commute with the QFT. % src: paper/notes/resource_model.md §1 ("All four are necessary")
+Marking $|0\rangle^{\otimes b}$ instead of $|\tilde t\rangle$, with $-T$ added to the offset, would move $X$ gates and leave the four blocks in place. % src: paper/notes/resource_model.md §1 ("Folding the target into the adder's constant ... moves X gates around and leaves all four QFT blocks in place")
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_circuit}
+\caption{The Draper--Grover circuit. (a)~One Grover iteration, repeated $r$ times, on the index register (``items'', $n$ qubits) and the sum register (``sum'', $b$ qubits): the Draper adder writes $\sum_k x_k a_k + \omega$ between a QFT and an inverse QFT, the target comparison $O_{\tilde t}$ marks the encoded target, the inverse addition returns the sum register to $|0\rangle^{\otimes b}$, and the diffuser $D$ acts on the index register. (b)~Addition of item $k$: controlled phases from $x_k$ onto each sum qubit $s_j$. (c)~Target comparison: a $b$-wide multi-controlled $Z$ between $X$ gates on the zero bits of $\tilde t$. (d)~Diffuser: an $n$-wide multi-controlled $Z$ between Hadamard and $X$ layers. No ancilla is declared.}
+\label{fig:circuit}
+\end{figure}
+% src: paper/tex/diagrams/fig_circuit.tex (figure not regenerated, H6)
+% TODO(Arturo): Fig. 1 symbol -- panel (a) labels the registers "items" and "sum"; the text says index register and sum register. Panel (c) is titled "Oracle O_t"; the text calls the block the target comparison. Panel (d) numbers index qubits x_1..x_n, panel (c) numbers sum qubits s_0..s_{b-1} (as the code). Panel (b) writes theta_j with a_k; the code uses a_k mod 2^b, the same rotation. The figure is kept as built (H6).
+
+\subsection{Signed encoding and the guard bit}\label{sec:alg-encoding}
+Let $a_- = \sum_{a_k < 0} a_k$ and $a_+ = \sum_{a_k > 0} a_k$, so that every subset sum lies in $[a_-, a_+]$. % src: src/dgssp/encoding.py build_encoding (sum_neg, sum_pos), module docstring
+% Symbols a_- and a_+, not S_- and S_+: S is family S (style.md D11).
+The circuit adds the offset $\omega = -a_- \ge 0$ to every sum, so the encoded sum $\sum_k x_k a_k + \omega$ lies in $[0, a_+ - a_-]$ and is never negative. % src: src/dgssp/encoding.py module docstring ("Offset encoding"), build_encoding (offset = -sum_neg)
+The offset is a constant, added by uncontrolled phase gates and removed by their inverses in the uncompute block; it is nonzero exactly when the instance has a negative item. % src: paper/notes/resource_model.md §4 ("omega != 0 exactly when the instance has at least one negative item")
+The target comparison marks the encoded target $\tilde t = T + \omega$. % src: src/dgssp/encoding.py build_encoding (encoded_target = target + offset)
+
+The sum register has
+\begin{equation}
+  b = \bigl\lceil \log_2 (a_+ - a_- + 1) \bigr\rceil + 1
+  \label{eq:b}
+\end{equation}
+qubits. % src: src/dgssp/encoding.py build_encoding (n_core = ceil(log2(range_len)), n_sum = n_core + 1)
+The first term is the number of bits that hold the $a_+ - a_- + 1$ possible encoded sums, and the added qubit is the guard bit. % src: src/dgssp/encoding.py build_encoding comment ("guard bit: guarantees modulus >= 2 * range_len")
+Since $a_+ - a_- = \sum_k \lvert a_k \rvert$, negating an item changes neither the range nor $b$, and a signed instance needs no wider register than the same items with every sign positive. % src: paper/notes/resource_model.md §0 ("range_len is invariant under flipping the sign of any item"); paper/notes/instance_family.md §1.2 (range_len = sum|a_i| + 1)
+
+The adder works modulo $2^b$, and the guard bit makes $2^b$ at least twice the number of encoded sums. % src: src/dgssp/encoding.py module docstring ("Guard bit ... guaranteeing modulus >= 2 * range_len")
+The encoded sums then fill at most the lower half of the register values, and an encoded target that lies outside $[0, a_+ - a_-]$ by less than $a_+ - a_- + 1$ cannot wrap around the modulus onto the encoded value of a reachable sum. % src: src/dgssp/encoding.py module docstring ("the encoded region never wraps around the modulus, so an encoded sum can never alias a different reachable sum"); _oracle_gate compares the b low bits of encoded_target (draper_grover.py)
+Every target in this paper lies in $[a_-, a_+]$ (Sect.~\ref{sec:methods-instances}), where $b - 1$ qubits would already hold every encoded sum and the encoded target exactly; the circuits carry the guard bit because the construction includes it for any target, and Sect.~\ref{sec:res-measured} gives its cost. % src: paper/notes/instance_family.md §1.3 (M = 0 targets strictly inside [sum_neg, sum_pos]; M > 0 targets are reachable sums); 2^(b-1) = 2^ceil(log2(range_len)) >= range_len
+% Guard bit (decided by Arturo, 2026-12-01: keep both sentences above). The notes (resource_model.md §7b, encoding.py, encoding_without_guard_bit docstring) say that without it an encoded sum can alias a different reachable sum; the arithmetic says otherwise: 2^(b-1) >= a_+ - a_- + 1 already holds every encoded sum. The guard bit protects the comparison with an out-of-range target, which no instance here has.
+
+\subsection{Iteration count}\label{sec:alg-count}
+With $M$ solutions among the $2^n$ subsets and $\theta = \arcsin \sqrt{M/2^n}$, $r$ iterations give the noiseless success probability $\sin^2\bigl((2r + 1)\theta\bigr)$~\cite{TODO-verify-boyer1998}. % src: src/dgssp/solvers/draper_grover.py grover_success_probability
+We run
+\begin{equation}
+  r_{\mathrm{opt}}(n, M) = \max\Bigl(1, \Bigl\lfloor \frac{\pi}{4 \arcsin \sqrt{M/2^n}} \Bigr\rfloor\Bigr)
+  \label{eq:ropt}
+\end{equation}
+iterations, with $r_{\mathrm{opt}} = 1$ when $M \ge 2^n$. % src: src/dgssp/solvers/draper_grover.py optimal_iterations (max(1, floor(pi/(4 theta))); returns 1 when M >= N)
+The count needs $M$, which we take from the classical count of Sect.~\ref{sec:methods-instances}: the paper characterizes the circuit on instances whose answer is known, and the circuit does not learn $M$. % src: paper/notes/paper_outline.md Part 2 §3 ("M is known here from a classical solver ... a characterization, not a solver that learns M"); methods.tex sec:methods-instances (dynamic programming)
+Instances with $M = 0$ use the count of $M = 1$ (Sect.~\ref{sec:methods-instances}). % src: methods.tex sec:methods-instances; src/dgssp/solvers/draper_grover.py optimal_iterations (M below 1 clamped to 1)

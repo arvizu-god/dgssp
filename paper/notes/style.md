@@ -24,6 +24,22 @@ the row says **conflict Cn** and §6 lists it. Decisions taken so far are in
 | D6 | The discarded, unpushed plan of 2026-10-29 is not mentioned: nothing in the repository records it. | — |
 | D7 | The push time of `198346d` is not known. Methods states the commit time (2026-10-30 04:48:44 UTC; 2026-10-29 local), and that the submit script refused to submit unless the commit was on GitHub, so it was pushed before job 3 was created (04:59:01 UTC). No push time is quoted. | — |
 
+### Decisions of 2026-11-30 (Arturo, writing session 2)
+
+| Id | Decision | Resolves |
+|---|---|---|
+| D8 | **The planner** is the procedure that fixes an instance's planned grid before the simulation campaign (`plan_scales`: predicted signal S_surv^λ (P_ideal − P_u), the candidates in increasing order up to the first one below 3 shot-noise SE at 8192 shots, thinned to 3 points). **The fallback grid** {1, 1.5, 2} replaces the planned grid where fewer than two candidates pass. **The planned run** is the run of all 463 instances with grid = planned, on a planned grid or the fallback grid. Defined once in Methods §5.3; Section 6 uses the three terms without redefining them. | prompt_s2_ch6 D1 |
+| D9 | **P_rep** is the reported value: P_ZNE when the fit is resolved and identifiable, else P_1 (the λ = 1 value), marked as not extrapolated. | prompt_s2_ch6 D2 |
+| D10 | **Recovery** R = (P_rep − P_1)/(P_ideal − P_1), exact ideal, instances with signal; defined once, in §6.2 (Eq. recovery). | C18 (prompt_s2_ch6 D3) |
+| D11 | The survival estimate is **S_surv** (macro `\Ssurv` in main.tex); family S and the record prefix `S-…` keep the letter S (the Zenodo data use it). | C5 (prompt_s2_ch6 D4) |
+
+### Decisions of 2026-12-01 (writing session 5, prompt_s5_ch34 H2, H3)
+
+| Id | Decision | Resolves |
+|---|---|---|
+| D12 | Gate counts: **N_2q** and **N_1q** are the physical two- and single-qubit gates of a transpiled circuit (virtual Z rotations excluded); **N_2q^ref(n, b, r)** = r[4b(b−1) + 4n₊b + g(b) + g(n)] is the ancilla-free reference count (Eq. n2q-ref). S_surv = (1 − ε₂)^{N_2q}(1 − ε₁)^{N_1q} (Eq. ssurv). Replaces n₂, n₁ and #2Q(n, b, r), which read as the item count n. **g(w)** is the CX count of a width-w MCZ in the reference (Eq. gw); f(k) does not appear in the paper (C7). | Methods N_{2q} TODO; C7 (f(k)) |
+| D13 | Sect. 3 writes **a₋** and **a₊** for the sums of the negative and positive items (code: sum_neg, sum_pos), not S₋, S₊ (D11), and **t̃** = T + ω for the encoded target (Fig. 1's O_t̃). | — |
+
 The notes before 2026-11-03 keep their own symbols (P_uniform, P(solution));
 the rules above govern the manuscript.
 
@@ -46,14 +62,21 @@ the rules above govern the manuscript.
 | θ | arcsin √(M/N) | `instance_family.md` §2.3 |
 | a_max(n) | ⌊15/n⌋, item magnitude bound | `instance_family.md` §1.2 |
 | g(w) | 2Q cost of the reference MCZ of width w | `resource_model.md` §5.2 |
-| f(k) | CX cost of the reference MCX with k controls | `resource_model.md` §5.2 (C7) |
-| #2Q(n, b, r) | two-qubit count in the pinned reference | `resource_model.md` §8 |
-| S | survival estimate (1 − ε₂)^{n₂}(1 − ε₁)^{n₁} | `resource_model.md` §10 (C5) |
+| f(k) | CX cost of the reference MCX with k controls; notes only, not in the paper (D12) | `resource_model.md` §5.2 (C7) |
+| N_2q^ref(n, b, r) | two-qubit count in the pinned reference (D12; notes: #2Q(n, b, r)) | `resource_model.md` §8 |
+| N_2q, N_1q | physical two- and single-qubit gates of a transpiled circuit, virtual Z excluded (D12) | Methods §5.3; §4.4 |
+| a₋, a₊ | sums of the negative and positive items (D13; code: sum_neg, sum_pos) | `encoding.py` |
+| t̃ | encoded target T + ω (D13) | Fig. 1 |
+| S_surv | survival estimate (1 − ε₂)^{N_2q}(1 − ε₁)^{N_1q}; `\Ssurv` (D11, D12; notes: S) | `resource_model.md` §10 (C5, resolved) |
 | ε₁, ε₂ | median 1Q and 2Q gate errors of a calibration | `resource_model.md` §10 |
-| P_est | S·P_ideal + (1 − S)·P_u | `instance_family.md` §2.2 |
+| P_est | S_surv·P_ideal + (1 − S_surv)·P_u | `instance_family.md` §2.2 |
 | P_sol | success probability: the output is a solution (D4; notes: P(solution)) | `status_after_wp4.md` |
 | P_ideal | noiseless P_sol | `future_work.md` |
 | P_u | M/2ⁿ, random guessing (D3; notes: P_uniform) | `instance_family.md` §2.2 |
+| P_1 | observed P_sol at λ = 1 (P_i with λ_i = 1) | Methods §5.4 |
+| P_ZNE | zero-noise value of the fit, P_u + A | Methods §5.4 |
+| P_rep | reported value: P_ZNE if resolved and identifiable, else P_1 (D9) | Methods §5.5, §6.2 |
+| R | recovery, (P_rep − P_1)/(P_ideal − P_1), exact ideal (D10) | §6.2 Eq. recovery |
 | λ | noise scale factor, realised by folding (D2) | `status_after_wp3.md` |
 | c | decay rate in P_sol(λ) = P_u + A e^{−cλ} | `zne_theory.md` §1 |
 | A | amplitude of that exponential (D5) | `paper_outline.md` §5 item 4 |
@@ -97,7 +120,12 @@ the rules above govern the manuscript.
 | post hoc | chosen after seeing job 3; a hypothesis, never a verdict | `hw_results.md` §9.3 |
 | job 1, 2, 3 | the three ibm_fez jobs; give the UTC run date, not the folder label | `hw_results.md` header |
 | L1, L2 | job 3 records pinned to the circuit job 1 or job 2 sent | `prompts_steps6-7.md` "The design" |
-| signal kept vs recovery | kept: fraction of the ideal excess left at λ = 1. Recovery: fraction of the gap (ideal − λ = 1) the reported value closes | `hw_results.md` §2, §7 ¶1 |
+| signal kept vs recovery | kept: fraction of the ideal excess left at λ = 1. Recovery: fraction of the gap (ideal − λ = 1) the reported value closes; exact ideal, defined in §6.2 (D10) | `hw_results.md` §2, §7 ¶1 |
+| the planner | the procedure that fixes the planned grid (D8); defined in Methods §5.3 | `sim_campaign.py` |
+| fallback grid | {1, 1.5, 2}, used where the planner passes fewer than two candidates (D8) | `sim_campaign.py` PATHOLOGY_GRID |
+| the planned run | all 463 instances with grid = planned, on a planned or the fallback grid (D8) | Methods §5.3 |
+| with signal / feasible | with signal: P_ideal ≠ P_u (340 instances); feasible: M > 0 (347). The 7 with M = 2^{n−1} are feasible without signal. Name the population of every number. | `sim_per_instance.csv` signal_direction |
+| strict / relaxed / raw rule | strict: report P_ZNE only if resolved and identifiable (the reporting gate); relaxed: if identifiable; raw: the fitted value always. §6.3. | `hw_results.md` §7 ¶3 |
 | survival estimate | an estimate, optimistic; never "bound" | `hw_results.md` corrections log E |
 
 ## 3. Macros
@@ -174,7 +202,7 @@ Each lists the notes involved. Resolved ones say so; the others are open.
 - **C4 `r`**: Grover iterations, and the record index in α_r
   (`hw_results.md` §3, `alpha_robustness.md`, scorecard). "α_r" reads as "α
   at r iterations".
-- **C5 `S`**: the survival estimate (`resource_model.md` §10), and family S
+- **C5 `S`** (resolved, D11: S_surv): the survival estimate (`resource_model.md` §10), and family S
   (signed instances, `instance_family.md` §1.1) with the record prefix
   `S-n4-…`.
 - **C6 `z`**: zero bits of the target (`resource_model.md` §0, §5) and the
@@ -215,7 +243,7 @@ Each lists the notes involved. Resolved ones say so; the others are open.
   pre-registered rule", `hw_results.md` §7 ¶3);
   (c) job 3's committed and pushed pre-registration (`198346d`,
   `hw_results.md` §9). Only (c) has a public timestamp.
-- **C18 kept / survival / recovery**: "kept" is (P − P_u)/(P_ideal − P_u)
+- **C18 kept / survival / recovery** (resolved, D10): "kept" is (P − P_u)/(P_ideal − P_u)
   (outline §5 item 2) and also e^{−c} (`zne_theory.md` §1); "recovery" uses
   the sampled ideal (`aggregate.py`, 0.90 at n = 3) or the exact P_ideal
   (0.886) (`hw_results.md` §7 ¶1).

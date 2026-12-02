@@ -120,3 +120,13 @@ def test_unknown_executor_fails_loudly():
     """A typo must not silently produce an off-palette colour."""
     with pytest.raises(KeyError, match="Unknown executor"):
         plotting.style_for("znr_pointwise")
+
+
+def test_figures_use_computer_modern_and_mathtext():
+    """Figure text matches the paper body (Computer Modern), without usetex."""
+    rc = plotting.PAPER_RCPARAMS
+    assert rc["font.family"] == "serif"
+    assert rc["font.serif"][0] == "cmr10"
+    assert rc["mathtext.fontset"] == "cm"
+    assert rc["axes.formatter.use_mathtext"] is True
+    assert not rc.get("text.usetex", False)

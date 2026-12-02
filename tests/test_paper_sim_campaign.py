@@ -571,6 +571,7 @@ def _write_tables(data_dir: Path) -> None:
         [
             {
                 "name": "P-n2-M0-00",
+                "grid": "planned",
                 "tv_zne_lambda1": 0.02,
                 "tv_pointwise_clip": 0.25,
                 "tv_pointwise_simplex": 0.24,

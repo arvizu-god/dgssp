@@ -89,6 +89,17 @@ def test_latex_specials_in_keys_are_escaped():
     assert hw_aggregate._num(float("nan")) == "---"
 
 
+def test_table_numbers_round_half_up_as_the_style_sheet_says():
+    """style.md section 5: half-up after rounding to 9 decimals; P_u = 1/16 keeps its 4 digits."""
+    assert hw_aggregate._num(0.0625) == "0.063"
+    assert hw_aggregate._num(3.1759999999997603, 2) == "3.18"
+    assert hw_aggregate._num(-0.0001) == "0.000"
+    assert hw_aggregate._num(-0.0051) == "-0.005"
+    assert hw_aggregate._p_uniform(0.0625) == "0.0625"
+    assert hw_aggregate._p_uniform(0.125) == "0.125"
+    assert hw_aggregate._p_uniform(0.0) == "0.000"
+
+
 def test_times_are_written_readably():
     """ISO stamps become date, time and offset; the job's in UTC."""
     assert hw_aggregate._when("2026-10-25T18:24:25-06:00") == "2026-10-25 18:24:25 (UTC-06:00)"
@@ -316,11 +327,11 @@ def test_the_grid_table_sets_the_gentle_grid_beside_the_odd_grid(tmp_path, capsy
     assert set(rows) - {"", "Record"} == {
         "P-n2-M1-11", "P-n3-M1-17", "P-n3-M2-17", "P-n3-M1-17\\_r1"}
     # Odd grid: not identifiable; gentle grid: resolved, interval holding the ideal.
-    assert "n.i. & 235 & 0.15 & 0.821 [0.660, 1.000]" in rows["P-n3-M1-17"]
-    assert "id. & 126 & 0.31 & 0.730 [0.633, 0.831] & 0.609 [0.508, 0.719]" in rows[
+    assert "n.i. & 235 & 0.149 & 0.821 [0.660, 1.000]" in rows["P-n3-M1-17"]
+    assert "id. & 126 & 0.311 & 0.730 [0.633, 0.831] & 0.609 [0.508, 0.719]" in rows[
         "P-n3-M1-17\\_r1"]
     # The M = 2 record fell to random on the day; a negative kept is typeset as a number.
-    assert "$-0.01$ & n.i. & 0.806 [0.613, 1.000]" in rows["P-n3-M2-17"]
+    assert "$-0.005$ & n.i. & 0.806 [0.613, 1.000]" in rows["P-n3-M2-17"]
 
 
 def test_a_later_job_never_replaces_the_papers_tables(tmp_path):

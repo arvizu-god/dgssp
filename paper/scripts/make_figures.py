@@ -27,9 +27,10 @@ provenance is broken.  Run ``aggregate.py`` first; this script reads its CSVs,
     diagonal are instances the mitigation made *worse*.
 
 ``fig_sim_grid``
-    The partial-folding result: resolved and identifiable fractions, and the
-    bias of the scalar estimator, for the odd-integer grid against the planned
-    one, at matched shots.
+    The partial-folding result over the instances with signal: resolved and
+    identifiable fractions, and the median bias of the reported value against
+    the exact ideal, for the odd grid, the planned grids and the fallback grid
+    (the planned run split by the grid each instance ran on), at matched shots.
 
 ``fig_sim_sweep``
     ``P(solution))`` against the Grover iteration count for the two sweep
@@ -64,9 +65,12 @@ provenance is broken.  Run ``aggregate.py`` first; this script reads its CSVs,
     ideal value, the status of our estimate, and values outside ``[0, 1]``
     marked.
 
-``fig_hw_sweep`` / ``fig_hw_dtv``
-    ``fig_sim_sweep`` and ``fig_sim_dtv`` with the hardware points added (the
-    sweep instances' records; the ``M = 0`` distances).
+``fig_hw_sweep``
+    ``fig_sim_sweep`` with the hardware points of the sweep instances' records.
+
+``fig_hw_dtv``
+    The ``M = 0`` panel of ``fig_sim_dtv`` on its own, for job 1's grid (odd),
+    with the hardware ``M = 0`` distances added.
 
 Run::
 
@@ -328,9 +332,9 @@ def fig_sim_psol(cells: Sequence[dict[str, str]], grid: str, out: Path) -> list[
         "mitiq": "mitiq",
     }
 
-    for ax, family, title in zip(
-        axes, ("P", "S"), ("Family P (all positive)", "Family S (signed)"), strict=True
-    ):
+    # Left panel family P (all positive), right panel family S (signed); the
+    # caption names them (no axes titles).
+    for ax, family in zip(axes, ("P", "S"), strict=True):
         for key in plotted:
             n, value, se, resolved = cell_series(
                 cells, family=family, series=columns[key], grid=grid, m_class=FEASIBLE
@@ -352,12 +356,11 @@ def fig_sim_psol(cells: Sequence[dict[str, str]], grid: str, out: Path) -> list[
                         zorder=style_for(key).zorder + 1,
                         label="reported at $\\lambda=1$",
                     )
-        ax.set_title(title)
         ax.set_xlabel("$n$ (items)")
         _integer_xticks(
             ax, [int(r["n_items"]) for r in cells if r["family"] == family]
         )
-    axes[0].set_ylabel("$P(\\mathrm{solution})$, feasible instances")
+    axes[0].set_ylabel("$P_{\\mathrm{sol}}$, feasible instances")
     axes[0].set_ylim(-0.05, 1.05)
     axes[1].annotate(
         f"grid: {grid}",
@@ -440,14 +443,63 @@ def fig_sim_dtv(
                 label="ZNE (pointwise, simplex)",
                 **style.line_kwargs(marker="P", linestyle=":", markersize=4),
             )
-        ax.set_title(f"Family {family}")
         ax.set_xlabel("$n$ (items)")
         _integer_xticks(
             ax, [int(r["n_items"]) for r in cells if r["family"] == family]
         )
     axes[0].set_ylabel("$D_{\\mathrm{TV}}$ to exact reference")
 
-    ax = axes[2]
+    # Section 6.5 uses the odd grid and the fallback grid (every M = 0 instance
+    # of the planned run); the odd7 rows are not part of that comparison.
+    _m0_panel(axes[2], [r for r in pathology if r.get("grid") in M0_GRIDS], hardware)
+    figure_legend(fig, axes[:2], ncol=3)
+    return save_figure(fig, name, directory=out)
+
+
+#: Grids of ``sim_pathology.csv`` that the ``M = 0`` panels draw (Sect. 6.5).
+M0_GRIDS: tuple[str, ...] = ("odd", "planned")
+
+#: ``fig_hw_dtv`` draws the simulated ``M = 0`` instances of job 1's grid only.
+HW_M0_GRID = "odd"
+
+
+def fig_hw_dtv(
+    pathology: Sequence[dict[str, str]],
+    out: Path,
+    *,
+    hardware: Sequence[dict[str, Any]],
+    grid: str = HW_M0_GRID,
+    name: str = "fig_hw_dtv",
+) -> list[Path]:
+    """
+    The ``M = 0`` pathology, simulation and hardware, on one grid.
+
+    One panel: each ``M = 0`` instance's distance to the uniform ideal before
+    (``lambda = 1``) and after pointwise extrapolation, clip and simplex, for
+    the simulated instances of ``grid`` and the hardware ``M = 0`` records.
+
+    Returns
+    -------
+    list[Path]
+        Files written; empty when neither source has an ``M = 0`` row.
+    """
+    rows = [r for r in pathology if r.get("grid") == grid]
+    if not rows and not any(r.get("M") == 0 for r in hardware):
+        return []
+    fig, ax = figure(width=COLUMN_WIDTH_IN, aspect=0.85)
+    _m0_panel(ax, rows, hardware, legend=False)
+    legend_below(ax, ncol=2)
+    return save_figure(fig, name, directory=out)
+
+
+def _m0_panel(
+    ax: Any,
+    pathology: Sequence[dict[str, str]],
+    hardware: Sequence[dict[str, Any]] | None,
+    *,
+    legend: bool = True,
+) -> None:
+    """``D_TV`` to the uniform ideal before against after, log--log, with the diagonal."""
     before = np.array([_number(r["tv_zne_lambda1"]) or np.nan for r in pathology])
     for column, key, label in (
         ("tv_pointwise_clip", "zne_pointwise", "clip"),
@@ -464,7 +516,7 @@ def fig_sim_dtv(
             alpha=0.6,
             color=style.color,
             markerfacecolor="none",
-            label=label,
+            label=f"simulation, {label}",
         )
     hw_m0 = [
         r for r in hardware or []
@@ -507,16 +559,12 @@ def fig_sim_dtv(
         ax.plot([lo, hi], [lo, hi], color=OKABE_ITO["grey"], linewidth=0.8, zorder=1)
         ax.set_xlim(lo, hi)
         ax.set_ylim(lo, hi)
-    ax.set_xscale("log")
-    ax.set_yscale("log")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
     ax.set_xlabel("$D_{\\mathrm{TV}}$ before ($\\lambda=1$)")
     ax.set_ylabel("$D_{\\mathrm{TV}}$ after")
-    title = f"$M=0$ ({len(pathology)} inst."
-    title += f", {len(hw_m0)} on hardware)" if hw_m0 else ")"
-    ax.set_title(title)
-    ax.legend(loc="lower right", fontsize="x-small")
-    figure_legend(fig, axes[:2], ncol=3)
-    return save_figure(fig, name, directory=out)
+    if legend:
+        ax.legend(loc="lower right", fontsize="x-small")
 
 
 # ---------------------------------------------------------------------------
@@ -524,14 +572,34 @@ def fig_sim_dtv(
 # ---------------------------------------------------------------------------
 
 
-def fig_sim_grid(cells: Sequence[dict[str, str]], out: Path) -> list[Path]:
+#: ``fig_sim_grid``: the three groups of instances it compares, as
+#: (label, predicate on a ``sim_per_instance.csv`` row, colour, marker, x offset).
+GRID_GROUPS: tuple[tuple[str, Any, str, str, float], ...] = (
+    ("odd grid", lambda r: r["grid"] == "odd", OKABE_ITO["vermillion"], "o", -0.12),
+    ("planned grid",
+     lambda r: r["grid"] == "planned" and r["grid_source"] == "planned",
+     OKABE_ITO["blue"], "s", 0.0),
+    ("fallback grid",
+     lambda r: r["grid"] == "planned" and r["grid_source"] == "planned_floor",
+     OKABE_ITO["bluish_green"], "D", 0.12),
+)
+
+
+def fig_sim_grid(rows: Sequence[dict[str, str]], out: Path) -> list[Path]:
     """
-    Odd-integer against planned grid: identifiability, resolvability and bias.
+    Odd grid, planned grids and fallback grid: resolution and bias, with signal.
+
+    Every quantity is over the instances *with signal* (``signal_direction !=
+    0``), as Table ``tab:sim-grid`` counts them, and the planned run is split
+    by the grid each instance actually ran on.  Panel (a): fraction of fits
+    resolved (filled markers, solid lines) and identifiable (open markers,
+    dotted lines).  Panel (b): median of the reported value minus the *exact*
+    ideal (``p_ideal_exact``), with the interquartile range as bars.
 
     Parameters
     ----------
-    cells:
-        Rows of ``sim_cells.csv``.
+    rows:
+        Rows of ``sim_per_instance.csv`` (rule v2 columns).
     out:
         Figures directory.
 
@@ -540,93 +608,61 @@ def fig_sim_grid(cells: Sequence[dict[str, str]], out: Path) -> list[Path]:
     list[Path]
         Files written.
     """
+    from matplotlib.lines import Line2D
+
+    signal = [r for r in rows if _number(r["signal_direction"]) not in (None, 0.0)]
     fig, axes = figure(width=FULL_WIDTH_IN, aspect=0.42, ncols=2)
-    grids = {"odd": ("--", OKABE_ITO["vermillion"]), "planned": ("-", OKABE_ITO["blue"])}
-
-    ax = axes[0]
-    for grid, (linestyle, color) in grids.items():
-        for column, marker, name in (
-            ("fraction_resolved", "s", "resolved"),
-            ("fraction_identifiable", "^", "identifiable"),
-        ):
-            rows = [
-                r
-                for r in cells
-                if r["grid"] == grid
-                and r["m_class"] == ALL
-                and r["series"] == "ideal"
-                and _number(r[column]) is not None
-            ]
-            # One point per n, pooling both families at that n.
-            by_n: dict[int, list[float]] = {}
-            for row in rows:
-                by_n.setdefault(int(row["n_items"]), []).append(
-                    float(_number(row[column]) or 0.0)
-                )
-            if not by_n:
-                continue
-            n = np.array(sorted(by_n), dtype=float)
-            value = np.array([float(np.mean(by_n[int(k)])) for k in n])
-            ax.plot(
-                n,
-                value,
-                linestyle=linestyle,
-                marker=marker,
-                markersize=4,
-                markerfacecolor="none",
-                color=color,
-                label=f"{grid}: {name}",
-            )
-    ax.set_ylim(-0.05, 1.05)
-    ax.set_xlabel("$n$ (items)")
-    ax.set_ylabel("fraction of instances")
-    ax.set_title("Does the design identify the fit?")
-    _integer_xticks(ax, [int(r["n_items"]) for r in cells])
-    ax.legend(fontsize="x-small", loc="best")
-
-    ax = axes[1]
-    for grid, (linestyle, color) in grids.items():
-        rows = [
-            r
-            for r in cells
-            if r["grid"] == grid
-            and r["m_class"] == FEASIBLE
-            and r["series"] == "bias_zne_scalar_reported"
-            and _number(r["value"]) is not None
-        ]
-        by_n_value: dict[int, list[float]] = {}
-        by_n_se: dict[int, list[float]] = {}
-        for row in rows:
-            by_n_value.setdefault(int(row["n_items"]), []).append(
-                float(_number(row["value"]) or 0.0)
-            )
-            by_n_se.setdefault(int(row["n_items"]), []).append(
-                float(_number(row["se"]) or 0.0)
-            )
-        if not by_n_value:
+    ax_a, ax_b = axes
+    handles: list[Any] = []
+    for label, keep, color, marker, dx in GRID_GROUPS:
+        by_n: dict[int, list[dict[str, str]]] = {}
+        for row in signal:
+            if keep(row):
+                by_n.setdefault(int(row["n_items"]), []).append(row)
+        if not by_n:
             continue
-        n = np.array(sorted(by_n_value), dtype=float)
-        value = np.array([float(np.mean(by_n_value[int(k)])) for k in n])
-        se = np.array([float(np.mean(by_n_se[int(k)])) for k in n])
-        ax.errorbar(
-            n,
-            value,
-            yerr=se,
-            linestyle=linestyle,
-            marker="o",
-            markersize=4,
-            markerfacecolor="none",
-            capsize=2,
-            elinewidth=0.8,
-            color=color,
-            label=f"{grid} grid",
-        )
-    ax.axhline(0.0, color=OKABE_ITO["grey"], linewidth=0.8, zorder=1)
-    ax.set_xlabel("$n$ (items)")
-    ax.set_ylabel("bias of reported $P(\\mathrm{solution})$")
-    ax.set_title("What the reporting rule delivers")
-    _integer_xticks(ax, [int(r["n_items"]) for r in cells])
-    ax.legend(fontsize="x-small", loc="best")
+        n = np.array(sorted(by_n), dtype=float)
+        resolved = [np.mean([_flag(r["resolved"]) is True for r in by_n[int(k)]]) for k in n]
+        identifiable = [
+            np.mean([_flag(r["identifiable"]) is True for r in by_n[int(k)]]) for k in n
+        ]
+        ax_a.plot(n + dx, resolved, linestyle="-", marker=marker, color=color,
+                  markersize=4)
+        ax_a.plot(n + dx, identifiable, linestyle=":", marker=marker, color=color,
+                  markersize=4, markerfacecolor="none")
+        bias = [
+            np.array([
+                float(_number(r["zne_scalar_reported"]) or 0.0)
+                - float(_number(r["p_ideal_exact"]) or 0.0)
+                for r in by_n[int(k)]
+            ])
+            for k in n
+        ]
+        median = np.array([np.median(b) for b in bias])
+        lo = median - np.array([np.percentile(b, 25) for b in bias])
+        hi = np.array([np.percentile(b, 75) for b in bias]) - median
+        ax_b.errorbar(n + dx, median, yerr=[lo, hi], linestyle="-", marker=marker,
+                      color=color, markersize=4, capsize=2, elinewidth=0.8)
+        handles.append(Line2D([], [], color=color, marker=marker, markersize=4,
+                              linestyle="-", label=label))
+    handles += [
+        Line2D([], [], color=OKABE_ITO["grey"], marker="o", markersize=4, linestyle="-",
+               label="resolved"),
+        Line2D([], [], color=OKABE_ITO["grey"], marker="o", markersize=4, linestyle=":",
+               markerfacecolor="none", label="identifiable"),
+    ]
+    ns = [int(r["n_items"]) for r in signal]
+    ax_a.set_ylim(-0.05, 1.05)
+    ax_a.set_xlabel("$n$ (items)")
+    ax_a.set_ylabel("fraction of instances with signal")
+    _integer_xticks(ax_a, ns)
+    ax_b.axhline(0.0, color=OKABE_ITO["grey"], linewidth=0.8, zorder=1)
+    ax_b.set_xlabel("$n$ (items)")
+    ax_b.set_ylabel(r"$P_{\mathrm{rep}} - P_{\mathrm{ideal}}$")
+    _integer_xticks(ax_b, ns)
+    for ax, letter in ((ax_a, "(a)"), (ax_b, "(b)")):
+        ax.text(0.0, 1.02, letter, transform=ax.transAxes, ha="left", va="bottom")
+    fig.legend(handles=handles, loc="outside lower center", ncol=len(handles))
     return save_figure(fig, "fig_sim_grid", directory=out)
 
 
@@ -718,7 +754,7 @@ def fig_sim_sweep(
                 **style.line_kwargs(linestyle="none", markersize=6,
                                     markerfacecolor=style.color),
             )
-    flat[0].set_ylabel("$P(\\mathrm{solution})$")
+    flat[0].set_ylabel("$P_{\\mathrm{sol}}$")
     figure_legend(fig, flat, ncol=5 if hardware else 4)
     return save_figure(fig, name, directory=out)
 
@@ -805,7 +841,6 @@ def _sweep_panel(ax: Any, sweeps: dict[str, dict[str, Any]], name: str) -> None:
             linewidth=0.8,
             zorder=1,
         )
-    ax.set_title(name, fontsize="small")
     ax.set_xlabel("Grover iterations $r$")
     ax.set_xticks(
         sorted(
@@ -888,8 +923,7 @@ def fig_sim_models(
     ax.axhline(0.0, color=OKABE_ITO["grey"], linewidth=0.8, zorder=1)
     ax.set_xticks(range(len(METHOD_STYLE)))
     ax.set_xticklabels(list(METHOD_STYLE), rotation=20, ha="right")
-    ax.set_ylabel("fit $-$ ideal $P(\\mathrm{solution})$")
-    ax.set_title(f"Residuals on the {grid} grid")
+    ax.set_ylabel("fit $-$ ideal $P_{\\mathrm{sol}}$")
 
     ax = axes[1]
     order = [row for row in summary if row["method"] in METHOD_STYLE]
@@ -909,7 +943,6 @@ def fig_sim_models(
     ax.set_xticks(positions)
     ax.set_xticklabels([row["method"] for row in order], rotation=20, ha="right")
     ax.set_ylabel("median $|$fit $-$ ideal$|$")
-    ax.set_title("Identified fits only")
     return save_figure(fig, "fig_sim_models", directory=out)
 
 
@@ -983,8 +1016,6 @@ def fig_hw_example(summary: dict[str, Any], out: Path, key: str = EXAMPLE_RECORD
     )
     ax.set_ylim(0.0, 1.05)
     ax.set_ylabel("probability")
-    ax.set_title(f"{record['key']}: $n={record['n_items']}$, $M={record['M']}$, "
-                 f"{record['two_q_count']} two-qubit gates", fontsize="small")
     legend_below(ax, ncol=2)
     return save_figure(fig, "fig_hw_example", directory=out)
 
@@ -1044,7 +1075,7 @@ def fig_hw_signal(
             color=OKABE_ITO["grey"],
             markerfacecolor="none",
             zorder=1,
-            label=f"Simulation, WP5 ({len(cloud)} inst.)",
+            label=f"Simulation ({len(cloud)} inst.)",
         )
 
     records = sorted(_with_signal(summary["records"]), key=lambda r: r["two_q_count"])
@@ -1091,7 +1122,7 @@ def fig_hw_signal(
     ax.set_xscale("log")
     ax.set_ylim(-0.15, 1.05)
     ax.set_xlabel("two-qubit gates (transpiled, $\\lambda=1$)")
-    ax.set_ylabel("signal kept, $(P-P_\\mathrm{unif})/(P_\\mathrm{ideal}-P_\\mathrm{unif})$")
+    ax.set_ylabel("signal kept, $(P_{\\mathrm{sol}}-P_u)/(P_{\\mathrm{ideal}}-P_u)$")
     legend_below(ax, ncol=2)
     return save_figure(fig, "fig_hw_signal", directory=out)
 
@@ -1152,7 +1183,7 @@ def fig_hw_folding(summary: dict[str, Any], out: Path) -> list[Path]:
                     **hw.line_kwargs(linestyle="none", markersize=6,
                                      markerfacecolor=hw.color))
         ax.axhline(r["p_uniform"], color=OKABE_ITO["grey"], linestyle=":", linewidth=0.8,
-                   zorder=1, label="$P_\\mathrm{unif}$")
+                   zorder=1, label="$P_u$")
         ideal = style_for("ideal")
         ax.plot([0.0], [r["p_ideal"]], linestyle="none", marker="*", markersize=9,
                 color=ideal.color, zorder=ideal.zorder, label="ideal")
@@ -1167,12 +1198,10 @@ def fig_hw_folding(summary: dict[str, Any], out: Path) -> list[Path]:
                 **zne.line_kwargs(linestyle="none", markersize=6,
                                   markerfacecolor=zne.color),
             )
-        ax.set_title(f"{r['key']}, {r['two_q_count']} two-qubit gates\n{r['zne_status']}",
-                     fontsize="small")
-        ax.set_xlabel("noise scale $\\lambda$")
+        ax.set_xlabel("scale factor $\\lambda$")
         ax.set_xticks([0, *d["scales"]])
         ax.set_xlim(-0.3, max(d["scales"]) + 0.5)
-    flat[0].set_ylabel("$P(\\mathrm{solution})$")
+    flat[0].set_ylabel("$P_{\\mathrm{sol}}$")
     flat[0].set_ylim(0.0, 1.05)
     figure_legend(fig, flat, ncol=4)
     return save_figure(fig, "fig_hw_folding", directory=out)
@@ -1250,10 +1279,12 @@ def fig_hw_zne(summary: dict[str, Any], out: Path) -> list[Path]:
                             textcoords="offset points", xytext=(-2, 4), ha="right",
                             fontsize="xx-small", color=mitiq.color)
     ax.set_yticks(y)
-    ax.set_yticklabels([f"{r['key']} ({r['two_q_count']})" for r in records],
+    # cmr10 draws a bare "_" as a dot accent; mathtext's \_ is an underscore.
+    ax.set_yticklabels([f"{r['key']} ({r['two_q_count']})".replace("_", r"$\_$")
+                        for r in records],
                        fontsize="xx-small")
     ax.set_xlim(-0.02, ZNE_AXIS_MAX)
-    ax.set_xlabel("$P(\\mathrm{solution})$")
+    ax.set_xlabel("$P_{\\mathrm{sol}}$")
     ax.annotate("outside $[0,1]$", (1.0 + (ZNE_AXIS_MAX - 1.0) / 2, y.max() + 0.6),
                 ha="center", fontsize="xx-small", color=OKABE_ITO["grey"],
                 annotation_clip=False)
@@ -1293,7 +1324,7 @@ def fig_hw_grid_samejob(data_dir: Path, out: Path) -> list[Path]:
                     **hw.line_kwargs(linestyle="none", markersize=5, markerfacecolor=hw.color))
         first = fits[names[0]]
         ax.axhline(first["p_uniform"], color=OKABE_ITO["grey"], linestyle=":", linewidth=0.8,
-                   zorder=1, label="$P_\\mathrm{unif}$")
+                   zorder=1, label="$P_u$")
         ideal = style_for("ideal")
         ax.plot([0.0], [first["p_ideal"]], linestyle="none", marker="*", markersize=9,
                 color=ideal.color, zorder=ideal.zorder, label="ideal")
@@ -1313,12 +1344,11 @@ def fig_hw_grid_samejob(data_dir: Path, out: Path) -> list[Path]:
                             yerr=[[value - fit["reported_lo"]], [fit["reported_hi"] - value]],
                             color=colours[name], marker="o", markersize=4, capsize=2,
                             elinewidth=0.8, linestyle="none", zorder=3)
-        ax.set_title(key, fontsize="small")
-        ax.set_xlabel("noise scale $\\lambda$")
+        ax.set_xlabel("scale factor $\\lambda$")
         ax.set_xlim(-0.2, max(xs) + 0.2)
         ax.set_ylim(0.0, 1.05)
         ax.legend(fontsize="x-small", loc="upper right")
-    axes.ravel()[0].set_ylabel("$P(\\mathrm{solution})$")
+    axes.ravel()[0].set_ylabel("$P_{\\mathrm{sol}}$")
     return save_figure(fig, "fig_hw_grid_samejob", directory=out)
 
 
@@ -1348,10 +1378,9 @@ def build_hw(data_dir: Path, figures_dir: Path, grid: str) -> list[Path]:
     written += fig_hw_grid_samejob(data_dir, figures_dir)
     written += fig_sim_sweep(load_sweeps(data_dir), figures_dir, hardware=records,
                              name="fig_hw_sweep")
-    cells = read_csv(data_dir / "sim_cells.csv")
-    if cells:
-        written += fig_sim_dtv(cells, read_csv(data_dir / "sim_pathology.csv"), grid,
-                               figures_dir, hardware=records, name="fig_hw_dtv")
+    pathology = read_csv(data_dir / "sim_pathology.csv")
+    if pathology:
+        written += fig_hw_dtv(pathology, figures_dir, hardware=records)
     return written
 
 
@@ -1390,7 +1419,7 @@ def build_sim(data_dir: Path, figures_dir: Path, grid: str) -> list[Path]:
     written: list[Path] = []
     written += fig_sim_psol(cells, grid, figures_dir)
     written += fig_sim_dtv(cells, pathology, grid, figures_dir)
-    written += fig_sim_grid(cells, figures_dir)
+    written += fig_sim_grid(rows, figures_dir)
     written += fig_sim_sweep(load_sweeps(data_dir), figures_dir)
     written += fig_sim_models(rows, models, MODEL_GRID, figures_dir)
     return written

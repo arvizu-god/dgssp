@@ -93,6 +93,7 @@ import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -677,23 +678,27 @@ def samejob_grid_table(rows: Sequence[Mapping[str, Any]], date: str, report_boun
         f"% each named grid fitted separately on the same counts (lambda = 1 shared); "
         f"rule {RESOLVED_RULE}; reported ZNE: REPORT_BOUNDS = {report_bounds}; "
         "SE_boot from the unclipped interval",
-        "\\begin{tabular}{llllrrr}",
-        "\\hline",
-        "Record & Grid & $\\lambda$ & Status & ZNE reported [95\\% CI] & SE$_\\mathrm{boot}$ "
+        "\\begin{tabular}{lllrrr}",
+        "\\toprule",
+        "Record & Grid & Status & ZNE [95\\% CI] & SE$_\\mathrm{boot}$ "
         "& SE$_\\mathrm{pred}$ \\\\",
-        "\\hline",
+        "\\midrule",
     ]
     for r in rows:
-        scales = ", ".join(f"{s:g}" for s in r["grid"])
+        # The grid's scale factors are in the caption (the grid names are defined once), and a
+        # fit that is not resolved reports its lambda = 1 value, marked as in results_table.
         cell = (f"{_num(r['reported_value'])} [{_num(r['reported_lo'])}, {_num(r['reported_hi'])}]"
-                if r["status"] == "resolved" else STATUS_SHORT.get(str(r["status"]), "---"))
+                if r["status"] == "resolved" else f"{_num(r['reported_value'])}$^\\dagger$")
         lines.append(" & ".join([
-            _tex(r["key"]), _tex(r["grid_name"]), f"$\\{{{scales}\\}}$", _tex(r["status"]),
+            _tex(r["key"]), _tex(r["grid_name"]), _tex(r["status"]),
             cell, _num(r["se_boot"]), _num(r["se_pred"]),
         ]) + " \\\\")
+    grids = {r["grid_name"]: ", ".join(f"{s:g}" for s in r["grid"]) for r in rows}
     lines += [
-        "\\hline",
+        "\\bottomrule",
         "\\end{tabular}",
+        "% grids: " + "; ".join(f"{name} {{{scales}}}" for name, scales in grids.items()),
+        "% dagger = reported at lambda = 1 (the fit is not resolved).",
         "% SE_pred: the pre-registered prediction (preregistration_<date>.json), at alpha_all on",
         "%   the plan calibration; --- where none was made.",
     ]
@@ -1421,10 +1426,34 @@ def _when(text: Any, *, utc: bool = False) -> str:
 
 
 def _num(value: Any, digits: int = 3) -> str:
-    """A number at fixed precision, ``---`` when missing or not finite."""
+    """
+    A number at fixed precision, ``---`` when missing or not finite.
+
+    Rounding is half-up on the value first rounded to 9 decimals (style.md
+    section 5), so a stored 0.0625 prints as 0.063 and 3.1759999999997603 as
+    3.18; Python's format would round half to even on the binary value.
+    """
     if not isinstance(value, (int, float)) or not math.isfinite(value):
         return "---"
-    return f"{value:.{digits}f}"
+    exact = Decimal(repr(round(float(value), 9)))
+    text = f"{exact.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP):f}"
+    return text[1:] if text.startswith("-") and not text.strip("-0.") else text
+
+
+def _p_uniform(value: Any) -> str:
+    """``P_u = M / 2**n`` at 3 decimals, or at 4 when it is an exact fraction such as 0.0625."""
+    if isinstance(value, (int, float)) and math.isfinite(value) and _num(value, 4)[-1] != "0":
+        return _num(value, 4)
+    return _num(value)
+
+
+def _run_date(summary: Mapping[str, Any]) -> str:
+    """The UTC date the job ran (the folder label is the plan date)."""
+    running = (summary.get("config") or {}).get("running_utc")
+    if not running:
+        return str(summary["date"])
+    parsed = datetime.fromisoformat(str(running).replace("Z", "+00:00"))
+    return parsed.astimezone(timezone.utc).strftime("%Y-%m-%d")
 
 
 #: Short forms of :data:`STATUSES` for the table, explained in its footer.
@@ -1456,15 +1485,15 @@ def results_table(summary: Mapping[str, Any]) -> str:
         f"% job date: {summary['date']}; flags under rule {summary['resolved_rule']}; "
         f"reported ZNE: {_bounds_note(summary)}",
         "\\begin{tabular}{lrrrrrrrlllr}",
-        "\\hline",
-        "Record & $n$ & $M$ & $r$ & 2q & $P_\\mathrm{unif}$ & Ideal & Model "
+        "\\toprule",
+        "Record & $n$ & $M$ & $r$ & 2Q & $P_u$ & Ideal & Model "
         "& Hardware $\\lambda{=}1$ & ZNE (ours) & & Mitiq \\\\",
-        "\\hline",
+        "\\midrule",
     ]
     role = None
     for r in sorted(summary["records"], key=_order):
         if role is not None and r["role"] != role:
-            lines.append("\\hline")
+            lines.append("\\midrule")
         role = r["role"]
         hardware = (f"{_num(r['hardware'])} [{_num(r['hardware_lo'])}, "
                     f"{_num(r['hardware_hi'])}]")
@@ -1480,7 +1509,7 @@ def results_table(summary: Mapping[str, Any]) -> str:
         lines.append(
             " & ".join([
                 _tex(r["key"]), str(r["n_items"]), str(r["M"]), str(r["iterations"]),
-                str(r["two_q_count"]), _num(r["p_uniform"]), _num(r["p_ideal"]),
+                str(r["two_q_count"]), _p_uniform(r["p_uniform"]), _num(r["p_ideal"]),
                 _num(r["model"]), hardware, zne,
                 STATUS_SHORT.get(str(r["zne_status"]), "---"), mitiq_text,
             ])
@@ -1496,7 +1525,7 @@ def results_table(summary: Mapping[str, Any]) -> str:
          "% (errors x 1; the calibration in force during the job was not fetched)."]
     )
     lines += [
-        "\\hline",
+        "\\bottomrule",
         "\\end{tabular}",
         *model_note,
         "% res. = resolved and identified: the extrapolation is reported, with its",
@@ -1558,7 +1587,7 @@ def config_table(summary: Mapping[str, Any]) -> str:
                                f"{c.get('shots')} shots = {c.get('total_shots')} shots"),
         ("Error suppression", twirl),
         ("Extrapolation", f"{_tex(c.get('zne_method'))}, asymptote fixed at "
-                          f"$P_\\mathrm{{unif}}$; {c.get('zne_bootstrap')} bootstrap resamples; "
+                          f"$P_u$; {c.get('zne_bootstrap')} bootstrap resamples; "
                           f"flags rule {summary['resolved_rule']}"),
         ("QPU time", f"estimated {_num(c.get('qpu_estimate_s'), 1)} s (safety factor "
                      f"{c.get('qpu_estimate_safety_factor')}); charged {c.get('qpu_charged_s')} s"),
@@ -1572,10 +1601,10 @@ def config_table(summary: Mapping[str, Any]) -> str:
         "% Generated by paper/scripts/hw_aggregate.py -- do not edit.",
         f"% job date: {summary['date']}",
         "\\begin{tabular}{lp{0.72\\linewidth}}",
-        "\\hline",
+        "\\toprule",
     ]
     lines += [f"{name} & {value} \\\\" for name, value in rows]
-    lines += ["\\hline", "\\end{tabular}"]
+    lines += ["\\bottomrule", "\\end{tabular}"]
     return "\n".join(lines) + "\n"
 
 
@@ -1583,9 +1612,9 @@ def _bounds_note(summary: Mapping[str, Any]) -> str:
     """What :data:`REPORT_BOUNDS` did to the reported ZNE values, for a table header."""
     option = summary.get("report_bounds")
     if option == "clip":
-        return "point and interval clipped to [P_unif, 1] (REPORT_BOUNDS = clip)"
+        return "point and interval clipped to [P_u, 1] (REPORT_BOUNDS = clip)"
     if option == "bounded":
-        return "fit constrained to [P_unif, 1] (REPORT_BOUNDS = bounded)"
+        return "fit constrained to [P_u, 1] (REPORT_BOUNDS = bounded)"
     return f"as fitted (REPORT_BOUNDS = {option})"
 
 
@@ -1602,7 +1631,7 @@ def _estimate(r: Mapping[str, Any] | None) -> str:
 def _grid(summary: Mapping[str, Any]) -> str:
     """A job's date and fold grid, as a column-group heading."""
     scales = ", ".join(f"{s:g}" for s in (summary.get("config") or {}).get("scales") or [])
-    return f"{summary['date']}, $\\lambda \\in \\{{{scales}\\}}$"
+    return f"{_run_date(summary)}, $\\lambda \\in \\{{{scales}\\}}$"
 
 
 def grid_table(
@@ -1630,7 +1659,7 @@ def grid_table(
         One line saying what the prediction is, for the footer.
     """
     def kept(r: Mapping[str, Any] | None) -> str:
-        text = _num(r["kept_hardware"], 2) if r else "---"
+        text = _num(r["kept_hardware"]) if r else "---"
         return f"${text}$" if text.startswith("-") and text != "---" else text
 
     base = {r["key"]: r for r in of_record["records"]}
@@ -1639,16 +1668,16 @@ def grid_table(
         f"% jobs: {of_record['date']} (of record) and {later['date']}; "
         f"flags under rule {later['resolved_rule']}; reported ZNE: {_bounds_note(later)}",
         "\\begin{tabular}{lrrrrrlrrll}",
-        "\\hline",
+        "\\toprule",
         f" & & & & \\multicolumn{{3}}{{c}}{{{_grid(of_record)}}} "
         f"& \\multicolumn{{3}}{{c}}{{{_grid(later)}}} & Predicted \\\\",
-        "Record & $M$ & $r$ & Ideal & 2q & Kept & ZNE & 2q & Kept & ZNE & ZNE \\\\",
-        "\\hline",
+        "Record & $M$ & $r$ & Ideal & 2Q & Kept & ZNE & 2Q & Kept & ZNE & ZNE \\\\",
+        "\\midrule",
     ]
     role = None
     for r in sorted(later["records"], key=_order):
         if role is not None and r["role"] != role:
-            lines.append("\\hline")
+            lines.append("\\midrule")
         role = r["role"]
         old = base.get(r["key"])
         lines.append(
@@ -1661,12 +1690,12 @@ def grid_table(
             + " \\\\"
         )
     lines += [
-        "\\hline",
+        "\\bottomrule",
         "\\end{tabular}",
-        "% Kept: signal kept at lambda = 1, (P - P_unif) / (P_ideal - P_unif).",
+        "% Kept: signal kept at lambda = 1, (P - P_u) / (P_ideal - P_u).",
         "% ZNE: the extrapolation with its bootstrap 95% interval when resolved;",
         "%   id. = identified but not resolved; n.i. = not identifiable.",
-        "% 2q differs between jobs: the layout is searched again on each day's calibration.",
+        "% 2Q differs between jobs: the layout is searched again on each day's calibration.",
         "% Predicted: " + (prediction_source or "none"),
     ]
     return "\n".join(lines) + "\n"

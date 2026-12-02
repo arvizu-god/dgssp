@@ -882,7 +882,10 @@ def make_figure(
                      linewidth=0, zorder=0)
         band_handles.append(Patch(
             facecolor=hw_style.color, alpha=0.18, linewidth=0,
-            label=f"ZNE limit on {job_backend} ({band['lower']}–{band['upper']} 2Q)",
+            # The default summary is job 1's, whose band is the odd grid's
+            # (hw_results.md §3; writing_scaffold.md G4). cmr10 has no en dash
+            # glyph; mathtext's \endash draws one.
+            label=rf"odd-grid ZNE limit, job 1 ({band['lower']}$\endash${band['upper']} 2Q)",
         ))
         for status, (marker, filled) in HARDWARE_STATUS_MARKERS.items():
             points = [r for r in hardware["records"]  # type: ignore[index]
@@ -959,7 +962,7 @@ def make_figure(
     ax_c.set_title(f"(c) {backend_style(primary).label}", loc="left")
     ax_c.grid(False)
     colorbar = fig.colorbar(image, ax=ax_c, pad=0.02)
-    colorbar.set_label(r"$\log_{10} S$")
+    colorbar.set_label(r"$\log_{10} S_{\mathrm{surv}}$")  # style.md D11
 
     if band:
         for row in heat_rows:

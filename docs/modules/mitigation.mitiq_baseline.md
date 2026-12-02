@@ -64,8 +64,9 @@ Mitiq is optional (`pip install "dgssp[mitiq]"`) and imported lazily.
 ### `mitiq_extrapolate(scale_factors, values, method, *, asymptote=None) -> float`
 
 Mitiq's zero-noise value through its factories' static `extrapolate`. `nan` if
-Mitiq's fit fails (e.g. `ExpFactory`'s log-linear fit meeting a value on the
-wrong side of the asymptote). Not clipped.
+Mitiq raises during the fit. Not clipped. A value on the wrong side of the
+asymptote does not make `ExpFactory` fail: Mitiq 1.1.0 raises
+`sign * (y - asymptote)` to a floor `eps = 1e-6` before the log-linear fit.
 
 ### `mitiq_bootstrap(counts_per_scale, observable_fn, *, method, asymptote=None, B=500, seed=0, alpha=0.05) -> dict`
 

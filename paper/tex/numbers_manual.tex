@@ -42,6 +42,8 @@
 \newcommand{\DiffuserTakeoverBSix}{10}% src: paper/notes/resource_model.md §8 item 1 (n at b = 6)
 \newcommand{\DiffuserTakeoverBEight}{11}% src: paper/notes/resource_model.md §8 item 1 (n at b = 8)
 \newcommand{\DiffuserTakeoverBTen}{13}% src: paper/notes/resource_model.md §8 item 1 (n at b = 10)
+\newcommand{\ArithNEightBEight}{480}% src: paper/notes/resource_model.md §8 item 1 (arithmetic block 4b(n+b-1) at n = b = 8, n_+ = n)
+\newcommand{\GwCheckedControls}{15}% src: paper/notes/resource_model.md §5.2 ("verified to k = 15" controls)
 \newcommand{\MarrakeshMedianTwoQError}{\ensuremath{3.29\times 10^{-3}}}% src: paper/notes/resource_model.md §10 "Survival"
 
 %% --- Instance family ---------------------------------------------------------
@@ -108,23 +110,23 @@
 \newcommand{\JobTwoPredictionLeadMinutes}{14}% src: paper/notes/hw_results.md §1 (file stamp 01:04:36, job start 01:18:35 UTC)
 
 %% --- Simulation: per-n and Mitiq numbers stated only in notes ----------------
-\newcommand{\SimOddMedianBiasStrict}{\ensuremath{-}0.77}% src: paper/notes/hw_results.md §7 ¶3
-\newcommand{\SimOddMedianBiasRelaxed}{\ensuremath{-}0.76}% src: paper/notes/hw_results.md §7 ¶3
-\newcommand{\SimRelaxedMedianBias}{\ensuremath{-}0.34}% src: paper/notes/hw_results.md §7 ¶3
-\newcommand{\SimRelaxedOutOfRange}{26}% src: paper/notes/hw_results.md §7 ¶3
-\newcommand{\SimRawMedianBias}{\ensuremath{-}0.17}% src: paper/notes/hw_results.md §7 ¶3
-\newcommand{\SimRawOutOfRange}{71}% src: paper/notes/hw_results.md §7 ¶3
-\newcommand{\SimRawMeanBias}{\ensuremath{+}16.7}% src: paper/notes/hw_results.md §7 ¶3
-\newcommand{\SimMitiqDiffOdd}{0.016}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqDiffPlanned}{0.061}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqResolvedOdd}{41}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqResolvedPlanned}{186}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqDeclinedPlanned}{154}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqDeclinedErrorPlanned}{0.86}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqDeclinedOutOfRangePlanned}{47}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqDeclinedOdd}{299}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqDeclinedErrorOdd}{0.69}% src: paper/notes/hw_results.md §8
-\newcommand{\SimMitiqDeclinedOutOfRangeOdd}{40}% src: paper/notes/hw_results.md §8
+\newcommand{\SimOddMedianBiasStrict}{\ensuremath{-}0.77}% src: paper/notes/hw_results.md §7 ¶3; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimOddMedianBiasRelaxed}{\ensuremath{-}0.76}% src: paper/notes/hw_results.md §7 ¶3; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimRelaxedMedianBias}{\ensuremath{-}0.34}% src: paper/notes/hw_results.md §7 ¶3; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimRelaxedOutOfRange}{26}% src: paper/notes/hw_results.md §7 ¶3; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimRawMedianBias}{\ensuremath{-}0.17}% src: paper/notes/hw_results.md §7 ¶3; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimRawOutOfRange}{71}% src: paper/notes/hw_results.md §7 ¶3; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimRawMeanBias}{\ensuremath{+}16.7}% src: paper/notes/hw_results.md §7 ¶3; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDiffOdd}{0.016}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDiffPlanned}{0.061}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqResolvedOdd}{41}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqResolvedPlanned}{186}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDeclinedPlanned}{154}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDeclinedErrorPlanned}{0.86}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDeclinedOutOfRangePlanned}{47}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDeclinedOdd}{299}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDeclinedErrorOdd}{0.69}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
+\newcommand{\SimMitiqDeclinedOutOfRangeOdd}{40}% src: paper/notes/hw_results.md §8; recounted 2026-11-30 from sim_per_instance.csv against p_ideal_exact (rule v2, instances with signal): same value
 \newcommand{\SimSweepNThreeNoisyPeak}{0.560}% src: paper/notes/hw_results.md §7 ¶6
 \newcommand{\SimSweepNThreeZneROne}{0.736}% src: paper/notes/hw_results.md §7 ¶6
 \newcommand{\SimSweepNThreeZneRTwo}{0.922}% src: paper/notes/hw_results.md §7 ¶6
@@ -216,3 +218,38 @@
 \newcommand{\SimRecResolvedPlanned}{0.815}% src: count/median over sim_per_instance.csv: median R over grid=planned, signal_direction!=0, resolved (all n)
 \newcommand{\SimPlannedThreePoint}{168}% src: count/median over sim_per_instance.csv: grid_source=planned rows whose scales list has 3 entries
 \newcommand{\SimPlannedTwoPoint}{18}% src: count/median over sim_per_instance.csv: grid_source=planned rows whose scales list has 2 entries
+
+%% --- Simulation, Sect. 6.3-6.6: counts and medians over existing data files (session 2, 2026-11-30) ---
+%% Rule 1: counted or medianed from paper/data/sim_per_instance.csv (rule v2 columns, no _v1;
+%% exact ideal p_ideal_exact) and, for the rate cap, the stored zne_fit.rate_at_bound of
+%% paper/data/sim_zne_fake_<grid>/*.json. "With signal" = signal_direction != 0. Planned run =
+%% grid == planned (planned and fallback grids). Medians half-up.
+\newcommand{\SimDeclinedPlanned}{154}% src: count over sim_per_instance.csv: grid=planned, signal_direction!=0, reported_source=min_scale
+\newcommand{\SimDeclinedOdd}{299}% src: count over sim_per_instance.csv: grid=odd, signal_direction!=0, reported_source=min_scale
+\newcommand{\SimDeclinedMedianBiasPlanned}{\ensuremath{-}0.89}% src: median over sim_per_instance.csv: zne_lambda1 - p_ideal_exact, grid=planned, signal_direction!=0, reported_source=min_scale
+\newcommand{\SimNotIdentifiablePlanned}{102}% src: count over sim_per_instance.csv: grid=planned, signal_direction!=0, identifiable=False
+\newcommand{\SimNotIdentifiableAtCapPlanned}{28}% src: count of the same instances whose sim_zne_fake_planned/<name>.json:zne_fit.rate_at_bound is true
+\newcommand{\SimIdentNotResolvedPlanned}{52}% src: count over sim_per_instance.csv: grid=planned, signal_direction!=0, identifiable=True, resolved=False
+\newcommand{\SimIdentNotResolvedBetterPlanned}{51}% src: same rows with |clip(zne_scalar_value) - p_ideal_exact| < |zne_lambda1 - p_ideal_exact| (clip to [P_u, 1] for d = +1)
+\newcommand{\SimIdentNotResolvedAtCapPlanned}{1}% src: same rows with zne_fit.rate_at_bound true (P-n5-M2-02, fitted 298.35); resolved rows at the bound: 0 of 186
+\newcommand{\SimModelExpErrorExact}{0.113}% src: median |fit_exponential - p_ideal_exact| over sim_per_instance.csv grid=odd7, M>=1, fit_exponential_identifiable (75 fits)
+\newcommand{\SimModelRichardsonErrorExact}{0.059}% src: as above, fit_richardson (13 fits); sampled-ideal value in sim_models.csv is 0.057
+\newcommand{\SimModelQuadraticErrorExact}{0.324}% src: as above, fit_quadratic (30 fits)
+\newcommand{\SimModelLinearErrorExact}{0.551}% src: as above, fit_linear (75 fits); sampled-ideal value 0.549
+\newcommand{\SimModelExpOnRichardsonFits}{0.021}% src: median |fit_exponential - p_ideal_exact| over the 13 odd7 instances where fit_richardson_identifiable (= the 13 resolved exponential fits)
+
+%% --- Hardware, Sect. 7: counts and recounts over existing data files (session 3, 2026-11-30) ---
+%% Rule 1: counted from paper/data/hw_summary.json (job 1), hw_summary_2026-10-28.json (job 2)
+%% and hw_grids_2026-10-29.json (job 3, each named grid fitted on its own; never the pooled
+%% per-record fits of hw_summary_2026-10-29.json). Resolved = zne_status / status "resolved".
+%% R = (P_rep - P_1)/(P_ideal - P_1) with P_rep the clipped reported value (zne_reported or
+%% reported_value), P_1 the first observation (detail.hardware[0] or observed[0]) and P_ideal
+%% the exact ideal (records[].p_ideal, aggregate.exact_p_ideal). Half-up.
+\newcommand{\HwResolvedFitsAll}{8}% src: count of resolved fits: 1 (job 1, odd) + 3 (job 2, gentle) + 4 (job 3: P-n2-M1-11_L1 gentle and rule, P-n3-M1-17_L1 gentle, P-n3-M1-17_r1_L1 gentle)
+\newcommand{\HwRecoveryMin}{0.592}% src: min R over the 8 resolved fits: P-n3-M1-17_L1, gentle, job 3 ((0.65939 - 0.24463)/(0.94531 - 0.24463) = 0.59194)
+\newcommand{\HwRecoveryMax}{0.945}% src: max R over the 8 resolved fits: P-n2-M1-11, gentle, job 2 (0.94538); others 0.882 (job 1), 0.822, 0.886 (job 2), 0.853, 0.839, 0.811 (job 3)
+\newcommand{\DriftMaxAbsZ}{1.76}% src: max |z| of the six drift tests, hw_summary*.json:drift[].z (0.90, 0.00, -0.61, 0.31, -1.76, 0.07); shot-noise null p of D_TV >= 0.17 in all six
+
+%% --- Discussion, Sect. 8 (session 4, 2026-11-30) ---
+\newcommand{\JobTwoNThreeMTwoTvUniform}{0.043}% src: paper/notes/hw_results.md §4 ("D_TV to uniform is 0.043"); recounted 2026-11-30 from paper/data/hw_2026-10-28/P-n3-M2-17.json:counts["1"] (12 288 shots): 0.5 * sum |n_x/N - 1/8| = 0.04256 (drift copy 0.0467)
+\newcommand{\JobTwoNThreeMTwoTvUniformFloor}{0.01}% src: paper/notes/hw_results.md §4 ("against a shot floor of about 0.01"); quoted with "about"
