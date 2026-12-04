@@ -59,7 +59,9 @@ State at the start of this session:
   Fig. hw-dtv (Fig. 7) is on page 27, two pages past the Section 8 heading
   (page 25); report where it lands after Sect. 9 has text.
 - Read paper/notes/status_after_s6.md first (all: §1 what Sect. 2 claims,
-  §10 the related-work and novelty sentences for the Introduction), then
+  §10 the related-work and novelty sentences for the Introduction, §12 the
+  changes made after the referee report, which override §1 where they
+  differ), then
   status_after_s5.md §10 (C1), then status_after_s4.md §8 (C2, C3, the
   abstract warnings, the practitioner sentence).
 

@@ -26,6 +26,9 @@ i/lf to w/crlf.
 
 ## 1. What Section 2 now claims and cites
 
+(As first drafted. §12 lists the changes made the same day after the
+referee report; where they differ, §12 holds.)
+
 Sect. 2 describes earlier work; it reports no result of ours beyond pointers
 to Sects. 3–8. Every claim about another paper is at the level the notes give
 (`thesis_soa_review.md` levels: bib abstract, bib title, "thesis says").
@@ -254,7 +257,10 @@ Built from Sect. 2 as drafted; every number a macro; each claim at the level
 of Sect. 2:
 
 "Grover oracles for Subset Sum have been built from a ripple-carry adder and
-counted gate by gate, without hardware data~\cite{benoit2024oracle}; a Subset
+counted gate by gate, with runs on IBM hardware mentioned but not
+reported~\cite{benoit2024oracle}; Grover oracles for the knapsack problem
+have been built from Draper (QFT) arithmetic and tested in
+simulation~\cite{TODO-verify-hamitouche}; a Subset
 Sum algorithm that combines amplitude amplification with phase estimation has
 run on two IBM devices~\cite{Zheng2021}; and on IBM Heron processors Grover
 search with phase oracles reaches its highest success probability at fewer
@@ -279,3 +285,49 @@ via `--no-index`), checked by applying to a `git archive` export with
 files plus the two session-6 inputs you had not committed
 (`paper/notes/thesis_soa_review.md`, `paper/prompt_s6_ch2.md`). The compiled
 PDF is `paper/tex/main.pdf`, copied to `Claude outputs/main_s6_ch2.pdf`.
+
+## 12. Changes after the referee report (same day)
+
+Arturo asked for Sect. 2 to be updated with the leads in
+`paper/referee_report_QIP_draper_grover_subset_sum_2026-12-03.md` (it
+reviewed an earlier PDF in which Sect. 2 was empty; its §10 lists sources).
+Its claims are used at "referee says" level, each with a TODO. No web search,
+no .bib edit.
+
+- **Benoit et al.** (2.1, Table 1, 8.4): "report no hardware data" became
+  "mention runs on IBM hardware without reporting their results". Matches
+  outline §1.4 ("disappointing" IBM results mentioned, none reported) and
+  the report's R1 (their introduction and conclusion mention noisy IBM
+  hardware). Table cell: "IBM runs mentioned, results not reported".
+- **Tenev et al.** (2.2, Table 1): "with and without dynamical decoupling",
+  from the full title in R3 ("... without and with topological dynamical
+  decoupling"). Mitigation cell: "dynamical decoupling, with and without"
+  (was n.r.). The refs.bib title is cut short; complete it.
+- **Hamitouche et al.** (new, 2.1 and Table 1): Grover oracles for the
+  knapsack problem from Draper (QFT) arithmetic, tested in simulation (R5).
+  Key `TODO-verify-hamitouche` (no bib entry; proceedings date unclear).
+  "Subset Sum is a special case of knapsack": horowitz1974 bib abstract.
+  Row: Draper (QFT) arithmetic | n.r. | none (simulation) | --- | ---. The
+  novelty sentence still holds: it is about hardware data.
+- **Leads not cited**, in a TODO next to the Zheng2021 one: arXiv:2310.06623
+  (0-1 knapsack, QFT arithmetic + amplitude amplification, hardware unknown)
+  and the purported arXiv:2610.33139 (Grover oracle on hardware; existence
+  not confirmed). Read both before the novelty sentence is final.
+- **zne2023bestpractices**: the TODO now names the authors from R7
+  (Majumdar, Rivero, Metz, Hasan, Wang); the refs.bib entry needs them.
+- **Not done** (decisions for you): Liu and Cai and Miranskyy et al. stay out
+  of Table 1 (J2), so the report's "distribution estimator" and "model
+  validation" columns are not added; 8.4 is not shortened or moved into
+  Sect. 2 (the report asks for that). R6 (Boyer et al. 1998) and R8 (Aer
+  NoiseModel docs) can replace `TODO-verify-boyer1998` and
+  `TODO-verify-qiskit-aer` once you add bib entries (Methods, not Sect. 2).
+- **§10** Introduction sentence updated to match (Benoit, Hamitouche).
+  `prompt_s7_ch19.md` now tells session 7 to read this section.
+
+Build after these changes: clean (`latexmk -C`, `-pdf`), 0 errors, 0
+overfull boxes, 0 undefined references; undefined citations are the
+TODO-verify keys only (new: `hamitouche`). 33 pages; Sect. 8 starts on
+page 26, Fig. hw-dtv on page 27 (now one page past the heading).
+`make_numbers.py --check` passes (765). Word count of Sect. 2: 2.1 311,
+2.2 137, 2.3 179, 2.4 125, total 752 (≈ 50 over; 2.1 cuts A–C of §7 still
+apply, ≈ 80 words).
