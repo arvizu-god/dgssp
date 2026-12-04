@@ -1,9 +1,78 @@
 %% Section 2 Background and related work -- word budget ~700 (paper_outline.md, Part 2, section 2).
 %% Topics: Grover-type SSP oracles; Grover on hardware; ZNE; mitigating samplers
 %% (Liu and Cai); noise-model fidelity. Close with what nobody in the table did.
-%% Table 1 (positioning: adder, signed?, hardware data?, max n, mitigation) has
-%% no source file yet (writing_scaffold.md section 3, G1).
+%% Table 1 (positioning: adder, signed?, hardware data?, max n, mitigation) is
+%% hand-written here (writing_scaffold.md section 3, G1); it positions, it does not rank.
+%% Sect. 2 describes earlier work; Sect. 8.4 (sec:disc-prior) compares it with ours.
 \section{Background and related work}\label{sec:background}
 
-% TODO: draft.
-% TODO: Table 1, positioning table.
+\subsection{Grover oracles for Subset Sum}\label{sec:bg-oracles}
+Grover search finds a marked string among $N$ with $O(\sqrt{N})$ oracle queries~\cite{Grover1997}; for Subset Sum the oracle must compute the subset sum $\sum_k x_k a_k$ in superposition, compare it with the target $T$ and uncompute it. % src: paper/notes/paper_outline.md Part 2 §1 ("the oracle must compute Σ aᵢxᵢ in superposition, compare it with the target, and uncompute"); TRAP 6 (quadratic query bound stated once, with Grover1997)
+Benoit, Schwartz and Cytron build such an oracle from a ripple-carry adder for positive items, give its gate counts and report no hardware data~\cite{benoit2024oracle}. % cite: benoit2024oracle (UNVERIFIED; paper_outline.md §1.4: ripple-carry adder, positive items, gate counts only; "disappointing" IBM results mentioned, none reported) (TRAP 1)
+A ripple-carry adder computes the sum bit by bit and passes a carry from each position to the next~\cite{Cuccaro2004}; the Draper adder of Sect.~\ref{sec:alg-iteration} adds in the Fourier basis and needs no carry qubit. % cite: Cuccaro2004 (bib title: ripple-carry addition circuit; thesis_soa_review.md §2: carry-based adder, the contrast to the Draper adder). src: algorithm.tex sec:alg-iteration (Draper2000 cited there, not redefined here: J3)
+When the number to be added is classical, Fourier-basis addition is a set of phase rotations whose angles encode that number~\cite{beauregard2003}; each item addition of our oracle has this form, controlled by one index qubit. % cite: beauregard2003 (thesis_soa_review.md §2, "thesis says" level: adds a classical constant in the Fourier basis by rotations). src: algorithm.tex sec:alg-iteration (theta_j = 2 pi a_k / 2^{j+1} from x_k onto s_j)
+% TODO(Arturo): check beauregard2003 against the paper (the claim is at "thesis says" level) and the paper's own name for the gate.
+Ruiz-Perez and Garcia-Escartin build further arithmetic on the quantum Fourier transform (QFT)~\cite{RuizPerez2017}, and \c{S}ahin extends QFT arithmetic to signed integers~\cite{Sahin2020}; Sect.~\ref{sec:alg-encoding} handles negative items with a constant offset that makes every encoded sum non-negative. % cite: RuizPerez2017 (bib title: QFT arithmetic in general; J3); Sahin2020 (bib title: QFT arithmetic on signed integers; how signs are represented is not stated: thesis_soa_review.md §2). src: algorithm.tex sec:alg-encoding (offset omega = -a_-, encoded sum in [0, a_+ - a_-])
+
+Other quantum approaches differ in the algorithm or in the machine they target. % src: thesis_soa_review.md §1, §3, §4; paper_outline.md Part 2 §2 (Zheng2021: whether its phase-held sum is an arithmetic oracle is open, so not called one)
+Zheng et al.\ combine amplitude amplification with quantum phase estimation on $n + t + 1$ qubits, $t$ of which store eigenvalues~\cite{Zheng2021}. % cite: Zheng2021 (bib abstract, thesis_soa_review.md §1: n + t + 1 qubits, t qubits store the eigenvalues; amplitude amplification + QPE)
+% TODO(Arturo): read Zheng2021 (and Chang2009) in full: whether the phase-held sum counts as an arithmetic oracle (thesis_soa_review.md §1). Chang2009 (NMR, "thesis says") and Anikeeva2021 (number partitioning, title only) are left out of the prose (TRAP 9).
+Lancellotti et al.\ solve Subset Sum by quantum walk search and count its fault-tolerant resources~\cite{TODO-verify-lancellotti2026}, and Bernstein et al.\ combine a classical algorithm with quantum walks for a heuristic cost exponent below \BernsteinExponentBound{}~\cite{Bernstein2013}; both target fault-tolerant machines. % cite: TODO-verify-lancellotti2026 (paper_outline.md §1.4, Sources: IEEE Trans. Comput. 75(1), 2026; quantum walk SSP, fault-tolerant resource counts); Bernstein2013 (bib abstract: Howgrave-Graham-Joux plus quantum walks on Johnson graphs, exponent below 0.25; thesis_soa_review.md §3: asymptotic, fault-tolerant regime) (TRAP 7: no other exponent)
+Gilliam et al.\ use QFT-based arithmetic inside Grover adaptive search for constrained binary optimization~\cite{TODO-verify-gilliam}, and Zheng et al.\ map Subset Sum onto a quantum Ising model solved by variational optimization~\cite{Zheng2024}. % cite: TODO-verify-gilliam (paper_outline.md Part 2 §2: Grover adaptive search, QFT-based arithmetic for constrained binary optimization; no other cell in the notes, so not in Table 1); Zheng2024 (bib title)
+Table~\ref{tab:positioning} lists the works that bear most directly on our circuit and on its hardware runs. % src: J2 (one row per work whose cells the notes give)
+
+\begin{table}[t]
+\caption{Earlier work next to this paper. Columns follow the construction (oracle, signed items) and its runs (hardware data, the largest instance run on hardware, error mitigation). For works without Subset Sum instances the largest instance is given in qubits. n.r.: not reported in the source cited for the row (for Zheng et al., its abstract); ---: does not apply.}
+\label{tab:positioning}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\def\RR{\raggedright}% ragged-right cells (array package not loaded); rows end with \tabularnewline
+\begin{tabular}{@{}p{2.0cm}p{2.5cm}p{1.3cm}p{2.0cm}p{1.6cm}p{2.2cm}@{}}
+\toprule
+\RR Work & \RR Oracle & \RR Signed items & \RR Hardware data & \RR Largest instance on hardware & \RR Mitigation \tabularnewline
+\midrule
+\RR Benoit et al.~\cite{benoit2024oracle} & \RR ripple-carry adder & \RR no & \RR none reported & \RR --- & \RR --- \tabularnewline
+\RR Zheng et al.~\cite{Zheng2021} & \RR amplitude amplification with phase estimation & \RR n.r. & \RR two IBM devices & \RR n.r. & \RR n.r. \tabularnewline
+\RR Tenev et al.~\cite{tenev2026grover} & \RR phase oracles & \RR --- & \RR three IBM Heron generations & \RR \TenevQubitsMax{} qubits & \RR n.r. \tabularnewline
+\RR AbuGhanem~\cite{TODO-verify-abughanem2025} & \RR n.r. & \RR --- & \RR IBM Eagle & \RR \AbuGhanemQubits{} qubits & \RR n.r. \tabularnewline
+\RR This work & \RR Draper adder (Sects.~\ref{sec:algorithm}, \ref{sec:resources}) & \RR yes (Sect.~\ref{sec:alg-encoding}) & \RR \texttt{ibm\_fez} (Sect.~\ref{sec:hardware}) & \RR $n = 4$ (Sect.~\ref{sec:hardware}) & \RR scalar ZNE behind a reporting gate (Sects.~\ref{sec:methods-scalar}, \ref{sec:methods-gate}, \ref{sec:hw-zne}) \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+% src (rows): Benoit -- paper_outline.md §1.4 (ripple-carry, positive items, gate counts only, no hardware data reported); thesis_soa_review.md §2.
+% Zheng -- thesis_soa_review.md §1 (bib abstract: AA + QPE; ibmq_santiago, ibmq_bogota; largest n, mitigation, signs not in the abstract); J2.
+% Tenev -- paper_outline.md §1.4 (Heron r1-r3, 3-6 qubit phase oracles; peak below r_opt; 6 qubits at random); no Subset Sum, so "signed items" does not apply.
+% AbuGhanem -- paper_outline.md §1.4 (3 qubits, Eagle; noisy sim 77 % vs hardware 45 %); the oracle is not in the notes.
+% This work -- algorithm.tex, resources.tex, methods.tex 5.4-5.5, hardware.tex (n <= 4: discussion.tex sec:disc-limits).
+% Left out (J2): Gilliam et al. and Lancellotti et al. (notes give only the oracle column); Liu and Cai, Miranskyy et al. (no oracle; Sect. 2.3);
+% Chang2009, Anikeeva2021 (title only); Sankar et al. (not found, TRAP 4).
+% TODO(Arturo): every n.r. cell of Tenev et al. and AbuGhanem (mitigation; AbuGhanem's oracle) is "not in our notes", not checked against the papers; confirm before submission.
+
+\subsection{Grover search on hardware}\label{sec:bg-hardware}
+Three earlier works report runs on IBM hardware: two of Grover search with phase oracles on a few qubits, one of a Subset Sum algorithm built from amplitude amplification. % src: paper_outline.md §1.4 (Tenev et al., AbuGhanem); thesis_soa_review.md §1 (Zheng2021) (TRAP 5: no "only with simple phase oracles")
+Tenev, Nedev and Vitanov ran phase oracles on \TenevQubitsMin{} to \TenevQubitsMax{} qubits on three generations of IBM Heron processors: the success probability peaked at fewer iterations than $r_{\mathrm{opt}}$, and at \TenevQubitsMax{} qubits the output was at the level of random guessing~\cite{tenev2026grover}. % cite: tenev2026grover (UNVERIFIED; paper_outline.md §1.4: Heron r1-r3, 3-6 qubit phase oracles, peak below r_opt, 6 qubits at random) (TRAP 2: their result, stated as theirs)
+AbuGhanem ran Grover search on \AbuGhanemQubits{} qubits of an IBM Eagle processor and measured a success probability of \AbuGhanemHwPct\,\% against \AbuGhanemSimPct\,\% in a noisy simulation~\cite{TODO-verify-abughanem2025}. % cite: TODO-verify-abughanem2025 (paper_outline.md §1.4, Sources: Sci Rep 15, 1281 (2025); 3 qubits, Eagle; noisy sim 77 % vs hardware 45 %)
+% TODO(Arturo): check that AbuGhanem's 77 % and 45 % are success probabilities of the same circuit.
+Zheng et al.\ ran their Subset Sum algorithm on two IBM devices, \texttt{ibmq\_santiago} and \texttt{ibmq\_bogota}, and compared it with brute force~\cite{Zheng2021}. % cite: Zheng2021 (bib abstract, thesis_soa_review.md §1; nothing about their mitigation, largest n or signs: J7)
+Sect.~\ref{sec:hardware} reports runs of the Draper-adder oracle on \texttt{ibm\_fez}, and Sect.~\ref{sec:disc-prior} compares them with these results. % src: hardware.tex; discussion.tex sec:disc-prior (J6: the comparison stays in 8.4)
+
+\subsection{Zero-noise extrapolation and sampling}\label{sec:bg-zne}
+Zero-noise extrapolation (ZNE), proposed by Temme, Bravyi and Gambetta~\cite{Temme2017} and by Li and Benjamin~\cite{Li2017}, measures an expectation value at several amplified noise levels and extrapolates it to zero noise. % cite: Temme2017, Li2017 (thesis_soa_review.md §5; J4)
+Kandala et al.\ used it on a superconducting processor to mitigate energy expectation values~\cite{Kandala2019}. % cite: Kandala2019 (thesis_soa_review.md §5: ZNE on superconducting hardware; J4: expectation values (energies))
+Digital ZNE amplifies the noise by gate folding~\cite{GiurgicaTiron2020}, which the Mitiq package implements~\cite{LaRose2022}, and recommended practice for it is collected in~\cite{zne2023bestpractices}. % cite: GiurgicaTiron2020 (pool key, as in Methods; refs.bib giurgicatiron2020folding is a duplicate and is not used); LaRose2022 (Mitiq; methods.tex sec:methods-mitiq uses its folding and fit); zne2023bestpractices (UNVERIFIED; title only, paper_outline.md §1.4)
+% TODO(Arturo): check zne2023bestpractices (authors and title not in the notes) and say what it recommends, if a sentence needs it.
+Besides polynomial (Richardson) extrapolation~\cite{Temme2017}, ZNE fits exponential models~\cite{Cai2023}, and Miranskyy et al.\ bound the extrapolation model physically~\cite{miranskyy2026bounded}. % cite: Temme2017 (methods.tex sec:methods-scalar: Richardson); Cai2023 (methods.tex sec:methods-scalar: exponential); miranskyy2026bounded (UNVERIFIED; paper_outline.md §1.4: bounded ZNE models; same claim as Sect. 8.4)
+Schultz et al.\ studied how time-correlated noise affects ZNE~\cite{Schultz2022}. % cite: Schultz2022 (bib title; thesis_soa_review.md §5); bears on folding, which assumes the noise scales with lambda
+% TODO(Arturo): check Schultz2022 against the paper. Pascuzzi2022 (J4, optional) is left out: at title level it says nothing about the fold grid.
+
+These uses extrapolate an expectation value; Grover search is a sampling algorithm, whose output is a distribution over strings. % src: thesis_soa_review.md §5 ("Framing point for 2.3"); J4
+Liu and Cai write each bitstring probability as the expectation value of a projector, $p(z) = \operatorname{Tr}(\Pi_z \rho)$, so that a mitigation method with coefficients fixed before the experiment mitigates every probability at once; they test this in simulation~\cite{liu2025sampling}. % cite: liu2025sampling (UNVERIFIED; zne_theory.md §0: p(z) = Tr(Pi_z rho), linear methods with fixed coefficients, simulation only) (TRAP 3: no hardware, no near-uniform analysis)
+We use two estimators: the scalar estimator extrapolates $P_{\mathrm{sol}}$ alone and is reported only through the reporting gate (Sects.~\ref{sec:methods-scalar} and~\ref{sec:methods-gate}), and the pointwise estimator extrapolates the probability of each string (Sect.~\ref{sec:methods-pointwise}). % src: methods.tex sec:methods-scalar, sec:methods-gate, sec:methods-pointwise (results stay in Sects. 6-8: J4)
+
+\subsection{Noise models of a device}\label{sec:bg-models}
+Two works choose or build a noise model for a specific device. % src: paper_outline.md §1.4 row "Calibration model is optimistic"; J5
+Bravo-Montes et al.\ select and adjust noise models through emulators~\cite{TODO-verify-bravomontes2024}. % cite: TODO-verify-bravomontes2024 (paper_outline.md §1.4, Sources: EPJ Quantum Technol. 11, 71 (2024), "A methodology to select and adjust quantum noise models through emulators"; choose among noise models)
+D\'iaz Agreda et al.\ ran the quantum Volunteer's Dilemma on NISQ hardware and compared it with a digital twin of the device~\cite{diazagreda2026volunteer}. % cite: diazagreda2026volunteer (UNVERIFIED; paper_outline.md §1.4: digital twin)
+IBM's layer-fidelity benchmark measures two-qubit gates run in parallel layers along a chain of qubits and reports an error per layered gate (EPLG)~\cite{TODO-verify-layer-fidelity}; Sect.~\ref{sec:disc-alpha} compares it with the factor $\alpha$ of Sect.~\ref{sec:methods-alpha}. % cite: TODO-verify-layer-fidelity (writing_scaffold.md G13: IBM layer fidelity / EPLG); src: alpha_robustness.md §5 (LF_100 on a chain, EPLG = 1 - LF_100^(1/99)); paper_outline.md Part 2 §8 (parallel layers); discussion.tex sec:disc-alpha
+To our knowledge, no earlier work, in Table~\ref{tab:positioning} or above, reports hardware data for Grover search on Subset Sum with a Draper-adder oracle together with a test of one error factor on later jobs; Sect.~\ref{sec:hardware} gives both, including a pre-registered test that did not hold. % src: J5, J7; discussion.tex sec:disc-prior (same claim); paper_outline.md §1.4 ("the novelty is the test, including its failure")
+% TODO(Arturo): read Zheng2021 (and Chang2009) in full; confirm the narrowed claim.
