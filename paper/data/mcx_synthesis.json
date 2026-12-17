@@ -1,0 +1,221 @@
+{
+  "metadata": {
+    "description": "CX count of one multi-controlled X with k controls and no auxiliary qubit, synthesized on a bare (k + 1)-qubit circuit by each ancilla-free plugin of the installed Qiskit.",
+    "qiskit_version": "2.5.2",
+    "method": "PassManager([HighLevelSynthesis(hls_config=HLSConfig(mcx=[plugin]))]), then transpile(basis_gates=['cx', 'u'], optimization_level=0); count of 'cx'. default_bare: no HLSConfig, same transpile.",
+    "basis": [
+      "cx",
+      "u"
+    ],
+    "controls": [
+      2,
+      15
+    ],
+    "plugins": {
+      "noaux_v24": {
+        "class": "MCXSynthesisNoAuxV24",
+        "bib_key": "Vale2024",
+        "docstring": "Synthesis plugin for a multi-controlled X gate based on the implementation for MCPhaseGate, which is in turn based on the paper by Vale et al. (2024). See [1] for details. This plugin name is :``mcx.noaux_v24`` which can be used as the key on an :class:`~.HLSConfig` object to use this method with :c"
+      },
+      "noaux_hp24": {
+        "class": "MCXSynthesisNoAuxHP24",
+        "bib_key": "HuangPalsberg2024",
+        "docstring": "Synthesis plugin for a multi-controlled X gate based on the paper by Huang and Palsberg. See [1] for details. This plugin name is :``mcx.noaux_hp24`` which can be used as the key on an :class:`~.HLSConfig` object to use this method with :class:`~.HighLevelSynthesis`. For a multi-controlled X gate wi"
+      }
+    },
+    "paper_reference_plugin": "noaux_v24",
+    "paper_reference_plugin_source": "dgssp.transpilation.MCX_NOAUX_PLUGIN, pinned by to_logical_basis; mcx_noaux_cx_cost equals the noaux_v24 column (checked here)",
+    "paper_compiled_synthesis": "Qiskit default MCX plugin (dgssp.transpilation.find_best_seed passes no hls_config): ancilla-using methods first when idle qubits exist; on a bare circuit it falls back as recorded in default_bare_picks"
+  },
+  "rows": [
+    {
+      "controls": 2,
+      "width_mcz": 3,
+      "noaux_v24": 6,
+      "noaux_hp24": 6,
+      "hp24_minus_v24": 0,
+      "default_bare": 6,
+      "default_bare_picks": "either (equal)",
+      "reference_mcx_noaux_cx_cost": 6
+    },
+    {
+      "controls": 3,
+      "width_mcz": 4,
+      "noaux_v24": 14,
+      "noaux_hp24": 32,
+      "hp24_minus_v24": 18,
+      "default_bare": 14,
+      "default_bare_picks": "noaux_v24",
+      "reference_mcx_noaux_cx_cost": 14
+    },
+    {
+      "controls": 4,
+      "width_mcz": 5,
+      "noaux_v24": 36,
+      "noaux_hp24": 52,
+      "hp24_minus_v24": 16,
+      "default_bare": 36,
+      "default_bare_picks": "noaux_v24",
+      "reference_mcx_noaux_cx_cost": 36
+    },
+    {
+      "controls": 5,
+      "width_mcz": 6,
+      "noaux_v24": 84,
+      "noaux_hp24": 96,
+      "hp24_minus_v24": 12,
+      "default_bare": 84,
+      "default_bare_picks": "noaux_v24",
+      "reference_mcx_noaux_cx_cost": 84
+    },
+    {
+      "controls": 6,
+      "width_mcz": 7,
+      "noaux_v24": 140,
+      "noaux_hp24": 136,
+      "hp24_minus_v24": -4,
+      "default_bare": 136,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 140
+    },
+    {
+      "controls": 7,
+      "width_mcz": 8,
+      "noaux_v24": 220,
+      "noaux_hp24": 192,
+      "hp24_minus_v24": -28,
+      "default_bare": 192,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 220
+    },
+    {
+      "controls": 8,
+      "width_mcz": 9,
+      "noaux_v24": 324,
+      "noaux_hp24": 264,
+      "hp24_minus_v24": -60,
+      "default_bare": 264,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 324
+    },
+    {
+      "controls": 9,
+      "width_mcz": 10,
+      "noaux_v24": 444,
+      "noaux_hp24": 344,
+      "hp24_minus_v24": -100,
+      "default_bare": 344,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 444
+    },
+    {
+      "controls": 10,
+      "width_mcz": 11,
+      "noaux_v24": 580,
+      "noaux_hp24": 464,
+      "hp24_minus_v24": -116,
+      "default_bare": 464,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 580
+    },
+    {
+      "controls": 11,
+      "width_mcz": 12,
+      "noaux_v24": 732,
+      "noaux_hp24": 576,
+      "hp24_minus_v24": -156,
+      "default_bare": 576,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 732
+    },
+    {
+      "controls": 12,
+      "width_mcz": 13,
+      "noaux_v24": 900,
+      "noaux_hp24": 728,
+      "hp24_minus_v24": -172,
+      "default_bare": 728,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 900
+    },
+    {
+      "controls": 13,
+      "width_mcz": 14,
+      "noaux_v24": 1084,
+      "noaux_hp24": 864,
+      "hp24_minus_v24": -220,
+      "default_bare": 864,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 1084
+    },
+    {
+      "controls": 14,
+      "width_mcz": 15,
+      "noaux_v24": 1284,
+      "noaux_hp24": 1048,
+      "hp24_minus_v24": -236,
+      "default_bare": 1048,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 1284
+    },
+    {
+      "controls": 15,
+      "width_mcz": 16,
+      "noaux_v24": 1500,
+      "noaux_hp24": 1200,
+      "hp24_minus_v24": -300,
+      "default_bare": 1200,
+      "default_bare_picks": "noaux_hp24",
+      "reference_mcx_noaux_cx_cost": 1500
+    }
+  ],
+  "summary": {
+    "grid_max_width_mcz": 8,
+    "grid_max_controls": 7,
+    "v24_at_grid_max": 220,
+    "hp24_at_grid_max": 192,
+    "hp24_cheaper_from_controls": 6,
+    "hp24_cheaper_from_width_mcz": 7,
+    "v24_at_max_controls": 1500,
+    "hp24_at_max_controls": 1200
+  },
+  "provenance": {
+    "timestamp_utc": "2026-12-17T07:34:52Z",
+    "git": {
+      "commit": "593c88bac8e83ada39a18827466be34f408916ca",
+      "short_commit": "593c88b",
+      "branch": "main",
+      "dirty": true,
+      "dirty_files": [
+        "paper/scripts/mcx_synthesis.py"
+      ],
+      "untracked_output_count": 1,
+      "untracked_outputs_by_dir": {
+        "paper/data": 0,
+        "paper/figures": 0,
+        "paper/instances": 0,
+        "paper/hardware": 0,
+        "paper/tex": 1
+      },
+      "probed_utc": "2026-12-17T07:34:52Z"
+    },
+    "packages": {
+      "qiskit": "2.5.2",
+      "qiskit-ibm-runtime": "0.49.0",
+      "qiskit-aer": "0.17.2",
+      "mitiq": "1.1.0",
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.1"
+    },
+    "python": {
+      "version": "3.11.16",
+      "implementation": "CPython",
+      "executable": "C:\\Users\\Arturo Arvizu\\.conda\\envs\\dgssp-paper\\python.exe"
+    },
+    "platform": "Windows-10-10.0.26300-SP0",
+    "host": "DESKTOP-893P15V",
+    "user": "Arturo Arvizu",
+    "backend": null
+  }
+}

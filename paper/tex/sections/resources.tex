@@ -1,14 +1,14 @@
 %% Section 4 Resource model (C1) -- word budget ~900, Table 2, Fig 4 (paper_outline.md, section 4).
 %% Closed forms per iteration; the pinned ancilla-free MCX reference; #2Q(n, b, r);
 %% asymptotics (diffuser dominates in the limit, adder inside the measured grid);
-%% measured routing, borrowing, signed and guard-bit costs; the survival estimate
+%% compiled-to-reference ratio, borrowing, signed and guard-bit costs; the survival estimate
 %% (its outcome goes in section 7); Fig 4 with the hardware band.
 %% The survival estimate is written $\Ssurv = (1-\varepsilon_2)^{N_{2q}}(1-\varepsilon_1)^{N_{1q}}$
 %% (macro \Ssurv, main.tex; style.md D11, D12). Never plain S: that is family S.
 %% N_{2q}, N_{1q}: physical two- and single-qubit gates of a transpiled circuit
 %% (virtual Z rotations excluded); N_{2q}^{ref}: the ancilla-free reference count (D12).
 %% Table 2: tex/resources_table.tex. Fig 4: figures/fig_resources.pdf.
-%% Numbers: \ResCircuitsChecked, \RoutingMin--\RoutingMax (median \RoutingMedian),
+%% Numbers: \ResCircuitsChecked, \CompiledRatioMin--\CompiledRatioMax (median \CompiledRatioMedian),
 %% \BorrowMedian, \SignedDeltaMin..\SignedDeltaMax, \GuardTwoQMin--\GuardTwoQMax.
 %% Every measured number here is from the transpile-only sweep on three fake
 %% backends (no execution, no noise); no hardware result is reported (Sect. 7).
@@ -18,7 +18,8 @@
 
 \subsection{Gate counts per iteration}\label{sec:res-counts}
 % TODO(Arturo): C6 -- z is the number of zero bits of the encoded target here (Table 2) and the standard score in Sects. 5 and 7.
-Every gate count of one Grover iteration is a closed form in $n$, $b$ and three numbers of the instance, and each form agreed with all \ResCircuitsChecked{} circuits we built (Table~\ref{tab:resources}; derivations in Appendix~\ref{app:resources}). % src: paper/notes/resource_model.md §8, §10 ("All 144 circuits pass the step-2 asserts"); tex/resources_table.tex (144/144 per row)
+For the circuit as built (Sect.~\ref{sec:alg-iteration}), every gate count of one Grover iteration is a closed form in $n$, $b$ and three numbers of the instance, and each form agreed with all \ResCircuitsChecked{} circuits we built (Table~\ref{tab:resources}; derivations in Appendix~\ref{app:resources}). % src: paper/notes/resource_model.md §8, §10 ("All 144 circuits pass the step-2 asserts"); tex/resources_table.tex (144/144 per row)
+The two-qubit count also depends on how the multi-controlled $Z$ gates are synthesized, so we count gates at the three levels of Appendix~\ref{app:res-levels}: the logical circuit, an ancilla-free reference and the compiled circuit. % WP-R2 FD4: counting levels gathered in App. B
 The circuits cover $2 \le n \le 8$ and $3 \le b \le 8$ in \ResCells{} cells of $(n, b)$, with odd items and with powers of two, each once with all items positive and once with one item negated. % src: paper/notes/resource_model.md §10 (36 cells x 2 item families x {positive, negated}); resources.json metrics.grid (family dense = all odd, sparse = powers of two)
 The three numbers are $n_+$, the number of items with $a_k \bmod 2^b \neq 0$; the offset $\omega$; and $z$, the number of zero bits of $\tilde t$ in its $b$-bit form. % src: paper/notes/resource_model.md §0; tex/resources_table.tex comment
 Since $\lvert a_k \rvert < 2^{b-1}$, $n_+$ counts the nonzero items, and $n_+ = n$ for every instance of this paper. % src: Eq. (b): sum|a_k| + 1 <= 2^(b-1); paper/notes/instance_family.md §1.1 (items drawn from [1, a_max(n)], no zero item)
@@ -29,7 +30,7 @@ The code also emits the controlled phases whose angle $2\pi a_k / 2^{j+1}$ is a 
 % TODO(Arturo): TRAP 6 -- the sparse-minus-dense transpiled difference (resource_model.md §10: -272 to +90, median -40; \ItemStructureMedian exists, recounted from resources.json this session: 108 pairs, same range and median) is left out; add it here if a referee asks how many of the identity rotations the transpiler removes.
 
 A multi-controlled $Z$ has no fixed two-qubit cost in Qiskit: its default synthesis borrows idle qubits of the circuit as ancillas, so the same gate costs a different number of CX gates in different circuits. % src: paper/notes/resource_model.md §5.1 (HighLevelSynthesis borrows idle register qubits; measured example 84 vs 24 CX)
-For a closed form we count two-qubit gates in an ancilla-free reference: Qiskit \QiskitVersion's synthesis without ancillas, at optimization level~0 in the basis $\{\mathrm{cx}, u\}$, where each controlled phase becomes two CX gates. % src: paper/notes/resource_model.md §5.1 (to_logical_basis: optimization level 0, basis {cx, u}, noaux_v24), §8 ("each cp is 2 CX"); numbers_auto.tex QiskitVersion (hw_summary.json; resources.json and resources_fits.json provenance.packages.qiskit = 2.5.2 too)
+For a closed form we count two-qubit gates in an ancilla-free reference: Qiskit \QiskitVersion's synthesis without ancillas by Vale et al.~\cite{Vale2024}, which we call V24, at optimization level~0 in the basis $\{\mathrm{cx}, u\}$, where each controlled phase becomes two CX gates. % src: paper/notes/resource_model.md §5.1 (to_logical_basis: optimization level 0, basis {cx, u}, noaux_v24), §8 ("each cp is 2 CX"); numbers_auto.tex QiskitVersion (hw_summary.json; resources.json and resources_fits.json provenance.packages.qiskit = 2.5.2 too)
 % Optimization level 0 is a setting of the reference synthesis, not a result: written as a digit, like "level 3" in Methods.
 In it, a multi-controlled $Z$ of width $w$ costs $g(w)$ CX gates, with $g(1) = 0$ (a $Z$ gate), $g(2) = 1$ (a CZ gate), $g(3), \dots, g(7) = \GwThree, \GwFour, \GwFive, \GwSix, \GwSeven$, and
 \begin{equation}
@@ -37,16 +38,18 @@ In it, a multi-controlled $Z$ of width $w$ costs $g(w)$ CX gates, with $g(1) = 0
   \label{eq:gw}
 \end{equation}
 which we checked up to \GwCheckedControls{} controls. % src: paper/notes/resource_model.md §5.2 (f(k) = 8k^2 - 16k - 60 for k >= 7, verified to k = 15; g(w) = f(w - 1)); paper/data/resources_fits.json:mcx_noaux_cx_cost
-These values are measured on this synthesis, not derived, and another Qiskit version can change them. % src: paper/notes/resource_model.md §5.2 ("a Qiskit upgrade will move them")
+These values are measured on V24, not derived, and another Qiskit version can change them. % src: paper/notes/resource_model.md §5.2 ("a Qiskit upgrade will move them"); paper/data/mcx_synthesis.json (rows noaux_v24 = reference_mcx_noaux_cx_cost, 2-15 controls; metadata.paper_reference_plugin = noaux_v24)
 The reference depends on $(n, b)$ alone, and $r$ iterations cost
 \begin{equation}
   N_{2q}^{\mathrm{ref}}(n, b, r) = r \bigl[ 4b(b-1) + 4 n_+ b + g(b) + g(n) \bigr]
   \label{eq:n2q-ref}
 \end{equation}
 two-qubit gates. % src: paper/notes/resource_model.md §8 (#2Q(n, b, r)); tex/resources_table.tex row "2Q gates, ancilla-free reference" (144/144)
+Qiskit's other ancilla-free synthesis, by Huang and Palsberg~\cite{HuangPalsberg2024} (HP24), needs fewer CX gates from \HPCheaperFromControls{} controls on, that is from width $w = \HPCheaperFromWidth$, up to the \McxControlsMax{} controls we measured: at the grid's widest multi-controlled $Z$, of width \McxGridMaxWidth, V24 needs \VTwentyFourGridMax{} CX gates and HP24 \HPTwentyFourGridMax. % src: paper/data/mcx_synthesis.json:summary (hp24_cheaper_from_controls, v24_at_grid_max, hp24_at_grid_max); rows 6-15 controls: hp24 < v24
+The values of $g(w)$ in Eqs.~\eqref{eq:gw} and~\eqref{eq:n2q-ref}, and with them the statements of Sect.~\ref{sec:res-asymptotics}, hold for V24; with another synthesis they must be recomputed. % WP-R2 N4: conditional on V24. HP24 ordering recomputed from mcx_synthesis.json for the report only (not in the text without the author's yes).
 
 \begin{table}[t]
-\caption{Resource model per Grover iteration. Top: closed forms and the number of built circuits that agree with them. Middle: ratios and differences measured on the transpile-only sweep (one iteration; \texttt{fake\_fez}, \texttt{fake\_marrakesh}, \texttt{fake\_torino}; no execution). Bottom: two-qubit counts for odd, all-positive items at selected widths: the ancilla-free reference, Qiskit's default synthesis, and the transpiled circuit on each backend. These rows are not the hardware instances. $n_+$: items with $a_k \bmod 2^b \neq 0$; $\omega$: the offset; $z$: zero bits of the encoded target; $g(w)$: Eq.~\eqref{eq:gw}.}
+\caption{Resource model per Grover iteration. Top: closed forms and the number of built circuits that agree with them. Middle: ratios and differences measured on the transpile-only sweep (one iteration; \texttt{fake\_fez}, \texttt{fake\_marrakesh}, \texttt{fake\_torino}; no execution); transpiled / reference is the compiled-to-reference ratio (Sect.~\ref{sec:res-measured}). Bottom: two-qubit counts for odd, all-positive items at selected widths: the ancilla-free reference, Qiskit's default synthesis, and the transpiled circuit on each backend. These rows are not the hardware instances. $n_+$: items with $a_k \bmod 2^b \neq 0$; $\omega$: the offset; $z$: zero bits of the encoded target; $g(w)$: Eq.~\eqref{eq:gw}.}
 \label{tab:resources}
 \footnotesize
 \input{resources_table}
@@ -54,18 +57,19 @@ two-qubit gates. % src: paper/notes/resource_model.md §8 (#2Q(n, b, r)); tex/re
 % src: paper/tex/resources_table.tex (generated by resource_scaling.py, unchanged; TRAP 10: second tabular = dense, all-positive items, not the hardware instances)
 
 \subsection{Asymptotic scaling}\label{sec:res-asymptotics}
-In the limit the diffuser sets the cost of an iteration, under two conditions: items bounded by a polynomial in $n$, so that $b = \Theta(\log n)$, and the ancilla-free reference. % src: paper/notes/resource_model.md §8 "Asymptotics"
+In the limit the diffuser sets the cost of an iteration, under two conditions: items bounded by a polynomial in $n$, so that $b = \Theta(\log n)$, and the ancilla-free V24 reference. % src: paper/notes/resource_model.md §8 "Asymptotics"
 Then the controlled phases cost $4b(n_+ + b - 1) = \Theta(n \log n)$ two-qubit gates, the target comparison $g(b) = \Theta(\log^2 n)$ and the diffuser $g(n) = \Theta(n^2)$, so one iteration costs $\Theta(n^2)$ and the circuit at $r_{\mathrm{opt}} = \Theta(2^{n/2}/\sqrt{M})$ costs $\Theta(2^{n/2} n^2/\sqrt{M})$. % src: paper/notes/resource_model.md §8 (per-iteration table; r_opt ~ (pi/4) sqrt(2^n/M))
-On the measured grid the order is reversed: the controlled phases of the QFT blocks and the Draper adder, $4b(n + b - 1)$ at $n_+ = n$, exceed the diffuser's $g(n)$ in all \ResCells{} cells, for example \ArithNEightBEight{} against \GwEight{} at $n = b = 8$. % src: paper/notes/resource_model.md §8 item 1 ("the measured table is still adder-dominated everywhere"; 480 vs 220); checked over the 36 cells with Eq. gw (closest: n = 8, b = 5, 240 vs 220)
-The diffuser overtakes them from $n = \DiffuserTakeoverBSix$ at $b = 6$, from $n = \DiffuserTakeoverBEight$ at $b = 8$ and from $n = \DiffuserTakeoverBTen$ at $b = 10$, all past the grid's $n \le 8$. % src: paper/notes/resource_model.md §8 item 1; at b = 6: g(9) = 324 < 336, g(10) = 444 > 360 (TRAP 3)
+On the measured grid the order is reversed: in the circuit as built, the controlled phases of the QFT blocks and the Draper adder, $4b(n + b - 1)$ at $n_+ = n$, exceed the V24 cost $g(n)$ of the diffuser in all \ResCells{} cells, for example \ArithNEightBEight{} against \GwEight{} at $n = b = 8$. % src: paper/notes/resource_model.md §8 item 1 ("the measured table is still adder-dominated everywhere"; 480 vs 220); checked over the 36 cells with Eq. gw (closest: n = 8, b = 5, 240 vs 220)
+With V24 the diffuser overtakes them from $n = \DiffuserTakeoverBSix$ at $b = 6$, from $n = \DiffuserTakeoverBEight$ at $b = 8$ and from $n = \DiffuserTakeoverBTen$ at $b = 10$, all past the grid's $n \le 8$. % src: paper/notes/resource_model.md §8 item 1; at b = 6: g(9) = 324 < 336, g(10) = 444 > 360 (TRAP 3)
 
-\subsection{Routing and measured overheads}\label{sec:res-measured}
-We transpiled one iteration of every circuit for three heavy-hex fake backends of qiskit-ibm-runtime~\QiskitRuntimeVersion, \texttt{fake\_fez}, \texttt{fake\_marrakesh} and \texttt{fake\_torino}, \ResRecords{} transpilations in all. % src: paper/notes/resource_model.md §10 (432 records, 3 devices, one iteration); numbers_auto.tex QiskitRuntimeVersion (resources.json provenance.packages qiskit-ibm-runtime = 0.49.0 too)
-Each used optimization level~\ResOptLevel{} with SABRE layout and routing~\cite{Li2019SABRE} over seeds \ResSeedMin--\ResSeedMax{} and kept the layout with the lowest two-qubit error, summed over the circuit's two-qubit gates in that backend's calibration, with ties broken by fewer two-qubit gates. % src: paper/data/resources_fits.json:optimization_level, seed_range [0, 32); src/dgssp/transpilation.py find_best_seed (accumulated_error = sum of calibrated 2Q errors over every 2Q gate application; ties by gate_count)
+\subsection{Compiled overheads}\label{sec:res-measured}
+We transpiled one iteration of every circuit for three heavy-hex fake backends of qiskit-ibm-runtime~\QiskitRuntimeVersion, \texttt{fake\_fez}, \texttt{fake\_marrakesh} and \texttt{fake\_torino}. % src: paper/notes/resource_model.md §10 (432 records, 3 devices, one iteration); numbers_auto.tex QiskitRuntimeVersion (resources.json provenance.packages qiskit-ibm-runtime = 0.49.0 too)
+For each circuit and backend we transpiled at optimization level~\ResOptLevel{} with SABRE layout and routing~\cite{Li2019SABRE} once per seed \ResSeedMin--\ResSeedMax{} and kept the transpilation with the lowest two-qubit error, summed over the circuit's two-qubit gates in that backend's calibration, with ties broken by fewer two-qubit gates; \ResRecords{} kept transpilations enter the counts below. % WP-R2 m8: 432 = 144 circuits x 3 backends kept, each the best of 32 seeds % src: paper/data/resources_fits.json:optimization_level, seed_range [0, 32); src/dgssp/transpilation.py find_best_seed (accumulated_error = sum of calibrated 2Q errors over every 2Q gate application; ties by gate_count)
 The circuits were not executed, and no noise enters the counts below. % src: paper/scripts/resource_scaling.py (transpile only; resources.json shots = 0, counts = {})
 
-Routing on these backends raised the two-qubit count from the reference to $N_{2q}$ by a factor of \RoutingMin--\RoutingMax, median \RoutingMedian. % src: paper/notes/resource_model.md §10 "Routing overhead"; recomputed from resources.json (transpiled.two_q_count / metrics.logical.two_q_count over 432 records: 1.246-2.078, median 1.639)
-This factor contains a saving as well as the routing: before routing, Qiskit's default synthesis, which borrows index qubits during the target comparison and sum qubits during the diffuser, gave \BorrowMin--\BorrowMax{} times the reference count, median \BorrowMedian. % src: paper/notes/resource_model.md §5.1 (idle index qubits during the oracle MCZ, idle sum qubits during the diffuser MCZ), §10 "Borrowed ancillas"; recomputed from resources.json (two_q_count_hls / two_q_count: 0.630-1.000, median 0.776)
+We call $N_{2q}$ divided by the reference count the compiled-to-reference ratio; it was \CompiledRatioMin--\CompiledRatioMax, median \CompiledRatioMedian.
+The ratio contains everything the level-\ResOptLevel{} transpilation does: layout and routing, Qiskit's default synthesis of the multi-controlled $Z$ gates, translation to the backend's gates and optimization. % WP-R2 CA5/W17/F2/O5: not "routing" % src: paper/notes/resource_model.md §10 "Routing overhead"; recomputed from resources.json (transpiled.two_q_count / metrics.logical.two_q_count over 432 records: 1.246-2.078, median 1.639)
+It contains a saving as well as costs: without a backend, at optimization level~0, Qiskit's default synthesis, which borrows index qubits during the target comparison and sum qubits during the diffuser, gave \BorrowMin--\BorrowMax{} times the reference count, median \BorrowMedian. % src: paper/notes/resource_model.md §5.1 (idle index qubits during the oracle MCZ, idle sum qubits during the diffuser MCZ), §10 "Borrowed ancillas"; recomputed from resources.json (two_q_count_hls / two_q_count: 0.630-1.000, median 0.776)
 The reference is thus an upper bound on the default synthesis over the grid, and the transpiled circuits do not pay the reference's $g(n)$ in full. % src: paper/notes/resource_model.md §5.1 ("an upper bound on what the transpiler does"), §8 item 2
 % TRAP 1: the two ratios are quoted separately; neither is multiplied nor divided by the other.
 
@@ -96,7 +100,7 @@ Before a circuit runs, we estimate the probability that none of its gates fails 
 \end{equation}
 where $\varepsilon_2$ and $\varepsilon_1$ are the median two-qubit and physical single-qubit gate errors of a calibration, and $N_{2q}$ and $N_{1q}$ count those gates in the transpiled circuit. % src: paper/notes/resource_model.md §10 "Survival" (S formula, #1Q_phys counts sx and x); src/dgssp/backends.py physical_gate_counts
 Virtual $Z$ rotations are error-free frame changes and enter neither $N_{1q}$ nor $\varepsilon_1$. % src: paper/notes/resource_model.md §10 ("virtual rz frame changes are error-free and are excluded from the count exactly as they are excluded from the median eps_1")
-$\Ssurv$ is an estimate, not a bound: it ignores idling, crosstalk, leakage and readout errors, which makes it optimistic, and it counts every gate error as fatal. % src: paper/notes/resource_model.md §10 ("optimistic because it ignores idling, crosstalk and leakage ... ignores readout ... assumes every gate error is fatal"); style.md §2 "survival estimate"
+$\Ssurv$ is an estimate, not a bound: it ignores idling, crosstalk, leakage and readout errors, which makes it too high, and it counts every gate error as fatal, which makes it too low, so the sign of its error is not known. % WP-R2 S3/N17: no one-sided bias claim % src: paper/notes/resource_model.md §10 ("optimistic because it ignores idling, crosstalk and leakage ... ignores readout ... assumes every gate error is fatal"); style.md §2 "survival estimate"
 For one iteration at $n = b = 8$ on \texttt{fake\_marrakesh}, with $\varepsilon_2 = \MarrakeshMedianTwoQError$ and \ResMarrakeshTwoQNEightBEight{} two-qubit gates, $\Ssurv = \ResMarrakeshSurvNEightBEight$. % src: paper/data/resources.json (n = b = 8, dense, positive, fake_marrakesh: transpiled.two_q_count, transpiled.survival = 0.005248); numbers_manual.tex MarrakeshMedianTwoQError (resources.json median_errors.two_qubit 0.0032948)
 % resource_model.md §10 prints S(r=1) = 0.0053 for this cell; the stored value is 0.005248, which rounds to 5.2e-3. The macro follows the data.
 

@@ -882,6 +882,20 @@ EIGHT: Path_ = [("find", {"metrics.grid.n": 8, "metrics.grid.b": 8, "metrics.gri
 add("ResMarrakeshTwoQNEightBEight", RJ, EIGHT + ["two_q_count"], fmt_int)
 add("ResMarrakeshSurvNEightBEight", RJ, EIGHT + ["survival"], fmt_sci(1))
 
+# Ancilla-free MCX synthesis (mcx_synthesis.py): the reference plugin V24 against
+# HP24 on a bare mcx, 2-15 controls. Grid max = widest MCZ of the resource grid.
+section("MCX synthesis (mcx_synthesis.json)")
+MX = D + "mcx_synthesis.json"
+add("McxGridMaxControls", MX, ["summary", "grid_max_controls"], fmt_int)
+add("McxGridMaxWidth", MX, ["summary", "grid_max_width_mcz"], fmt_int)
+add("VTwentyFourGridMax", MX, ["summary", "v24_at_grid_max"], fmt_int)
+add("HPTwentyFourGridMax", MX, ["summary", "hp24_at_grid_max"], fmt_int)
+add("HPCheaperFromControls", MX, ["summary", "hp24_cheaper_from_controls"], fmt_int)
+add("HPCheaperFromWidth", MX, ["summary", "hp24_cheaper_from_width_mcz"], fmt_int)
+add("McxControlsMax", MX, ["metadata", "controls", 1], fmt_int)
+add("VTwentyFourControlsMax", MX, ["summary", "v24_at_max_controls"], fmt_int)
+add("HPTwentyFourControlsMax", MX, ["summary", "hp24_at_max_controls"], fmt_int)
+
 # --- ZNE theory --------------------------------------------------------------
 section("ZNE theory (zne_theory.json)")
 add("OptimalStepLimit", ZT, ["optimal_step", "limit"], F4)

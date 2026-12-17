@@ -22,9 +22,16 @@
 \newcommand{\ResCircuitsChecked}{144}% src: paper/notes/resource_model.md §10
 \newcommand{\ResRecords}{432}% src: paper/notes/resource_model.md §10
 \newcommand{\ResCells}{36}% src: paper/notes/resource_model.md §10
-\newcommand{\RoutingMin}{1.25}% src: paper/notes/resource_model.md §10 "Routing overhead"
-\newcommand{\RoutingMax}{2.08}% src: paper/notes/resource_model.md §10 "Routing overhead"
-\newcommand{\RoutingMedian}{1.64}% src: paper/notes/resource_model.md §10 "Routing overhead"
+%% Compiled-to-reference ratio: transpiled N_2q / ancilla-free V24 reference count
+%% (layout, routing, default synthesis, basis translation and level-3 optimization).
+\newcommand{\CompiledRatioMin}{1.25}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\CompiledRatioMax}{2.08}% src: paper/notes/resource_model.md §10 "Routing overhead"
+\newcommand{\CompiledRatioMedian}{1.64}% src: paper/notes/resource_model.md §10 "Routing overhead"
+% TODO(WP-R6): old names, still used by the abstract (main.tex) and the Conclusion. Switch them to
+% \CompiledRatio* and delete these three aliases.
+\newcommand{\RoutingMin}{\CompiledRatioMin}
+\newcommand{\RoutingMax}{\CompiledRatioMax}
+\newcommand{\RoutingMedian}{\CompiledRatioMedian}
 \newcommand{\BorrowMin}{0.63}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
 \newcommand{\BorrowMax}{1.00}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"
 \newcommand{\BorrowMedian}{0.78}% src: paper/notes/resource_model.md §10 "Borrowed ancillas"

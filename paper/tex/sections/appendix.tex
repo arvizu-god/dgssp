@@ -24,6 +24,27 @@ Table~\ref{tab:instance-family}, to which Sect.~\ref{sec:methods-instances} poin
 This appendix derives the closed forms of Table~\ref{tab:resources} (Sect.~\ref{sec:res-counts}) from the circuit of Sect.~\ref{sec:alg-iteration}; every count is per Grover iteration. % src: paper/notes/resource_model.md scope, §§1-8
 Each closed form is implemented in the \texttt{dgssp} package and compared with the built circuit gate by gate; Table~\ref{tab:resources} gives the agreement. % src: paper/notes/resource_model.md header (resource_model() checked in resource_scaling.py step 2 and tests/test_resource_model.py); tex/resources_table.tex (144/144)
 
+\subsection{Counting levels}\label{app:res-levels}
+Gates are counted at three levels, which Table~\ref{tab:count-levels} lists. % WP-R2 FD4: logical, reference and compiled counts gathered here; Sect. 4.1 points here
+The logical level is the circuit as built, gate by gate as the code emits it, and the closed forms of Table~\ref{tab:resources} count it. % src: paper/scripts/resource_scaling.py measure_logical (logical_counts of the flattened circuit)
+The reference translates it without a backend and gives the closed two-qubit count, Eq.~\eqref{eq:n2q-ref}; the same translation with Qiskit's default synthesis gives the ``Default'' column of Table~\ref{tab:resources}. % src: src/dgssp/transpilation.py to_logical_basis (MCX_NOAUX_PLUGIN = noaux_v24); resource_scaling.py measure_logical (two_q_count_hls: same transpile, no hls_config)
+The compiled level is the transpiled circuit on a backend; the compiled-to-reference ratio of Sect.~\ref{sec:res-measured} divides its two-qubit count by the reference count, and the circuits run on hardware are counted at this level too (Sect.~\ref{sec:methods-hardware}). % src: src/dgssp/transpilation.py find_best_seed (generate_preset_pass_manager, no hls_config); paper/data/mcx_synthesis.json metadata.paper_compiled_synthesis
+
+\begin{table}[t]
+\caption{Counting levels of the resource model. V24: Qiskit's ancilla-free multi-controlled $X$ synthesis by Vale et al.~\cite{Vale2024}.}
+\label{tab:count-levels}
+\footnotesize
+\begin{tabular}{@{}p{0.11\textwidth}p{0.33\textwidth}p{0.24\textwidth}p{0.20\textwidth}@{}}
+\toprule
+Level & Circuit counted & Multi-controlled $Z$ & Where \\
+\midrule
+Logical & Circuit as built: controlled phases, phase, Hadamard and $X$ gates & One gate each & Table~\ref{tab:resources}, top \\
+Reference & Logical circuit at optimization level~0 in $\{\mathrm{cx}, u\}$, no backend; one controlled phase is two CX gates & V24 without ancillas, $g(w)$ CX gates (Eq.~\eqref{eq:gw}) & Eq.~\eqref{eq:n2q-ref}; Table~\ref{tab:resources}, ``Reference'' \\
+Compiled & Optimization level~\ResOptLevel{} on a backend: SABRE layout and routing, translation to the backend's gates, optimization & Qiskit's default synthesis, which may borrow idle qubits & $N_{2q}$, $N_{1q}$; Table~\ref{tab:resources}, ``Transpiled''; Fig.~\ref{fig:resources} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{QFT blocks}
 The QFT without swaps applies, for $j = b-1, \dots, 0$, one Hadamard gate to sum qubit $s_j$ and a controlled phase between $s_j$ and every $s_i$ with $i < j$, so one block has $b$ Hadamard gates and $\sum_{j=0}^{b-1} j = b(b-1)/2$ controlled phases. % src: paper/notes/resource_model.md §2 (qft_no_swaps)
 The inverse block has the same counts, and the four blocks of an iteration (Sect.~\ref{sec:alg-iteration}) give $2b(b-1)$ controlled phases and $4b$ Hadamard gates. % src: paper/notes/resource_model.md §1, §2
