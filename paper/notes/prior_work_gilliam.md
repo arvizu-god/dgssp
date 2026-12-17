@@ -1,9 +1,9 @@
 # Prior work: the Gilliam et al. papers
 
 Full-text facts for Table 1 and Sect. 2. The three 2020 papers were read in full
-from their arXiv PDFs (author's local copies, not in the repository). The 2021
-paper was checked from a summary of its arXiv PDF only: confirm its Sect. 4.2
-before quoting device, shots or mitigation.
+from their arXiv PDFs (author's local copies, not in the repository). For the
+2021 paper the author confirmed the device and the mitigation (Sect. 4.2); the
+other details come from a summary of its arXiv PDF.
 
 Suggested bib keys are in brackets.
 
@@ -65,17 +65,17 @@ of Grover's algorithm", arXiv:2007.10894 (v1, 21 Jul 2020).
 - **Use in our paper.** Table 1 row. The closest prior work: Grover search over
   the subset sums of a signed array, Fourier-basis value encoding, on hardware.
 
-## 4. Quantum 5, 428 (2021) [gilliam2021gas] — to confirm
+## 4. Quantum 5, 428 (2021) [gilliam2021gas]
 
 Gilliam, Woerner, Gonciulea, "Grover adaptive search for constrained polynomial
 binary optimization", Quantum 5, 428 (2021), arXiv:1912.04088.
 
-- From a summary of the arXiv PDF (unconfirmed): Grover adaptive search on the
-  two-variable polynomial −2 + x₁ + x₂ on IBM `ibmq_toronto` (quantum volume
-  32), with readout-error mitigation; shots not stated. Same Quantum Dictionary
-  encoding family.
-- **Use in our paper.** Table 1 row (IBM hardware, not Subset Sum), after the
-  author confirms Sect. 4.2.
+- **Confirmed by the author (Sect. 4.2):** hardware runs on IBM `ibmq_toronto`
+  with readout-error mitigation.
+- From a summary of the arXiv PDF: Grover adaptive search on the two-variable
+  polynomial −2 + x₁ + x₂; quantum volume 32; shots not stated. Same Quantum
+  Dictionary encoding family.
+- **Use in our paper.** Table 1 row (IBM hardware, not Subset Sum).
 
 ## Confirmed comparison with this paper
 

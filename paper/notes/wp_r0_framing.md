@@ -81,8 +81,7 @@ open.
   model transfers to a later job, and a record of when scalar ZNE gives an
   informative number.
 
-The GAS clause depends on the author confirming Sect. 4.2 of the 2021 paper
-(see `prior_work_gilliam.md` §4).
+The author confirmed the GAS device and mitigation (`prior_work_gilliam.md` §4).
 
 ## 4. Introduction: the three questions
 
