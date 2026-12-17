@@ -174,7 +174,7 @@ def render_latex(
         r"% Requires \usepackage{booktabs} for \toprule, \midrule, \bottomrule.",
         r"\begin{table}[t]",
         r"  \centering",
-        r"  \small",
+        r"  \footnotesize",
         r"  \begin{tabular}{llrrrrrr}",
         r"    \toprule",
         r"    Family & $g$ & $n$ & $M$-class & count & $\overline{b}$ & "

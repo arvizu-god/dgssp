@@ -1,5 +1,19 @@
-%% Section 9 Conclusion -- word budget ~250 (paper_outline.md, section 9).
-%% One sentence per contribution with its number; one practitioner take-away.
+%% Section 9 Conclusion -- word budget ~250 (paper_outline.md, section 9; prompt_s7_ch19.md K3).
+%% One sentence per contribution with its number; the practitioner sentence of status_after_s4.md §8,
+%% reworded as what the data showed; data and code availability. No new claim; future work only as
+%% a pointer to Sect. 8.5. No "to our knowledge".
 \section{Conclusion}\label{sec:conclusion}
 
-% TODO: draft.
+Every gate count of one iteration of the Draper-adder Grover circuit for signed Subset Sum is a closed form, negative items add no two-qubit gate to it, and transpiled for heavy-hex backends the circuits have \RoutingMin--\RoutingMax{} (median \RoutingMedian) times the two-qubit gates of the ancilla-free reference (Sect.~\ref{sec:resources}). % src: status_after_s5.md §10 (C1); resources.tex sec:res-counts, sec:res-measured (K2 wording)
+On \texttt{ibm\_fez} the search kept \JobOneNTwoKeptPct\,\% of the ideal excess over random guessing at $n = 2$, \JobOneNThreeRThreeKeptPct--\JobOneNThreeROneKeptPct\,\% at $n = 3$ and at most \JobOneNFourMTwoKeptPct\,\% at $n = 4$, on the shallowest instance of each cell (Sect.~\ref{sec:hw-unmitigated}). % src: status_after_s4.md §8 item 2; hardware.tex sec:hw-unmitigated (TRAP 8: n = 4 at most 2 %, shallowest instance per cell)
+A noise model with every calibrated error multiplied by $\hat{\alpha} = \AlphaHatAll$, fitted to job~1, predicted job~2 to an RMS deviation of \JobTwoRmsAllPlanCal, and its pre-registered test on job~3 was ``\QOneOosVerdict'' (RMS \QOneOosRms; Sect.~\ref{sec:hw-model}). % src: status_after_s4.md §8 item 2; hardware.tex sec:hw-model (JobTwoRmsAllPlanCal, Q1) (TRAP 6: the job-3 verdict in the same sentence)
+For zero-noise extrapolation of the success probability, the fold grid decided whether a fit was resolved, and the reporting gate kept out values that are not probabilities, such as the capped fits \JobOneNFourMTwoZneRaw{} and \JobOneNThreeMTwoZneRaw{} (Sects.~\ref{sec:hw-zne} and~\ref{sec:hw-gate}). % src: status_after_s4.md §8 item 3; hardware.tex sec:hw-zne (Q3 confirmed), sec:hw-gate (cap identities) (TRAP 5: the capped fits, not Mitiq's floored value, here)
+Extrapolating every string's probability failed at $M = 0$, where the simplex output put all its mass on one string (Sect.~\ref{sec:hw-pointwise}). % src: status_after_s4.md §8 item 3; hardware.tex sec:hw-pointwise (D_TV 0.8750 and 0.9375 = 1 - 2^-n at n = 3, 4)
+
+Three results bear on planning a run of this circuit. % src: status_after_s4.md §8 (practitioner sentence), reworded as what the data showed (K3)
+The factor $\hat{\alpha}$ described the job it was fitted to and carried over to later jobs only roughly (Sect.~\ref{sec:disc-alpha}). % src: discussion.tex sec:disc-alpha ("use a factor measured on the same job and expect it to carry over only roughly"); hardware.tex sec:hw-model (Q1 not held, Q6 not reproducible) (TRAP 6)
+On job~3 the rule grid, planned from the signal kept in simulation at $\hat{\alpha}$, cut the standard error by about the predicted factor (``held''; \QFourCObserved{} against \QFourCPredicted; Sect.~\ref{sec:disc-zne}). % src: discussion.tex sec:disc-zne (Q4c held, observed, predicted); hardware.tex sec:hw-zne
+A fit that passed the gate could still miss: on job~3 a resolved interval contained the ideal on \ZneCoverJobThree{} of \ZneResolvedJobThree{} fits (Sect.~\ref{sec:hw-zne}). % src: hardware.tex sec:hw-zne (ZneCoverJobThree of ZneResolvedJobThree; both misses below the ideal); practitioner clause "report only resolved fits" (status_after_s4.md §8) stated as what the data showed (TRAP 7: a count, not a coverage rate)
+Section~\ref{sec:disc-limits} lists what these data do not cover. % src: discussion.tex sec:disc-limits (K3: future work only as a pointer)
+
+The hardware and simulation records, the pre-registration and the code that regenerates every number are archived at \zenodourl; the code is developed at \repourl. % src: declarations.tex (Data availability, Code availability); numbers_manual.tex ZenodoDOI, RepoURL

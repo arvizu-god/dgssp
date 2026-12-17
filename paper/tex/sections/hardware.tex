@@ -15,7 +15,7 @@ Job~2 reran \JobTwoDistinctCircuits{} records with $n \le 3$ on the gentle grid,
 \subsection{Unmitigated performance and the iteration sweep}\label{sec:hw-unmitigated}
 
 The hardware subset holds the shallowest instance of each cell (Sect.~\ref{sec:methods-instances}), so the values below are best cases for the family. % src: methods.tex sec:methods-instances (shallowest of each (n, M) combination; "the easiest instances of the family")
-Table~\ref{tab:hw-results} lists every record of job~1, and Fig.~\ref{fig:hw-signal} plots the signal kept at $\lambda = 1$ (Eq.~\eqref{eq:kept}) against the two-qubit gate count. % src: tex/hw_table_results.tex; make_figures.py fig_hw_signal
+Table~\ref{tab:hw-results} lists every record of job~1 (jobs~2 and~3: Appendix~\ref{app:hw-pubs}), and Fig.~\ref{fig:hw-signal} plots the signal kept at $\lambda = 1$ (Eq.~\eqref{eq:kept}) against the two-qubit gate count. % src: tex/hw_table_results.tex; make_figures.py fig_hw_signal
 
 The signal kept falls from about half at $n = 2$ to a few percent at $n = 4$. % src: hw_summary.json:records[].kept_hardware (0.466 at n = 2; 0.008-0.021 at n = 4, r_opt)
 At $n = 2$, with \JobOneNTwoTwoQ{} two-qubit gates, \mbox{P-n2-M1-11} returned its solution with probability \JobOneNTwoPsol{} [\JobOneNTwoPsolLo, \JobOneNTwoPsolHi] against $P_u = \JobOneNTwoPu$ and kept \JobOneNTwoKept{} of the ideal signal. % src: hw_summary.json:records[key=P-n2-M1-11].two_q_count, hardware, hardware_lo, hardware_hi, p_uniform, kept_hardware

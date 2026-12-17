@@ -1,0 +1,599 @@
+diff --git a/paper/notes/status_after_s7.md b/paper/notes/status_after_s7.md
+new file mode 100644
+index 0000000..1067ff9
+--- /dev/null
++++ b/paper/notes/status_after_s7.md
+@@ -0,0 +1,257 @@
++# Status after writing session 7 (Introduction, Conclusion, abstract), 2026-12-12
++
++Section 1 (`paper/tex/sections/introduction.tex`), Section 9
++(`paper/tex/sections/conclusion.tex`) and the abstract (`\abstract{}` in
++`paper/tex/main.tex`) are drafted. Decisions K1–K7 of `paper/prompt_s7_ch19.md`
++are applied as defaults. Nothing is committed.
++
++**State of the tree at the start.** HEAD `df1e8b5`. Session 6 is committed,
++but the working tree was not clean: the Sect. 2 rewrite of
++`paper/prompt_bg_merge.md` (2026-12-11/12) was done and not committed
++(`background.tex`, `main.tex` `\bibliography{paper}`, the `\cite` keys in
++`algorithm.tex`, `methods.tex`, `resources.tex`, the untracked
++`paper/tex/paper.bib` and `paper/prompt_bg_merge.md`). The repository wins over
++the prompt, so this session follows it:
++
++- The bibliography is `paper.bib`, not `soa-draper-thesis.bib` + `refs.bib`.
++  `Karp1972` and `Preskill_2018` exist only in `soa-draper-thesis.bib`, and
++  rule 3 forbids adding a .bib entry, so they are cited as
++  `TODO-verify-karp1972` and `TODO-verify-preskill2018` (§5).
++- Hamitouche et al. were removed from Sect. 2 (workshop proceedings), so the
++  related-work sentence of `status_after_s6.md` §10 is used without them.
++- The TODO-verify list of the prompt is out of date: the Sect. 2 rewrite
++  resolved abughanem2025, bravomontes2024, gilliam, lancellotti2026,
++  layer-fidelity, boyer1998, sabre, duchi2008 and qiskit with real keys.
++
++Two patches (§11): the cumulative one against HEAD contains the uncommitted
++Sect. 2 rewrite as well as this session; the session-only one is against the
++tree as it was when this session started. `paper/tex/main_new.pdf`
++(untracked) was not read, used or touched, and is in neither patch.
++
++Clean build (`latexmk -C`, then `latexmk -pdf`, in a scratch copy of
++`paper/tex` because a viewer locks `paper/tex/main.pdf`): 0 errors, 0 overfull
++boxes, 0 undefined references, 0 multiply defined labels; undefined citations:
++`TODO-verify-karp1972`, `TODO-verify-preskill2018` (new),
++`TODO-verify-qiskit-aer` (Methods, as before). 35 pages (33 before). Older
++warnings unchanged: family_table float too tall by 44.7 pt, duplicate hyperref
++id `table.1` (`status_after_s6.md` §9), two "No positions in optional float
++specifier" in Sect. 7. `make_numbers.py --check` passes (765 macros,
++unchanged). `tests/test_paper_plotting.py`: 10 passed. No file went from i/lf
++to w/crlf.
++
++## 1. What Section 1 claims and cites
++
++Six paragraphs (K1); one list, the contributions; no subsection.
++
++1. **Subset Sum.** The decision problem; NP-complete
++   (`TODO-verify-karp1972`, NP-completeness only, TRAP 3). Items of either
++   sign. Checking a candidate is an addition and a comparison, so a circuit
++   marks every solution at once: the oracle Grover search needs (Grover1997).
++   Quadratically fewer oracle queries than exhaustive search, pointer to
++   Sect. 2.1, no formula (TRAP 4).
++2. **The oracle.** Compute, compare, uncompute (same sentence as Sect. 2.1).
++   Draper adder (Draper2000): Fourier basis, controlled phases, no carry qubit;
++   each item a classical number, so a set of rotations controlled by one qubit
++   (beauregard2003, as in Sect. 3.1). Offset for negative items; no ancilla;
++   index register (n) and sum register (b); pointer to Sect. 3. M is known for
++   every instance, the paper characterizes the circuit (Sect. 3.3).
++3. **NISQ and the three questions.** NISQ devices, gate errors limit the size
++   of circuits that run reliably (`TODO-verify-preskill2018`; nothing on
++   advantage). On ibm_fez the signal was lost to two-qubit gates and the QFT
++   blocks and the Draper adder set their number (Sect. 8.1, its own sentence).
++   Three questions: how many two-qubit gates the device affords; whether a
++   calibration model with every error multiplied by one factor predicts later
++   jobs; whether ZNE, which extrapolates expectation values, helps an algorithm
++   whose output is a distribution.
++4. **Earlier work and the gap.** Benoit, Schwartz and Cytron (ripple-carry
++   adder, gate counts, IBM runs mentioned without results); Zheng et al.
++   (amplitude amplification + phase estimation on two IBM devices, bib
++   abstract only); Tenev, Nedev and Vitanov (phase oracles on Heron, highest
++   success below the noiseless optimum); Liu and Cai (each bitstring
++   probability as an expectation value, simulation). Each with the claim
++   Sect. 2 makes, not larger. Then the narrowed novelty sentence of
++   `status_after_s6.md` §10, verbatim, the one "to our knowledge" of Sect. 1,
++   with the TODO to read Zheng2021, Chang2009 and the two referee leads. Pointer
++   to Sect. 2 and Table 1.
++5. **Contributions** (K2), each with its pointer:
++   - C1 (Sect. 4): closed forms agreed with all 144 circuits; transpiled
++     circuits have 1.25–2.08 (median 1.64) times the two-qubit gates of the
++     ancilla-free reference (never "routing multiplies"); negative items add no
++     two-qubit gate in the closed form, transpiled change −15 to 0.
++   - C2 (Sects. 7.1, 7.2): kept 47 % at n = 2, 10–29 % at n = 3, at most 2 % at
++     n = 4, "detectable but useless for search", on the shallowest instance per
++     cell; α̂ = 3.18 [3.07, 3.35] described job 1 (fitted), predicted job 2 to
++     RMS 0.058; job 3 "not held" (RMS 0.212), α_r "not reproducible" (TRAP 6:
++     verdict in the same sentence).
++   - C3 (Sects. 5.5, 7.3, 7.4): scalar extrapolation behind the reporting gate;
++     the grid decided (Q3 "confirmed", on one circuit of job 3); without the
++     gate our fits return their cap (376.6, 2275.0) and Mitiq, which floors
++     points below random guessing, returned 3.547 (TRAP 5); a resolved interval
++     contained the ideal on 2 of 4 job-3 fits (a count, TRAP 7).
++6. **Paper map**, grouped.
++
++Not in Sect. 1 (budget; TODO in the file): the guard bit (29–168 reference
++two-qubit gates, needed by no target here), the diffuser takeover (n = 10 at
++b = 6), the pointwise failure at M = 0, Q8 "does not reach", the a priori
++survival test (about twice too far), EPLG.
++
++## 2. What Section 9 claims
++
++One paragraph of results, each with a pointer: C1 (closed forms, negative
++items no two-qubit gate, 1.25–2.08, median 1.64); C2 (kept 47 %, 10–29 %, at
++most 2 %; α̂ = 3.18 predicted job 2 to RMS 0.058 and its pre-registered test
++on job 3 was "not held", RMS 0.212); C3 (the grid decided; the gate kept out
++the capped fits 376.6 and 2275.0; the simplex output at M = 0 put all its mass
++on one string). Then the practitioner sentence (K3), as what the data showed:
++α̂ described the job it was fitted to and carried over only roughly; on job 3
++the rule grid, planned from the kept signal in simulation at α̂, cut the SE by
++about the predicted factor ("held", 1.875 against 1.739); a fit that passed
++the gate could still miss (2 of 4 on job 3). Pointer to Sect. 8.5 for the
++limits. Data and code: `\zenodourl`, `\repourl`. No citation, no "to our
++knowledge", no future work beyond the pointer, no dynamic circuits (TRAP 11).
++
++## 3. What the abstract claims
++
++Problem; the Draper adder and the offset; what we did (exact gate counts, 463
++instances simulated on a calibration-based noise model, three jobs on
++ibm_fez, the third pre-registered); C1 (1.25–2.08, negative items add none in
++the closed form); C2 (kept 47 %, 10–29 %, at most 2 %, "detectable, but
++useless for search"; 3.18 fitted to the first job, predicted the second to RMS
++0.058, pre-registered test on the third "not held", 0.212); C3 (the grid
++decided; the reporting gate keeps out Mitiq's 3.547, obtained by flooring
++points below random guessing; a resolved interval contained the ideal on 2 of
++4 job-3 fits; per-string extrapolation collapsed onto one string at M = 0);
++"Code and data are open." No citation, pointer or hedge (K4). Abstract sources
++are listed per sentence in a `%%` block above `\abstract{}` (a comment inside
++the argument would swallow the rest of the line).
++
++## 4. Earlier paragraphs changed (and why)
++
++- `background.tex` Table 1, AbuGhanem row: `AbuGhanem~\cite{...}` →
++  `AbuGhanem \cite{...}`, so the citation can wrap in the 2.0 cm cell. It was
++  the one overfull box of the build (1.3 pt), introduced by the Sect. 2
++  rewrite when the key became a number. No word changed.
++- `main.tex`: the abstract and its comment block only. Title and keywords stay
++  TODO (K6).
++- K5: Sect. 3.1 is unchanged. Its first sentence defines a solution
++  (`\sum_k x_k a_k = T`); Sect. 1 now defines Subset Sum in words. Cut (C) of
++  `status_after_s5.md` §8 is for you to decide.
++
++## 5. Unverified citations (one line each, with the claim it carries)
++
++New keys without an entry in `paper.bib`:
++- `TODO-verify-karp1972`: Subset Sum (decision) is NP-complete (Sect. 1 ¶1).
++  The entry exists, `soa-draper-thesis.bib:863` (`Karp1972`); copy it into
++  paper.bib and change the key in introduction.tex.
++- `TODO-verify-preskill2018`: NISQ devices; gate errors limit the size of the
++  circuits that run reliably (Sect. 1 ¶3). The entry exists,
++  `soa-draper-thesis.bib:428` (`Preskill_2018`); copy it and change the key.
++  The wording follows what I take to be the paper's abstract; check it.
++
++Already open, unchanged: `TODO-verify-qiskit-aer` (Methods, Aer noise model).
++
++Entries in paper.bib still marked UNVERIFIED (incomplete author lists), now
++also cited in Sect. 1: `benoit2024oracle` (ripple-carry oracle, gate counts,
++IBM runs mentioned without results), `tenev2026grover` (phase oracles on
++Heron, highest success below the noiseless optimum), `liu2025sampling`
++(bitstring probability as an expectation value, simulation). Also
++`miranskyy2026bounded` (Sects. 2, 8; not cited in Sect. 1).
++
++## 6. Open TODO(Arturo) items
++
++New in introduction.tex:
++- Copy Karp1972 and Preskill_2018 into paper.bib, replace the two TODO keys.
++- "Quadratically fewer oracle queries than a classical search through the
++  subsets": true against exhaustive search; classical meet-in-the-middle
++  algorithms need about 2^(n/2) steps, and a referee may raise it. The
++  sentence claims nothing against them; add a clause if you want to pre-empt.
++- Novelty sentence: read Zheng2021, Chang2009 and the referee leads
++  (arXiv:2310.06623; the purported arXiv:2610.33139) before it is final. The
++  same TODO stands in background.tex and discussion.tex.
++- C1 and C3 leave out the guard bit, the diffuser takeover and the pointwise
++  failure (budget); add any back in place of a number now there.
++
++Other decisions for you: K5 (Sect. 3.1 first sentence, §4); title and
++keywords (§9); the abstract, Sect. 1 and Sect. 9 are over budget (§7).
++
++Carried over unchanged: every TODO(Arturo) of `status_after_s6.md` §4 that the
++Sect. 2 rewrite kept, and `status_after_s5.md` §5.
++
++New macros: none. `numbers_auto.tex` and `numbers_manual.tex` are unchanged.
++
++## 7. Word count (prose only; comments, citations removed; macros and inline math one word)
++
++| Part | Words | Budget | Over |
++|---|---|---|---|
++| Sect. 1 Introduction | 867 | ~800 | +8 % |
++| Sect. 9 Conclusion | 296 | ~250 | +18 % |
++| Abstract | 238 | ~200 | +19 % |
++
++All within the 20 % of the stop rule. Proposed cuts, none removing a
++contribution:
++- Sect. 1 (≈ 70 words): (A) the Liu and Cai sentence (≈ 20; Sect. 2.2 has
++  it); (B) "We allow items of either sign." (6; ¶2 says it); (C) the paper map
++  in two sentences (≈ 20); (D) "with a simulation campaign and three jobs" in
++  ¶3 (≈ 8; C2 says it).
++- Sect. 9 (≈ 45): (A) the M = 0 sentence (≈ 20); (B) the Q4c parenthesis
++  (≈ 8); (C) "of one iteration of the Draper-adder Grover circuit for signed
++  Subset Sum" → "of the circuit" (≈ 10).
++- Abstract (≈ 40): (A) the resolved-interval clause (≈ 15); (B) the M = 0
++  sentence (≈ 12); (C) "the IBM Heron processor" (4); (D) "of the ideal excess
++  over random guessing" → "of the ideal signal" (4; less exact).
++
++## 8. Fig. hw-dtv placement (K7)
++
++After this session: Sect. 7.5 starts on page 27, Fig. hw-dtv (Fig. 7) is at
++the top of page 28, and the Section 8 heading is lower on page 28. The figure
++now precedes the Sect. 8 heading on the page after its first reference (before:
++two pages past the heading). Sect. 1 moved everything by two pages and the
++float caught up. Proposed fix if it drifts again in session 8: load
++`placeins` and put `\FloatBarrier` before `\section{Discussion}`, which keeps
++every Sect. 7 float ahead of Sect. 8; not applied.
++
++## 9. Title and keyword candidates (K6; not set in main.tex)
++
++Titles:
++1. *Draper-adder Grover search for Subset Sum on a heavy-hex processor:
++   resource counts, a noise model that carries over only roughly, and when
++   zero-noise extrapolation can be reported* (outline candidate 1, with "how
++   far a scaled noise model carries over" made to match Q1 "not held").
++2. *Grover search for signed Subset Sum on an IBM Heron processor: gate counts,
++   signal loss and gated zero-noise extrapolation*
++3. *Characterizing a Draper-adder Grover oracle for Subset Sum on noisy
++   superconducting hardware*
++
++Keywords (choose four to six): Grover search; Subset Sum; Draper adder;
++quantum Fourier transform arithmetic; zero-noise extrapolation; noise model
++calibration; superconducting qubits; pre-registration.
++
++## 10. Claims that still need evidence
++
++- Sect. 1 ¶1: NP-completeness (Karp1972, entry not yet in paper.bib).
++- Sect. 1 ¶3: the NISQ sentence (Preskill_2018, wording to check).
++- Sect. 1 ¶4: Benoit, Zheng, Tenev, Liu–Cai at the levels of Sect. 2
++  (UNVERIFIED entries; Zheng2021 at bib-abstract level), and the novelty
++  sentence (Zheng2021, Chang2009 and the two leads unread in full).
++- Everything else in Sects. 1 and 9 and the abstract restates Sects. 4–8.
++
++## 11. Files
++
++`introduction.tex`, `conclusion.tex`, `main.tex` (abstract), `background.tex`
++(Table 1 tie, §4), this note, `paper/prompt_s8_final.md`.
++
++Patches, written with `git diff --binary --no-textconv` (new files via
++`--no-index`), checked by applying to a `git archive` export of HEAD with
++`core.autocrlf=false`:
++- `Claude outputs/paper_s7_ch19_cumulative.patch`: against HEAD `df1e8b5`;
++  holds the uncommitted Sect. 2 rewrite (with `paper.bib` and
++  `prompt_bg_merge.md`) and this session.
++- `Claude outputs/paper_s7_ch19_only.patch`: this session alone, against the
++  tree at the start of the session (apply it after committing the Sect. 2
++  rewrite). It carries no PDF (the PDF at the start was not saved); the
++  cumulative patch carries `main.pdf` as a binary hunk. `.pdf` was forced to
++  binary through a scratch attributes file, because git's heuristic takes
++  this PDF for text.
++
++The compiled PDF: `Claude outputs/main_s7_ch19.pdf` (`paper/tex/main.pdf` is
++locked by a viewer; rebuild there after closing it).
+diff --git a/paper/prompt_s8_final.md b/paper/prompt_s8_final.md
+new file mode 100644
+index 0000000..961780f
+--- /dev/null
++++ b/paper/prompt_s8_final.md
+@@ -0,0 +1,204 @@
++# Prompt: writing session 8, appendices, declarations, one full read-through and the submission files (prepared 2026-12-12)
++
++Writes the appendices (`paper/tex/sections/appendix.tex`), prepares the
++declarations (`paper/tex/sections/declarations.tex`) for Arturo to finish, reads
++the whole paper once against the notes, and builds the submission files, in the
++format of `prompt_s7_ch19.md`. Built from `paper/notes/status_after_s7.md`,
++`status_after_s6.md` §9 (duplicate hyperref id), `paper_outline.md` Part 2
++"Appendices / supplement", and the comments that Sects. 4–8 left pointing to
++an appendix. Where this prompt and the repository disagree, the repository
++wins: say so and follow it. Commit the Sect. 2 rewrite and session 7 (or apply
++`Claude outputs/paper_s7_ch19_cumulative.patch` and commit it) before
++starting, so this session's patch is against a clean HEAD. Paste the block
++below into a new Claude Code session at the repository root.
++
++Why now: Sects. 1–9 and the abstract are drafted. Seven of the eight
++appendices are stubs (only A, the instance family table, has content), and
++Sects. 4–8 point to them (`app:alpha`, `app:nulls`, `app:pn3m217`, `app:rule`,
++`app:repro`, `app:resources`, `app:hw-pubs`).
++
++```
++PROJECT CONTEXT — Paper A (Draper–Grover Subset Sum on heavy-hex hardware)
++
++I am Arturo Arvizu. I am writing a journal paper for Quantum Information
++Processing (Springer Nature, sn-jnl, sn-mathphys-num), US English, from my
++repository github.com/arvizu-god/dgssp (package dgssp, Qiskit 2.x). The
++evidence is frozen: a 463-instance simulation campaign on fake_marrakesh,
++three ibm_fez jobs (the third pre-registered), and the resource sweep
++(paper/data/resources.json), archived on Zenodo.
++
++Environment: Windows, repo root C:\Users\Arturo Arvizu\python\dgssp. Run
++Python as `conda run -n dgssp-paper python ...` (write multi-line Python to a
++script file with the Write tool; conda run refuses arguments with newlines).
++The base `python` on PATH has no dgssp. Run latexmk through Git Bash (MiKTeX's
++latexmk needs Perl), in paper/tex. A PDF viewer usually locks
++paper/tex/main.pdf: build in a scratch copy of paper/tex plus paper/figures
++(the figures path is ../figures). Line endings: the repo has
++core.autocrlf=false, the system gitconfig true. Edit files with the Edit tool
++or with Python that reads and writes bytes; Path.write_text on Windows turns
++LF into CRLF. Never write a backslash through sed's replacement text. When a
++script replaces text in main.tex, match on a string that occurs once: the
++comment above \abstract{} mentions "\abstract" too (session 7 hit this).
++Check `git ls-files --eol -m` before the hand-off: no file may go from i/lf
++to w/crlf.
++
++State at the start of this session:
++- Sections 1–9 and the abstract are drafted. The bibliography is
++  paper/tex/paper.bib (soa-draper-thesis.bib and refs.bib are kept, unused).
++- Clean build: 0 errors, 0 overfull boxes, 0 undefined references; undefined
++  citations TODO-verify-karp1972, TODO-verify-preskill2018 (entries exist in
++  soa-draper-thesis.bib:863 and :428; Arturo copies them into paper.bib), and
++  TODO-verify-qiskit-aer. Warnings: family_table float too tall by 44.7 pt;
++  duplicate hyperref id table.1; two "No positions in optional float
++  specifier" in Sect. 7. 35 pages.
++- Title, keywords, authors, affiliations and four declarations (funding,
++  competing interests, AI use, author contributions) are TODO(Arturo).
++- Read paper/notes/status_after_s7.md first (all), then status_after_s6.md §9,
++  paper_outline.md Part 2 "Appendices / supplement", and grep the sections
++  for "Appendix~\ref", "supplement" and "Cut for the word budget": those
++  comments say what each appendix must hold.
++
++USE THE WRITING SKILL. Load scientific-prose:scientific-prose before writing a
++line and follow it for every sentence. Run the self-audit and the grep on
++appendix.tex and on every paragraph you change elsewhere, and once on the
++whole of paper/tex/sections at the end of the read-through.
++
++Headings: appendix titles are plain noun phrases (they are now); no question,
++no story title.
++
++Rules:
++1. No QPU, no IBM service call, no new analysis or simulation. A web search
++   only for the QIP policy on AI-assisted writing and only after I approve it
++   in chat; nothing else from the web unless I approve it.
++2. Every number is a macro that already exists. A table in an appendix may be
++   generated by an existing script into paper/tex (as hw_table_*.tex are);
++   say which script and arguments. A new macro only for a number a note or a
++   data file gives, with "% src:". Never estimate or re-round.
++3. Citations: only keys in paper.bib. Never add or edit a .bib entry; a
++   missing reference is \cite{TODO-verify-<topic>} and a line in your list.
++4. Keep my notation (style.md D1–D13) and terminology.
++5. Appendix H (Reproducibility) is the one place where commit hashes, job IDs,
++   run dates and package versions belong in the prose. Everywhere else they
++   stay in "% src:" comments.
++6. Do not write the AI-use statement, the funding, the competing-interests or
++   the author-contributions text: they are mine. Prepare them (L5).
++7. I commit and push myself. Never commit. Hand back files and a cumulative
++   patch.
++
++Working protocol:
++- Decisions L1–L7 first, then the appendices in order A–H, then the
++  read-through, then the submission files, then the status note. Do not stop
++  between parts.
++- After each appendix: make_numbers.py --check, a latexmk build, the grep.
++- Stop and ask me only if (i) an appendix needs a number that no macro,
++  script or data file carries, (ii) the read-through finds two sections that
++  state different values or verdicts for the same thing, or (iii) the main
++  text plus appendices pass 45 pages. Any other judgment call: make it, leave
++  "% TODO(Arturo): ...", and list it.
++- At the end: rebuild from clean (latexmk -C, then latexmk -pdf): 0 errors,
++  0 overfull boxes, 0 undefined references, 0 multiply defined labels, no
++  duplicate hyperref id; only TODO-verify citations may be undefined;
++  make_numbers.py --check passes; tests/test_paper_plotting.py passes. Report
++  that in one line, then give me, outside the LaTeX: (a) open TODO(Arturo)
++  items and new macros, (b) unverified citations, one line each with the
++  claim it carries, (c) the read-through findings (§ L4), (d) page count,
++  main text and appendices, (e) the submission checklist (L6) with each item
++  done or open.
++- Write "% src:" after every sentence that carries a number or a claim from
++  a file, with a space before the %.
++
++----------------------------------------------------------------
++
++DECISIONS (defaults; I may override at review). Apply these first.
++
++L1 Appendices A–H stay in the paper (no separate supplementary file) unless
++   they pass 12 pages; then move D (per-PUB tables) to a supplement file and
++   list it. Each appendix opens with one sentence saying what it holds and
++   which section points to it.
++L2 Duplicate hyperref id table.1: inside the appendices environment set
++   \renewcommand{\theHtable}{\Alph{section}.\arabic{table}} (and the same for
++   figure and equation if the appendices use them), as status_after_s6.md §9
++   proposes. Confirm the warning is gone.
++L3 family_table float too tall by 44.7 pt: make it a longtable or split it in
++   two floats, or set it in \scriptsize; pick the change that keeps every row
++   and the caption.
++L4 Read-through: once, Sect. 1 to Appendix H. Check (a) every verdict in its
++   scorecard words and pre-registered for job 3 only (D1); (b) one name per
++   object (Draper adder, index register, sum register, target comparison,
++   diffuser, reporting gate, scalar and pointwise extrapolation, ancilla-free
++   reference, S_surv, α̂); (c) every number that appears in two sections is
++   the same macro; (d) "to our knowledge" only in Sects. 1, 2.2 and 8.4, for
++   the same claim; (e) no "advantage" or "speedup"; (f) every pointer
++   resolves to the section that holds the claim. List findings; fix only typos
++   and pointer errors; anything else is a TODO(Arturo).
++L5 Declarations: leave funding, competing interests, author contributions and
++   the AI-use statement as TODO(Arturo). After I approve the web search, add
++   above the AI-use heading a comment that quotes QIP's current policy (URL
++   and date read) and says what it asks authors to disclose. Data and code
++   availability stay as they are unless the Zenodo DOI macro changed.
++L6 Submission files: copy sn-jnl.cls and sn-mathphys-num.bst next to main.tex
++   in a submission folder (paper/submission/, not tracked unless I say so),
++   with main.tex, the sections flattened or kept as \input, numbers_*.tex,
++   paper.bib and the .bbl, and the figures the paper uses (only those). Build
++   it there from clean. List what the journal's checklist asks that the repo
++   cannot supply (cover letter, suggested reviewers, ORCIDs).
++L7 Remaining TODO-verify keys: for each, either the entry already exists in a
++   pool file I keep (say which; I copy it) or it stays open with its claim.
++   Do not resolve any by memory.
++
++----------------------------------------------------------------
++
++TASK: Writing phase, session 8 of 8 — appendices, declarations, one full
++read-through, submission files.
++
++Read first:
++- paper/notes/status_after_s7.md (all); status_after_s6.md §9;
++  paper_outline.md Part 2 "Appendices / supplement"; style.md (all).
++- paper/tex/sections/appendix.tex, declarations.tex, family_table.tex,
++  main.tex; every "Appendix~\ref" and "supplement" comment in sections/.
++- The notes each appendix is built from: resource_model.md §§1–8 (B);
++  alpha_robustness.md, hw_alpha_exec_*/fit.json (C); hw_summary*.json and
++  hw_aggregate.py (D); hw_results.md §6 (E); methods.tex 5.5 and zne.py
++  RESOLVED_RULE (F); hw_results.md §4, §9.1 Q7 (G); numbers_auto.tex
++  Fez*Id, *CodeCommit, *QpuSeconds, requirements-lock.txt (H).
++
++TRAPS
++1. "Pre-registered" means job 3 only (D1); the a priori survival test and the
++   planned grid are not pre-registered.
++2. Appendix E: hw_results.md §6 lists null results; the day-1/day-2 row was
++   removed (outline). Do not restore it.
++3. Appendix C: the leave-one-out range moved there from Sect. 7.2 (comment
++   in hardware.tex); the depth trend of α_r and the exponent trend were cut to
++   the supplement (comments in hardware.tex): put them here with their
++   macros, labelled as in those comments.
++4. Appendix G: Q7's sentence is quoted verbatim from the pre-registration,
++   and "day-2" in it is job 2 (C19).
++5. Appendix H: QPU seconds as charged (integers); job IDs and commit hashes
++   exactly as the macros carry them; times in UTC.
++6. "Resolved" is not "correct"; a count of intervals is never a coverage rate.
++7. Do not change any main-text claim during the read-through; list it.
++
++Hand-off at the end of the session:
++- appendix.tex, declarations.tex (comment only), family_table.tex if changed,
++  main.tex if changed, every earlier paragraph you changed (say why), any
++  generated table and the script call that made it, a cumulative patch
++  against the current HEAD (figures as binary: git diff --binary
++  --no-textconv; new files via git diff --no-index; check it applies to a
++  git archive export with core.autocrlf=false), and the compiled main.pdf.
++- A status note paper/notes/status_after_s8.md: what each appendix holds,
++  the read-through findings, every new macro, open TODO(Arturo) items,
++  unverified citations, page counts, the submission checklist, and what is
++  left before I submit.
++```
++
++## Why these decisions
++
++- **L1** keeps one PDF for referees; the outline left the supplement split
++  undecided, and 12 pages is the point where a referee stops reading an
++  appendix.
++- **L2** is the fix status_after_s6.md §9 proposed; it is a typesetting change
++  with no effect on the text.
++- **L4** limits the read-through to findings, so no claim changes without
++  Arturo's review in the last session.
++- **L5, L6**: the declarations and the cover letter are the author's; the
++  session prepares what the repository can supply.
+diff --git a/paper/tex/main.tex b/paper/tex/main.tex
+index af5212d..d1dc034 100644
+--- a/paper/tex/main.tex
++++ b/paper/tex/main.tex
+@@ -44,8 +44,20 @@
+ 
+ \affil*[1]{\orgdiv{TODO}, \orgname{TODO}, \orgaddress{\city{TODO}, \country{TODO}}}
+ 
+-%% Abstract: ~200 words (paper_outline.md, Part 2 "Abstract").
+-\abstract{TODO: abstract.}
++%% Abstract: ~200 words (paper_outline.md, Part 2 "Abstract"; prompt_s7_ch19.md K4). No citation, no
++%% pointer, no "to our knowledge". Every number a macro. Sources per sentence (a TeX comment inside the
++%% abstract's argument would swallow the rest of the line, so they sit here):
++%%  s1-s2  algorithm.tex sec:alg-iteration, sec:alg-encoding; paper_outline.md Part 2 §1.
++%%  s3     resources.tex sec:res-counts; simulation.tex (SimInstances); methods.tex sec:methods-hardware (job 3 pre-registered, D1).
++%%  s4     resources.tex sec:res-measured (Routing*, K2 wording; negative items: closed form).
++%%  s5     hardware.tex sec:hw-unmitigated (kept 0.466; 0.101-0.292; at most 0.021); style.md §4 (n = 4 hedge).
++%%  s6     hardware.tex sec:hw-model (AlphaHatAll, JobTwoRmsAllPlanCal, Q1 not held, RMS 0.212) (TRAP 6: job-3 verdict in the same sentence).
++%%  s7     hardware.tex sec:hw-zne (Q3 confirmed).
++%%  s8     methods.tex sec:methods-gate; hardware.tex sec:hw-gate (Mitiq 3.547 through its floor, TRAP 5); second clause:
++%%         hardware.tex sec:hw-zne (ZneCoverJobThree of ZneResolvedJobThree, a count: TRAP 7).
++%%  s9     hardware.tex sec:hw-pointwise (one string at M = 0).
++%%  s10    declarations.tex (Data and Code availability).
++\abstract{Grover search for Subset Sum needs an oracle that adds the items of each subset and compares the sum with the target. We build it from the Draper adder, which needs no carry qubit, and encode negative items by a constant offset. We derived exact gate counts, simulated \SimInstances{} instances on a calibration-based noise model, and ran three jobs on the IBM Heron processor \texttt{ibm\_fez}, the third pre-registered. Transpiled for heavy-hex backends, the circuits have \RoutingMin--\RoutingMax{} times the two-qubit gates of an ancilla-free reference; negative items add none in the closed form. On \texttt{ibm\_fez} the shallowest instances kept \JobOneNTwoKeptPct\,\% of the ideal excess over random guessing at $n = 2$ items, \JobOneNThreeRThreeKeptPct--\JobOneNThreeROneKeptPct\,\% at $n = 3$ and at most \JobOneNFourMTwoKeptPct\,\% at $n = 4$: detectable, but useless for search. A noise model with every calibrated error multiplied by \AlphaHatAll, a factor fitted to the first job, predicted the second to a root-mean-square deviation of \JobTwoRmsAllPlanCal, but its pre-registered test on the third was ``\QOneOosVerdict'' (deviation \QOneOosRms). For zero-noise extrapolation, the fold grid decided whether a fit was resolved. A reporting gate that extrapolates only while every scale factor stays above random guessing keeps out values such as Mitiq's \JobOneNThreeMTwoMitiq{} for a probability, obtained by flooring points below random guessing; a resolved interval still contained the ideal on \ZneCoverJobThree{} of \ZneResolvedJobThree{} fits of the third job. Extrapolating each string's probability collapsed onto one string when no solution existed. Code and data are open.}
+ 
+ %% 4--6 keywords.
+ % TODO(Arturo): choose 4--6 keywords.
+diff --git a/paper/tex/sections/background.tex b/paper/tex/sections/background.tex
+index 877f38f..96804be 100644
+--- a/paper/tex/sections/background.tex
++++ b/paper/tex/sections/background.tex
+@@ -45,7 +45,7 @@ Table~\ref{tab:positioning} lists the works that bear most directly on our circu
+ \RR Benoit et al.~\cite{benoit2024oracle} & \RR ripple-carry adder & \RR no & \RR IBM runs mentioned, results not reported & \RR --- & \RR --- \tabularnewline
+ \RR Zheng et al.~\cite{Zheng2021} & \RR amplitude amplification with phase estimation & \RR n.r. & \RR two IBM devices & \RR n.r. & \RR n.r. \tabularnewline
+ \RR Tenev et al.~\cite{tenev2026grover} & \RR phase oracles & \RR --- & \RR three IBM Heron generations & \RR \TenevQubitsMax{} qubits & \RR dynamical decoupling, with and without \tabularnewline
+-\RR AbuGhanem~\cite{AbuGhanem2025} & \RR n.r. & \RR --- & \RR IBM Eagle & \RR \AbuGhanemQubits{} qubits & \RR n.r. \tabularnewline
++\RR AbuGhanem \cite{AbuGhanem2025} & \RR n.r. & \RR --- & \RR IBM Eagle & \RR \AbuGhanemQubits{} qubits & \RR n.r. \tabularnewline
+ \RR This work & \RR Draper adder (Sects.~\ref{sec:algorithm}, \ref{sec:resources}) & \RR yes (Sect.~\ref{sec:alg-encoding}) & \RR \texttt{ibm\_fez} (Sect.~\ref{sec:hardware}) & \RR $n = 4$ (Sect.~\ref{sec:hardware}) & \RR scalar ZNE behind a reporting gate (Sects.~\ref{sec:methods-scalar}, \ref{sec:methods-gate}, \ref{sec:hw-zne}) \tabularnewline
+ \bottomrule
+ \end{tabular}
+diff --git a/paper/tex/sections/conclusion.tex b/paper/tex/sections/conclusion.tex
+index 93bede2..e59591c 100644
+--- a/paper/tex/sections/conclusion.tex
++++ b/paper/tex/sections/conclusion.tex
+@@ -1,5 +1,19 @@
+-%% Section 9 Conclusion -- word budget ~250 (paper_outline.md, section 9).
+-%% One sentence per contribution with its number; one practitioner take-away.
++%% Section 9 Conclusion -- word budget ~250 (paper_outline.md, section 9; prompt_s7_ch19.md K3).
++%% One sentence per contribution with its number; the practitioner sentence of status_after_s4.md §8,
++%% reworded as what the data showed; data and code availability. No new claim; future work only as
++%% a pointer to Sect. 8.5. No "to our knowledge".
+ \section{Conclusion}\label{sec:conclusion}
+ 
+-% TODO: draft.
++Every gate count of one iteration of the Draper-adder Grover circuit for signed Subset Sum is a closed form, negative items add no two-qubit gate to it, and transpiled for heavy-hex backends the circuits have \RoutingMin--\RoutingMax{} (median \RoutingMedian) times the two-qubit gates of the ancilla-free reference (Sect.~\ref{sec:resources}). % src: status_after_s5.md §10 (C1); resources.tex sec:res-counts, sec:res-measured (K2 wording)
++On \texttt{ibm\_fez} the search kept \JobOneNTwoKeptPct\,\% of the ideal excess over random guessing at $n = 2$, \JobOneNThreeRThreeKeptPct--\JobOneNThreeROneKeptPct\,\% at $n = 3$ and at most \JobOneNFourMTwoKeptPct\,\% at $n = 4$, on the shallowest instance of each cell (Sect.~\ref{sec:hw-unmitigated}). % src: status_after_s4.md §8 item 2; hardware.tex sec:hw-unmitigated (TRAP 8: n = 4 at most 2 %, shallowest instance per cell)
++A noise model with every calibrated error multiplied by $\hat{\alpha} = \AlphaHatAll$, fitted to job~1, predicted job~2 to an RMS deviation of \JobTwoRmsAllPlanCal, and its pre-registered test on job~3 was ``\QOneOosVerdict'' (RMS \QOneOosRms; Sect.~\ref{sec:hw-model}). % src: status_after_s4.md §8 item 2; hardware.tex sec:hw-model (JobTwoRmsAllPlanCal, Q1) (TRAP 6: the job-3 verdict in the same sentence)
++For zero-noise extrapolation of the success probability, the fold grid decided whether a fit was resolved, and the reporting gate kept out values that are not probabilities, such as the capped fits \JobOneNFourMTwoZneRaw{} and \JobOneNThreeMTwoZneRaw{} (Sects.~\ref{sec:hw-zne} and~\ref{sec:hw-gate}). % src: status_after_s4.md §8 item 3; hardware.tex sec:hw-zne (Q3 confirmed), sec:hw-gate (cap identities) (TRAP 5: the capped fits, not Mitiq's floored value, here)
++Extrapolating every string's probability failed at $M = 0$, where the simplex output put all its mass on one string (Sect.~\ref{sec:hw-pointwise}). % src: status_after_s4.md §8 item 3; hardware.tex sec:hw-pointwise (D_TV 0.8750 and 0.9375 = 1 - 2^-n at n = 3, 4)
++
++Three results bear on planning a run of this circuit. % src: status_after_s4.md §8 (practitioner sentence), reworded as what the data showed (K3)
++The factor $\hat{\alpha}$ described the job it was fitted to and carried over to later jobs only roughly (Sect.~\ref{sec:disc-alpha}). % src: discussion.tex sec:disc-alpha ("use a factor measured on the same job and expect it to carry over only roughly"); hardware.tex sec:hw-model (Q1 not held, Q6 not reproducible) (TRAP 6)
++On job~3 the rule grid, planned from the signal kept in simulation at $\hat{\alpha}$, cut the standard error by about the predicted factor (``held''; \QFourCObserved{} against \QFourCPredicted; Sect.~\ref{sec:disc-zne}). % src: discussion.tex sec:disc-zne (Q4c held, observed, predicted); hardware.tex sec:hw-zne
++A fit that passed the gate could still miss: on job~3 a resolved interval contained the ideal on \ZneCoverJobThree{} of \ZneResolvedJobThree{} fits (Sect.~\ref{sec:hw-zne}). % src: hardware.tex sec:hw-zne (ZneCoverJobThree of ZneResolvedJobThree; both misses below the ideal); practitioner clause "report only resolved fits" (status_after_s4.md §8) stated as what the data showed (TRAP 7: a count, not a coverage rate)
++Section~\ref{sec:disc-limits} lists what these data do not cover. % src: discussion.tex sec:disc-limits (K3: future work only as a pointer)
++
++The hardware and simulation records, the pre-registration and the code that regenerates every number are archived at \zenodourl; the code is developed at \repourl. % src: declarations.tex (Data availability, Code availability); numbers_manual.tex ZenodoDOI, RepoURL
+diff --git a/paper/tex/sections/introduction.tex b/paper/tex/sections/introduction.tex
+index 0ee29a1..48c7b91 100644
+--- a/paper/tex/sections/introduction.tex
++++ b/paper/tex/sections/introduction.tex
+@@ -1,8 +1,48 @@
+-%% Section 1 Introduction -- word budget ~800 (paper_outline.md, Part 2, "1 Introduction").
+-%% Explain: SSP and why it is a Grover target; the arithmetic oracle (Draper adder);
+-%% the gap (designed and counted, not run on hardware); why characterization
+-%% matters; the three contributions of Part 1 section 1.3, each with its key number;
+-%% paper map. No "advantage" or "speedup" anywhere.
++%% Section 1 Introduction -- word budget ~800 (paper_outline.md, Part 2, "1 Introduction"; prompt_s7_ch19.md K1).
++%% Six paragraphs: Subset Sum; the arithmetic oracle; NISQ and the three questions; earlier work and
++%% the gap (status_after_s6.md §10, with Hamitouche removed as in Sect. 2 of 2026-12-12); the
++%% contributions C1-C3 (status_after_s5.md §10, status_after_s4.md §8, rechecked against Sects. 4, 7, 8);
++%% paper map. Results only as Sects. 4-8 state them, each with a pointer. No "advantage" or "speedup".
++%% Karp1972 and Preskill_2018 are in soa-draper-thesis.bib but not in paper.bib (the bibliography since
++%% 2026-12-11), and session 7 may not edit a .bib file: they are cited as TODO-verify keys (status_after_s7.md).
+ \section{Introduction}\label{sec:intro}
+ 
+-% TODO: draft (session for Introduction / related work).
++Subset Sum asks whether some subset of $n$ integers $a_1, \dots, a_n$ adds up to a target $T$, and this decision problem is NP-complete~\cite{TODO-verify-karp1972}. % cite: Karp1972 (thesis_soa_review.md §6: NP-completeness of Subset Sum; TRAP 3: nothing on what Karp named the problem or how it was reduced); soa-draper-thesis.bib:863 holds the entry, paper.bib does not
++% TODO(Arturo): Karp1972 (soa-draper-thesis.bib:863) and Preskill_2018 (soa-draper-thesis.bib:428) are not in paper.bib; copy both entries into paper.bib and replace TODO-verify-karp1972 and TODO-verify-preskill2018 with the real keys.
++We allow items of either sign. % src: algorithm.tex sec:alg-iteration ("n integer items ..., which may be negative")
++Checking one candidate subset takes an addition of its items and a comparison of the sum with $T$, so a circuit can mark every solution among the $2^n$ subsets at once, which is the oracle that Grover search needs~\cite{Grover1997}. % src: paper_outline.md Part 2 §1 ("why it is a natural Grover target (checking a candidate is an addition and a comparison)"); background.tex sec:bg-ssp (Grover1997)
++Grover search then finds a solution with quadratically fewer oracle queries than a classical search through the subsets (Sect.~\ref{sec:bg-ssp}). % src: background.tex sec:bg-ssp (O(sqrt N) queries, Grover1997) (TRAP 4: the bound is stated once, in Sect. 2.1, without the formula here)
++% TODO(Arturo): the comparison is with exhaustive search over the 2^n subsets; classical meet-in-the-middle algorithms for Subset Sum need about 2^(n/2) steps, and a referee may say so. The sentence claims nothing against them.
++
++For Subset Sum the oracle must compute the subset sum $\sum_k x_k a_k$ in superposition, compare it with $T$ and uncompute it. % src: paper_outline.md Part 2 §1; background.tex sec:bg-ssp (same sentence)
++We build the addition from the Draper adder~\cite{Draper2000}, which adds in the Fourier basis with controlled phase rotations and needs no carry qubit; each item is a classical number, so its addition is a set of rotations controlled by one qubit~\cite{beauregard2003}. % src: algorithm.tex sec:alg-iteration (Draper2000; beauregard2003, "thesis says" level, TODO(Arturo) in background.tex)
++Negative items enter through a constant offset that makes every encoded sum non-negative, and the circuit declares no ancilla: it acts on an index register of $n$ qubits, one per item, and a sum register of $b$ qubits (Sect.~\ref{sec:algorithm}). % src: algorithm.tex sec:alg-iteration ("It declares no ancilla, so it uses n + b qubits"), sec:alg-encoding (offset omega = -a_-)
++Every instance has a known number of solutions $M$, from which we set the iteration count, so the paper characterizes the circuit and solves no instance whose answer is unknown (Sect.~\ref{sec:alg-count}). % src: algorithm.tex sec:alg-count ("the paper characterizes the circuit on instances whose answer is known, and the circuit does not learn M")
++
++Present processors are noisy intermediate-scale quantum (NISQ) devices, on which gate errors limit the size of the circuits that can run reliably~\cite{TODO-verify-preskill2018}. % cite: Preskill_2018 (thesis_soa_review.md §6: the NISQ term and regime; TRAP 4: no claim about advantage); soa-draper-thesis.bib:428 holds the entry, paper.bib does not
++On \texttt{ibm\_fez} the signal of this circuit was lost to two-qubit gates, and at the sizes we ran, the quantum Fourier transform (QFT) blocks and the Draper adder set their number (Sect.~\ref{sec:disc-budget}). % src: discussion.tex sec:disc-budget ("The signal is lost to two-qubit gates, and at these n the arithmetic sets their number"); resources.tex sec:res-asymptotics (diffuser overtakes only from n = 10 at b = 6)
++We ask three questions of this circuit, with a simulation campaign and three jobs on \texttt{ibm\_fez}, an IBM Heron processor. % src: methods.tex sec:methods-hardware (ibm_fez, Heron family)
++First, how many two-qubit gates the device affords it before its output is no better than a random guess. % src: paper_outline.md Part 2 §1 ("how many gates a device really affords"); hardware.tex sec:hw-unmitigated
++Second, whether a noise model built from the device's calibration, with every calibrated error multiplied by one factor, predicts the output on later jobs. % src: paper_outline.md Part 2 §1 ("whether simulators predict it"); methods.tex sec:methods-alpha; hardware.tex sec:hw-model
++Third, whether zero-noise extrapolation (ZNE), which extrapolates expectation values, helps an algorithm whose output is a distribution over strings. % src: paper_outline.md Part 2 §1 ("whether ZNE helps an algorithm whose output is a distribution, not an expectation value"); background.tex sec:bg-mitigation (ZNE extrapolates an expectation value; Grover search samples)
++
++Earlier work has counted the gates of a Grover oracle for Subset Sum, and has run Grover search and a Subset Sum algorithm on IBM hardware with other circuits (Sect.~\ref{sec:background}, Table~\ref{tab:positioning}). % src: background.tex sec:bg-ssp, tab:positioning
++Benoit, Schwartz and Cytron built a Grover oracle for Subset Sum from a ripple-carry adder, counted its gates and mentioned runs on IBM hardware without reporting their results~\cite{benoit2024oracle}. % src: status_after_s6.md §10 (related-work sentence), §12 (Benoit reworded after the referee report); background.tex sec:bg-ssp (same claim); cite: benoit2024oracle (UNVERIFIED)
++Zheng et al.\ ran a Subset Sum algorithm that combines amplitude amplification with phase estimation on two IBM devices~\cite{Zheng2021}. % src: status_after_s6.md §10; background.tex sec:bg-ssp; cite: Zheng2021 (bib abstract only, TRAP 2: nothing on mitigation, largest n or signs)
++On IBM Heron processors, Tenev, Nedev and Vitanov found that Grover search with phase oracles reaches its highest success probability at fewer iterations than the noiseless optimum~\cite{tenev2026grover}. % src: status_after_s6.md §10; background.tex sec:bg-ssp ("peaked at fewer iterations than r_opt"); cite: tenev2026grover (UNVERIFIED). Hamitouche et al. (§10) dropped: removed from Sect. 2 on 2026-12-12 (workshop proceedings, not cited)
++Liu and Cai mitigate each bitstring probability of a sampling algorithm as an expectation value, in simulation~\cite{liu2025sampling}. % src: background.tex sec:bg-mitigation (same claim); discussion.tex sec:disc-prior; cite: liu2025sampling (UNVERIFIED)
++To our knowledge, Sect.~\ref{sec:hardware} gives the first hardware data for Grover search on Subset Sum with a Draper-adder oracle, with one error factor tested on later jobs, including a pre-registered test that did not hold. % src: status_after_s6.md §10 (narrowed novelty sentence, J7, verbatim); discussion.tex sec:disc-prior (same claim); background.tex end of sec:bg-mitigation (same claim) (rule 6: the one "to our knowledge" of Sect. 1)
++% TODO(Arturo): read Zheng2021 (and Chang2009) in full, and the two referee-report leads (arXiv:2310.06623; the purported arXiv:2610.33139; background.tex), before this sentence is final.
++
++Our contributions are three. % src: paper_outline.md Part 1 §1.3
++\begin{enumerate}
++\item A resource model of the Draper-adder Grover circuit for signed Subset Sum (Sect.~\ref{sec:resources}). Every gate count of one Grover iteration is a closed form, which agreed with all \ResCircuitsChecked{} circuits we built. Transpiled for three heavy-hex backends, the circuits have \RoutingMin--\RoutingMax{} (median \RoutingMedian) times the two-qubit gates of the ancilla-free reference. Negative items add no two-qubit gate in the closed form, and negating one item changed the transpiled count by \SignedDeltaMin{} to \SignedDeltaMax. % src: status_after_s5.md §10 (C1); resources.tex sec:res-counts (144 circuits), sec:res-measured (Routing*, SignedDelta*); K2 ("never 'routing multiplies'"; signed: closed form plus transpiled range)
++\item A failure map of the search on \texttt{ibm\_fez}, and a test of how far a scaled calibration model carries over (Sects.~\ref{sec:hw-unmitigated} and~\ref{sec:hw-model}). On the shallowest instance of each cell, the device kept \JobOneNTwoKeptPct\,\% of the ideal excess over random guessing at $n = 2$, \JobOneNThreeRThreeKeptPct--\JobOneNThreeROneKeptPct\,\% at $n = 3$ and at most \JobOneNFourMTwoKeptPct\,\% at $n = 4$, which is detectable but useless for search. Multiplying every calibrated error by $\hat{\alpha} = \AlphaHatAll$ [\AlphaHatAllLo, \AlphaHatAllHi] described job~1, to which it was fitted, and predicted job~2 to a root-mean-square (RMS) deviation of \JobTwoRmsAllPlanCal; on the pre-registered job~3 its test was ``\QOneOosVerdict'' (RMS \QOneOosRms), and a circuit's own factor was ``\QSixVerdict''. % src: status_after_s4.md §8 item 2 (C2 + C3a); hardware.tex sec:hw-unmitigated (kept 0.466; 0.101-0.292; at most 0.021; best cases), sec:hw-model (AlphaHatAll, JobTwoRmsAllPlanCal, Q1, Q6); style.md §4 (n = 4 hedge) (TRAP 6: job-3 verdict in the same sentence as the prediction; TRAP 8)
++\item A rule for when ZNE of a sampling algorithm can be reported (Sects.~\ref{sec:methods-gate}, \ref{sec:hw-zne} and~\ref{sec:hw-gate}). We extrapolate the success probability, a scalar, and report the fit only if every scale factor still lies above random guessing; we call this test the reporting gate. For these instances the fold grid decided whether the fit was resolved (on one circuit of job~3, pre-registered verdict ``\QThreeVerdict''). Without the gate our fits return their cap, \JobOneNFourMTwoZneRaw{} and \JobOneNThreeMTwoZneRaw, and Mitiq, which floors points below random guessing, returned \JobOneNThreeMTwoMitiq{} for a probability. A resolved interval contained the ideal on \ZneCoverJobThree{} of \ZneResolvedJobThree{} fits of job~3. % src: status_after_s4.md §8 item 3 (C2 + C3b); methods.tex sec:methods-gate; hardware.tex sec:hw-zne (Q3 confirmed; ZneCoverJobThree of ZneResolvedJobThree: counts, not a coverage rate, TRAP 7), sec:hw-gate (cap 376.6, 2275.0; Mitiq 3.547 through its floor, TRAP 5)
++\end{enumerate}
++% TODO(Arturo): C1 leaves out two items of status_after_s5.md §10 for the budget: the guard bit (\GuardTwoQMin--\GuardTwoQMax reference two-qubit gates per iteration, needed by no target here) and the diffuser takeover (from n = \DiffuserTakeoverBSix at b = 6). C3 leaves out the pointwise failure at M = 0 (Sect. 7.5), which the Conclusion carries. Add either back if you prefer it to a number above.
++
++Section~\ref{sec:background} reviews earlier work. % src: background.tex
++Section~\ref{sec:algorithm} defines the circuit and its signed encoding, and Sect.~\ref{sec:resources} counts its gates. % src: algorithm.tex, resources.tex
++Section~\ref{sec:methods} gives the instances, the estimators, the reporting gate and the hardware protocol, and Sects.~\ref{sec:simulation} and~\ref{sec:hardware} report the simulation campaign and the three hardware jobs. % src: methods.tex, simulation.tex, hardware.tex
++Section~\ref{sec:discussion} interprets the results and states their limits, and Sect.~\ref{sec:conclusion} concludes. % src: discussion.tex, conclusion.tex

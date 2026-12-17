@@ -37,19 +37,39 @@
 \begin{document}
 
 % TODO(Arturo): choose the title. Candidates: paper/notes/paper_outline.md, Part 2 "Title".
-\title[Paper A]{TODO: title}
+\title[Paper A]{Characterizing a Draper-adder Grover oracle for Subset Sum on an IBM Heron processor}
 
-% TODO(Arturo): names, ORCIDs, affiliations, corresponding author, e-mail.
-\author*[1]{\fnm{TODO} \sur{Author}}\email{TODO}
+%% Authors and e-mails as given by Arturo, 2026-12-12; corresponding author marked with *.
+%% Affiliations read from the e-mail domains and confirmed by Arturo, 2026-12-12.
+% TODO(Arturo): ORCIDs.
+\author*[1]{\fnm{A. A.} \sur{Arvizu-Velazquez}}\email{arvizu@ciencias.unam.mx}
+\author[2]{\fnm{A.} \sur{Monroy-Azpeitia}}\email{amonroya2025@cic.ipn.mx}
+\author[2]{\fnm{S. A.} \sur{Gante-D\'{\i}az}}\email{sganted2023@cic.ipn.mx}
+\author[2]{\fnm{D.} \sur{Villegas-Pi\~na}}\email{dvillegasb25@cic.ipn.mx}
+\author[2]{\fnm{J. P.} \sur{Gonz\'alez Mendoza}}\email{jgonzaleza26@cic.ipn.mx}
+\author[2]{\fnm{J. Y.} \sur{Montiel-P\'erez}}\email{jyalja@cic.ipn.mx}
 
-\affil*[1]{\orgdiv{TODO}, \orgname{TODO}, \orgaddress{\city{TODO}, \country{TODO}}}
+\affil*[1]{\orgdiv{Facultad de Ciencias}, \orgname{Universidad Nacional Aut\'onoma de M\'exico}, \orgaddress{\city{Mexico City}, \country{Mexico}}}
+\affil[2]{\orgdiv{Centro de Investigaci\'on en Computaci\'on}, \orgname{Instituto Polit\'ecnico Nacional}, \orgaddress{\city{Mexico City}, \country{Mexico}}}
 
-%% Abstract: ~200 words (paper_outline.md, Part 2 "Abstract").
-\abstract{TODO: abstract.}
+%% Abstract: ~200 words (paper_outline.md, Part 2 "Abstract"; prompt_s7_ch19.md K4). No citation, no
+%% pointer, no "to our knowledge". Every number a macro. Sources per sentence (a TeX comment inside the
+%% abstract's argument would swallow the rest of the line, so they sit here):
+%%  s1-s2  algorithm.tex sec:alg-iteration, sec:alg-encoding; paper_outline.md Part 2 §1.
+%%  s3     resources.tex sec:res-counts; simulation.tex (SimInstances); methods.tex sec:methods-hardware (job 3 pre-registered, D1).
+%%  s4     resources.tex sec:res-measured (Routing*, K2 wording; negative items: closed form).
+%%  s5     hardware.tex sec:hw-unmitigated (kept 0.466; 0.101-0.292; at most 0.021); style.md §4 (n = 4 hedge).
+%%  s6     hardware.tex sec:hw-model (AlphaHatAll, JobTwoRmsAllPlanCal, Q1 not held, RMS 0.212) (TRAP 6: job-3 verdict in the same sentence).
+%%  s7     hardware.tex sec:hw-zne (Q3 confirmed).
+%%  s8     methods.tex sec:methods-gate; hardware.tex sec:hw-gate (Mitiq 3.547 through its floor, TRAP 5); second clause:
+%%         hardware.tex sec:hw-zne (ZneCoverJobThree of ZneResolvedJobThree, a count: TRAP 7).
+%%  s9     hardware.tex sec:hw-pointwise (one string at M = 0).
+%%  s10    declarations.tex (Data and Code availability).
+\abstract{Grover search for Subset Sum needs an oracle that adds the items of each subset and compares the sum with the target. We build it from the Draper adder, which needs no carry qubit, and encode negative items by a constant offset. We derived exact gate counts, simulated \SimInstances{} instances on a calibration-based noise model, and ran three jobs on the IBM Heron processor \texttt{ibm\_fez}, the third pre-registered. Transpiled for heavy-hex backends, the circuits have \RoutingMin--\RoutingMax{} times the two-qubit gates of an ancilla-free reference; negative items add none in the closed form. On \texttt{ibm\_fez} the shallowest instances kept \JobOneNTwoKeptPct\,\% of the ideal excess over random guessing at $n = 2$ items, \JobOneNThreeRThreeKeptPct--\JobOneNThreeROneKeptPct\,\% at $n = 3$ and at most \JobOneNFourMTwoKeptPct\,\% at $n = 4$: detectable, but useless for search. A noise model with every calibrated error multiplied by \AlphaHatAll, a factor fitted to the first job, predicted the second to a root-mean-square deviation of \JobTwoRmsAllPlanCal, but its pre-registered test on the third was ``\QOneOosVerdict'' (deviation \QOneOosRms). For zero-noise extrapolation, the fold grid decided whether a fit was resolved. A reporting gate that extrapolates only while every scale factor stays above random guessing keeps out values such as Mitiq's \JobOneNThreeMTwoMitiq{} for a probability, obtained by flooring points below random guessing; a resolved interval still contained the ideal on \ZneCoverJobThree{} of \ZneResolvedJobThree{} fits of the third job. Extrapolating each string's probability collapsed onto one string when no solution existed. Code and data are open.}
 
 %% 4--6 keywords.
 % TODO(Arturo): choose 4--6 keywords.
-\keywords{TODO, TODO, TODO, TODO}
+\keywords{Grover search; Subset Sum; Draper adder; quantum Fourier transform arithmetic; zero-noise extrapolation; noise model calibration; superconducting qubits}
 
 \maketitle
 
@@ -70,7 +90,7 @@
 \input{sections/appendix}
 
 % \nocite{*} removed 2026-11-24: with soa-draper-thesis.bib (140 entries) it would print the whole pool.
-% Main reference pool: soa-draper-thesis.bib (thesis bibliography); refs.bib keeps the arXiv entries from the notes.
-\bibliography{soa-draper-thesis,refs}
+% paper.bib (2026-12-11) holds only the keys the paper cites, cleaned from soa-draper-thesis.bib and refs.bib (both kept, unused).
+\bibliography{paper}
 
 \end{document}

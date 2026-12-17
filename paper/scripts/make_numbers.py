@@ -507,6 +507,47 @@ add("SurvivalJobTwoAgreementAlphaOne", HW2, ag + ["alpha_1", "agree"], fmt_int)
 add("SurvivalJobTwoAgreementAlphaHat", HW2, ag + ["alpha_hat", "agree"], fmt_int)
 add("SurvivalJobTwoRecords", HW2, ag + ["alpha_1", "of"], fmt_int)
 
+# Session 8 (Appendices D, E): the drift tests of every job (D_TV between the two copies,
+# its bootstrap interval, the shot-noise null) and the pointwise distances of every
+# job-1 and job-2 record with signal. Lookups only; names that exist above are skipped.
+section("Appendices: drift tests (jobs 1-3) and pointwise D_TV per record (jobs 1-2)")
+_have = {spec[0] for spec in SPECS}
+
+
+def add_new(name: str, rel: str, path: Sequence[Any], fmt: Callable[[Any], str]) -> None:
+    if name not in _have:
+        add(name, rel, path, fmt)
+
+
+for word, rel in (("One", HW1), ("Two", HW2), ("Three", HW3)):
+    for i, stem in enumerate(("NTwo", "NThreeMTwo")):
+        dr = ["drift", i]
+        add_new(f"Job{word}Drift{stem}P", rel, dr + ["tv_p_value"], F2)
+        add_new(f"Job{word}Drift{stem}Tv", rel, dr + ["tv"], F3)
+        add_new(f"Job{word}Drift{stem}TvLo", rel, dr + ["tv_ci", 0], F3)
+        add_new(f"Job{word}Drift{stem}TvHi", rel, dr + ["tv_ci", 1], F3)
+        add_new(f"Job{word}Drift{stem}TvNull", rel, dr + ["tv_null_mean"], F3)
+for word, rel, keys in (("One", HW1, [k for k in STEMS if "M0" not in k and k != "P-n2-M2-03"]),
+                        ("Two", HW2, ["P-n2-M1-11", "P-n3-M1-17", "P-n3-M1-17_r1", "P-n3-M2-17"])):
+    for key in keys:
+        rec = ["records", {"key": key}]
+        add_new(f"Job{word}{STEMS[key]}TvRaw", rel, rec + ["tv_raw"], F3)
+        add_new(f"Job{word}{STEMS[key]}TvClip", rel, rec + ["tv_pointwise_clip"], F3)
+        add_new(f"Job{word}{STEMS[key]}TvSimplex", rel, rec + ["tv_pointwise_simplex"], F3)
+# Appendix C: the alpha fit on each scale factor alone (intervals, PUB counts, lambda = 5).
+for word, sub in (("One", "lambda1"), ("Three", "lambda3"), ("Five", "lambda5")):
+    fs = ["fits", sub]
+    add_new(f"AlphaLambda{word}", FIT, fs + ["alpha"], F2)
+    add_new(f"AlphaLambda{word}Lo", FIT, fs + ["ci_scaled", 0], F2)
+    add_new(f"AlphaLambda{word}Hi", FIT, fs + ["ci_scaled", 1], F2)
+    add_new(f"AlphaLambda{word}ChiSqRed", FIT, fs + ["chi2_red"], F1)
+    add_new(f"AlphaLambda{word}Pubs", FIT, fs + ["n_pubs"], fmt_int)
+# Appendix G: P-n3-M2-17 on job 1 against the alpha-hat model (signal kept).
+add_new("JobOneNThreeMTwoKeptModelAlpha", HW1, ["records", {"key": "P-n3-M2-17"}, "kept_model_alpha"], F3)
+# Appendix G: the thresholds of Q7's categories, as pre-registered.
+add_new("QSevenRandomK", PREREG, ["criteria", {"id": "Q7"}, "random_k_sigma"], fmt_fixed(0))
+add_new("QSevenFineThreshold", PREREG, ["criteria", {"id": "Q7"}, "fine_threshold"], F2)
+
 # --- Claims recomputed by check_claims.py -----------------------------------
 section("Recomputed by check_claims.py (pre-rounded tokens)")
 claim("JobOneMitiqDiffNTwo", "R1a", 0)
@@ -797,7 +838,8 @@ HS = "paper/instances/hardware_subset.json"
 add("SubsetSeedMin", HS, ["policy", "sabre_seeds", 0], fmt_int)
 add("SubsetSeedMax", HS, ["policy", "sabre_seeds", 1], fmt_range_last)
 for name, stem in (("P-n2-M2-03", "NTwoMTwo"), ("P-n3-M1-17", "NThree"),
-                   ("P-n4-M1-10", "NFour"), ("S-n4-g1-M2-00", "SignedNFour")):
+                   ("P-n4-M1-10", "NFour"), ("S-n4-g1-M2-00", "SignedNFour"),
+                   ("P-n3-M2-17", "NThreeMTwo")):  # P-n3-M2-17: Appendix G (session 8)
     sel: Path_ = ["selected", {"name": name}]
     add(f"{stem}Items", HS, sel + ["items"], fmt_int_list)
     add(f"{stem}Target", HS, sel + ["target"], fmt_int)

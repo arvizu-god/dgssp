@@ -1,30 +1,333 @@
-%% Appendices / supplement (paper_outline.md, Part 2, "Appendices / supplement").
-%% Which items go to a separate supplementary file is undecided.
+%% Appendices A-H (paper_outline.md, Part 2, "Appendices / supplement"; prompt_s8_final.md L1:
+%% all eight stay in the paper while they fit in 12 pages). Commit hashes, job IDs, run times and
+%% package versions appear in the prose of Appendix H only (rule 5); elsewhere they stay in "% src:".
 \begin{appendices}
+%% L2 (status_after_s6.md §9): the appendix restarts the table, figure and equation counters, so
+%% their hyperref anchors need the section letter, or Table A1 collides with Table 1.
+%% The appendix package numbers tables A1, B1, ... but resets the counters only once, at
+%% \begin{appendices}; reset them at every appendix so that each starts at 1.
+\counterwithin*{table}{section}
+\counterwithin*{figure}{section}
+\counterwithin*{equation}{section}
+\renewcommand{\theHtable}{\Alph{section}.\arabic{table}}
+\renewcommand{\theHfigure}{\Alph{section}.\arabic{figure}}
+\renewcommand{\theHequation}{\Alph{section}.\arabic{equation}}
 
 \section{Instance family}\label{app:family}
+
+Table~\ref{tab:instance-family}, to which Sect.~\ref{sec:methods-instances} points, lists every cell of the instance family with the mean sum-register width, the mean $r_{\mathrm{opt}}$ and the mean transpiled two-qubit depth of its instances. % src: methods.tex sec:methods-instances (Appendix~\ref{app:family}); scripts/family_table.py module docstring
 \input{family_table}
+% src: tex/family_table.tex (paper/scripts/family_table.py --out paper/tex/family_table.tex; session 8 changed only \small to \footnotesize, L3)
 
 \section{Resource-model derivations}\label{app:resources}
-% TODO: from resource_model.md sections 1--8.
+
+This appendix derives the closed forms of Table~\ref{tab:resources} (Sect.~\ref{sec:res-counts}) from the circuit of Sect.~\ref{sec:alg-iteration}; every count is per Grover iteration. % src: paper/notes/resource_model.md scope, §§1-8
+Each closed form is implemented in the \texttt{dgssp} package and compared with the built circuit gate by gate; Table~\ref{tab:resources} gives the agreement. % src: paper/notes/resource_model.md header (resource_model() checked in resource_scaling.py step 2 and tests/test_resource_model.py); tex/resources_table.tex (144/144)
+
+\subsection{QFT blocks}
+The QFT without swaps applies, for $j = b-1, \dots, 0$, one Hadamard gate to sum qubit $s_j$ and a controlled phase between $s_j$ and every $s_i$ with $i < j$, so one block has $b$ Hadamard gates and $\sum_{j=0}^{b-1} j = b(b-1)/2$ controlled phases. % src: paper/notes/resource_model.md §2 (qft_no_swaps)
+The inverse block has the same counts, and the four blocks of an iteration (Sect.~\ref{sec:alg-iteration}) give $2b(b-1)$ controlled phases and $4b$ Hadamard gates. % src: paper/notes/resource_model.md §1, §2
+
+\subsection{Addition and its inverse}
+Item $k$ adds $\tilde a_k = a_k \bmod 2^b$: a controlled phase of angle $2\pi \tilde a_k / 2^{j+1}$ from $x_k$ onto each $s_j$, $j = 0, \dots, b-1$. % src: paper/notes/resource_model.md §3 (_sum_gate)
+The code skips an item only when $\tilde a_k = 0$, and the inverse block uses $(-a_k) \bmod 2^b$, which is zero for the same items. % src: paper/notes/resource_model.md §3 ("The only skip is at the item level")
+The two blocks therefore hold $2 n_+ b$ controlled phases, at most $2nb$. % src: paper/notes/resource_model.md §3
+The rotation of item $k$ on $s_j$ is the identity when $2^{j+1}$ divides $\tilde a_k$, that is, for $j < v_2(\tilde a_k)$, where $v_2$ is the 2-adic valuation; the code emits these gates too. % src: paper/notes/resource_model.md §3.1 ("The code emits those gates anyway")
+Without them the two blocks would hold $2 \sum_{k:\, \tilde a_k \neq 0} \bigl(b - v_2(\tilde a_k)\bigr)$ controlled phases, because $(-a_k) \bmod 2^b$ and $\tilde a_k$ have the same valuation below $b$; the difference, $2 \sum_k v_2(\tilde a_k)$, is zero for odd items. % src: paper/notes/resource_model.md §3.1 (#CP_add_skippable; v2((-a) mod 2^b) = v2(a mod 2^b) for a mod 2^b != 0)
+The transpiler removes most of these identities at optimization level~3 (Sect.~\ref{sec:res-measured}). % src: paper/notes/resource_model.md §3.1 (Optimize1qGatesDecomposition / CommutativeCancellation at level 3)
+
+\subsection{Offset}
+The offset is added by $b$ uncontrolled phase gates of angles $2\pi \omega / 2^{j+1}$ and removed by $b$ gates with $(-\omega) \bmod 2^b$, the inverse of $\omega$ modulo $2^b$, which gives $2b\,[\omega \neq 0]$ phase gates and no two-qubit gate. % src: paper/notes/resource_model.md §4
+The uncompute block is therefore the exact inverse of the addition, and the sum register returns to $|0\rangle^{\otimes b}$. % src: paper/notes/resource_model.md §4 (tests/test_sum_register_uncomputes.py)
+For signed instances the offset is the whole overhead: negating an item leaves $a_+ - a_-$, and so $b$ (Eq.~\eqref{eq:b}), unchanged. % src: paper/notes/resource_model.md §0, §7(a); algorithm.tex sec:alg-encoding
+
+\subsection{Multi-controlled \texorpdfstring{$Z$}{Z} gates, Hadamard and \texorpdfstring{$X$}{X} gates}
+A multi-controlled $Z$ of width $w$ is a $Z$ gate for $w = 1$, a CZ gate for $w = 2$, and for $w \ge 3$ a multi-controlled $X$ with $w - 1$ controls between two Hadamard gates on its target. % src: paper/notes/resource_model.md §5 (_multi_controlled_z)
+The target comparison (width $b$) and the diffuser (width $n$) add $2[b \ge 3] + 2[n \ge 3]$ Hadamard gates this way, and the diffuser adds $2n$ more, so an iteration has $4b + 2n + 2[b \ge 3] + 2[n \ge 3]$. % src: paper/notes/resource_model.md §5, §8 (#H)
+The $X$ gates are $2z$ around the target comparison and $2n$ in the diffuser. % src: paper/notes/resource_model.md §5, §8 (#X)
+The circuit calls the multi-controlled $X$ without ancillas, so it keeps $n + b$ qubits, and the cost of the gate is fixed only when Qiskit synthesizes it. % src: paper/notes/resource_model.md §5.1, §6
+During the target comparison the $n$ index qubits are idle in superposition; during the diffuser the $b$ sum qubits are idle in $|0\rangle^{\otimes b}$, and the default synthesis borrows either set as ancillas. % src: paper/notes/resource_model.md §5.1 (dirty index qubits during the oracle MCZ, clean sum qubits during the diffuser MCZ)
+The ancilla-free reference of Sect.~\ref{sec:res-counts} excludes this, so a multi-controlled $Z$ costs $g(w)$ CX gates there (Eq.~\eqref{eq:gw}), each controlled phase costs two, and summing the blocks gives Eq.~\eqref{eq:n2q-ref}. % src: paper/notes/resource_model.md §5.2, §8 (#2Q(n, b, r))
+
+\subsection{Guard bit}
+Dropping the guard bit would leave a register of width $b - 1$ with the same $n_+$, so it costs $2b(b-1) + 2 n_+ b - 2(b-1)(b-2) - 2 n_+ (b-1) = 4(b-1) + 2n_+$ controlled phases per iteration, one qubit, and in the reference $2[4(b-1) + 2n_+] + g(b) - g(b-1)$ two-qubit gates. % src: paper/notes/resource_model.md §7(b) (Delta CP, Delta 2Q; encoding_without_guard_bit)
+These are the guard-bit rows of Table~\ref{tab:resources}. % src: tex/resources_table.tex rows "Guard bit"
+
+\subsection{Asymptotic scaling}
+With $n_+ \le n$, the controlled phases cost at most $4b(n + b - 1)$ two-qubit gates per iteration in the reference, against $g(b)$ for the target comparison and $g(n)$ for the diffuser. % src: paper/notes/resource_model.md §8 (worst case n_+ = n)
+For items bounded by a polynomial in $n$, $b = \Theta(\log n)$, and Eq.~\eqref{eq:gw} gives $g(n) = \Theta(n^2)$, which sets the $\Theta(n^2)$ cost of an iteration in Sect.~\ref{sec:res-asymptotics}. % src: paper/notes/resource_model.md §8 "Asymptotics"
+Solving $g(n) > 4b(n + b - 1)$ with Eq.~\eqref{eq:gw} gives the smallest $n$ at which the diffuser costs more than the controlled phases: $n = \DiffuserTakeoverBSix$ for $b = 6$, $\DiffuserTakeoverBEight$ for $b = 8$ and $\DiffuserTakeoverBTen$ for $b = 10$. % src: paper/notes/resource_model.md §8 item 1; numbers_manual.tex DiffuserTakeoverB*
+Power-law fits of the transpiled count against $b$ at fixed $n$ and against $n$ at fixed $b$ describe the measured grid only and are archived with the data (\texttt{resources\_fits.json}); they are not used in the paper. % src: resources.tex comment (H4: effective exponents left out, "for the supplement"); paper/data/resources_fits.json:vs_b, vs_n
+% TODO(Arturo): the effective exponents (resources_fits.json vs_b, vs_n; 42 fits per direction) are pointed to, not tabulated. A table would need about 80 new macros; add it only if a referee asks.
 
 \section{Calibration snapshots and the alpha fit}\label{app:alpha}
-% TODO: lambda subsets, leave-one-out, chi-squared; per-PUB deviations;
-% residual pattern; fig_alpha_depth.
 
-\section{Hardware per-PUB tables}\label{app:hw-pubs}
-% TODO: all three jobs; Mitiq per record; pointwise D_TV per record.
+This appendix gives the calibration snapshots of each job, the fit of $\hat{\alpha}$ in full, the residuals at $\hat{\alpha}$ and the per-circuit factors $\alpha_r$, to which Sect.~\ref{sec:hw-model} points. % src: hardware.tex sec:hw-model (Appendix~\ref{app:alpha})
+
+\subsection{Calibration snapshots}
+Every job has a plan calibration, taken when it was prepared, and an execution calibration, the device properties in force when it ran (Sect.~\ref{sec:methods-alpha}). % src: methods.tex sec:methods-alpha; hw_summary*.json:config.calibration_plan, calibration_exec
+For job~2 the execution calibration had no entry changed since the plan calibration, and for job~3 none on the qubits the job used; the job-3 predictions repeated on the execution calibration equal the pre-registered ones count for count. % src: paper/notes/hw_results.md §4 (job 2: "0 entries changed since the plan's calibration"), §9.2 (job 3: "0 calibration entries changed on the job's qubits"; "secondary predictions ... count-for-count equal")
+No miss of job~3 therefore comes from a recalibration between preparation and execution. % src: paper/notes/hw_results.md §9.2
+The snapshots are archived as \texttt{calibration\_<date>.json} (plan) and \texttt{calibration\_exec\_<date>.json} (execution). % src: paper/hardware/calibration_{,exec_}2026-10-2{5,8,9}.json
+
+\subsection{Fit of \texorpdfstring{$\alpha$}{alpha}}
+Table~\ref{tab:alpha-fit} lists the fit of Eq.~\eqref{eq:alpha-chi2} on all \AlphaFitPubs{} PUBs of job~1 with signal ($\chi^2 = \AlphaHatAllChiSq$ on \AlphaHatAllDof{} degrees of freedom), on each scale factor alone, with each record left out, and with only the CZ errors or only the readout errors scaled. % src: paper/data/hw_alpha_exec_2026-10-25/fit.json:fits (all, lambda1, lambda3, lambda5; loo); alpha_robustness.json:variants (all, 2q, readout)
+One factor describes the unfolded and the folded PUBs: the three single-scale fits agree within their intervals, and leaving out any one record moves $\hat{\alpha}$ only within \AlphaLooMin--\AlphaLooMax. % src: fit.json:fits.lambda1, lambda3, lambda5 (ci_scaled overlap 3.07-3.35); alpha_robustness.json:variants.all.all.loo_range
+Scaling only the CZ errors raises $\chi^2$ by \AlphaTwoQDeltaChiSq{} on the same PUBs; scaling only the readout errors runs to the edge of an extended grid, $\alpha = \AlphaReadoutGridEdge$, with $\chi^2/\mathrm{dof} = \AlphaReadoutChiSqRed$, and cannot reproduce the data at any factor in it. % src: alpha_robustness.json:variants.2q.delta_chi2_vs_all, variants.readout (grid edge 32, chi2_red 29.7); paper/notes/alpha_robustness.md §1
+
+\begin{table}[t]
+\caption{Fits of the error multiplier $\alpha$ to job~1 on its execution calibration (Eq.~\eqref{eq:alpha-chi2}). Interval: \MetricConfidencePct\% bootstrap, widened by $\sqrt{\max(1, \chi^2_{\mathrm{red}})}$. Leave-one-out: the range of $\hat{\alpha}$ with each record removed. ---: not computed for that row.}
+\label{tab:alpha-fit}
+\footnotesize
+\begin{tabular}{@{}llrll@{}}
+\toprule
+Errors scaled & PUBs fitted & $N$ & $\hat{\alpha}$ [interval] & $\chi^2/\mathrm{dof}$ \\
+\midrule
+all & all scale factors & \AlphaFitPubs & \AlphaHatAll{} [\AlphaHatAllLo, \AlphaHatAllHi] & \AlphaHatAllChiSqRed \\
+all & $\lambda = 1$ & \AlphaLambdaOnePubs & \AlphaLambdaOne{} [\AlphaLambdaOneLo, \AlphaLambdaOneHi] & \AlphaLambdaOneChiSqRed \\
+all & $\lambda = 3$ & \AlphaLambdaThreePubs & \AlphaLambdaThree{} [\AlphaLambdaThreeLo, \AlphaLambdaThreeHi] & \AlphaLambdaThreeChiSqRed \\
+all & $\lambda = 5$ & \AlphaLambdaFivePubs & \AlphaLambdaFive{} [\AlphaLambdaFiveLo, \AlphaLambdaFiveHi] & \AlphaLambdaFiveChiSqRed \\
+all & leave-one-out & --- & \AlphaLooMin--\AlphaLooMax & --- \\
+CZ only & all scale factors & \AlphaFitPubs & \AlphaHatTwoQ{} [\AlphaHatTwoQLo, \AlphaHatTwoQHi] & \AlphaHatTwoQChiSqRed \\
+CZ only & $\lambda = 1$; $\lambda = 3$ & --- & \AlphaTwoQLambdaOne; \AlphaTwoQLambdaThree & --- \\
+readout only & all scale factors & \AlphaFitPubs & $\ge \AlphaReadoutGridEdge$ (grid edge) & \AlphaReadoutChiSqRed \\
+\bottomrule
+\end{tabular}
+% src: paper/data/hw_alpha_exec_2026-10-25/fit.json:fits.{all,lambda1,lambda3,lambda5} (alpha, ci_scaled, chi2_red, n_pubs); alpha_robustness.json:variants.all.all.loo_range, variants.2q.all, .lambda1, .lambda3, variants.readout
+\end{table}
+
+\subsection{Residuals at \texorpdfstring{$\hat{\alpha}$}{alpha-hat}}
+At $\hat{\alpha}$ the unfolded PUBs of job~1 deviate from the model by an RMS of \ResidualRms{}, at most \ResidualMaxAbs{}, with $\chi^2/\mathrm{dof} = \ResidualChiSqRed$. % src: alpha_robustness.json:residuals (rms, max_abs, chi2_red)
+The excess comes from the Grover-iteration sweeps: the $n = 3$ variants at $r \neq r_{\mathrm{opt}}$ lie below the model and the $n = 4$ variants at $r = 1$ and~2 above it, while the six records at $r_{\mathrm{opt}}$ agree with it within shot noise on average. % src: paper/notes/alpha_robustness.md §3 (group means: r_opt +0.004, z +0.6; n = 3 off-optimal below; n = 4 r = 1, 2 above)
+Q9 of job~3, reported and not tested, asked whether the job-1 residual of \mbox{P-n4-M1-10\_r2} would reproduce; it was \QNineDayOneResidual{} ($z = \QNineDayOneZ$) on job~1 and \QNineDayThreeResidual{} ($z = \QNineDayThreeZ$) against the plan-calibration prediction on job~3. % src: scorecard_2026-10-29.json:questions.Q9; preregistration_2026-10-29.md Q9 (day 3 on the plan calibration, day 1 on the execution calibration, in-sample); hardware.tex comment (cut for the word budget)
+
+\subsection{Depth dependence}
+Fitted record by record on jobs~1 and~2 (Sect.~\ref{sec:methods-alpha}), $\alpha_r$ varies more between circuits than with depth (Fig.~\ref{fig:alpha-depth}a). % src: paper/notes/alpha_robustness.md §2; hardware.tex comment (cut for the word budget, with fig_alpha_depth)
+Over the \AlphaRTrendRecords{} records in the trend, $\alpha_r$ runs from \AlphaRTrendMin{} to \AlphaRTrendMax, and its slope is \AlphaRSlope{} [\AlphaRSlopeLo, \AlphaRSlopeHi] per 100 two-qubit gates, with $\chi^2/\mathrm{dof} = \AlphaRTrendChiSqRed$ about the line. % src: alpha_robustness.json:depth.alpha_r_vs_2q (n, slope_per_100_2q, slope_per_100_2q_ci, chi2_red), depth.rows[in_trend].alpha_r
+Three records are left out: the two over-rotated sweep variants ($r > r_{\mathrm{opt}}$), where noise can raise $P_{\mathrm{sol}}$, and \mbox{P-n3-M2-17} on job~2, which was at random. % src: alpha_robustness.json:depth.rows[*].excluded_because; paper/notes/alpha_robustness.md §2
+The exponent $\ln(\mathrm{kept})/\ln \Ssurv$, the power of $\Ssurv$ that the signal kept equals, falls with depth, \ExponentSlope{} [\ExponentSlopeLo, \ExponentSlopeHi] per 100 two-qubit gates (Fig.~\ref{fig:alpha-depth}b), so deep circuits keep more signal than $\Ssurv^{\hat{\alpha}}$ predicts. % src: alpha_robustness.json:depth.exponent_vs_2q; hardware.tex comment ("Moved to the supplement")
+The per-record fit of the full noise model shows no trend we can resolve, since the slope interval of $\alpha_r$ contains zero; the shortcut $\Ssurv^{\alpha}$ counts every gate error as fatal and ignores idling and readout (Sect.~\ref{sec:res-survival}). % src: paper/notes/alpha_robustness.md §2 ("a failure of the global-depolarising shortcut, not evidence against one alpha"); resources.tex sec:res-survival
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_alpha_depth}
+\caption{Per-record fits against the two-qubit gate count of the unfolded circuit. (a)~$\alpha_r$ with its bootstrap interval; (b)~the exponent $\ln(\mathrm{kept})/\ln \Ssurv$ with its delta-method interval. Filled markers enter the weighted fit (dashed); open markers are excluded (over-rotated, or at random); triangles on the top edge mark $\alpha_r$ at the edge of the $\alpha$ grid. Job~3 records (diamonds) are drawn in panel~(a) only and do not enter the fit. Grey line and band: $\hat{\alpha}$ fitted to job~1 with its interval. Dotted line: a split between shallow and deep records chosen after the data were seen, shown for description only.}
+\label{fig:alpha-depth}
+% src: paper/figures/fig_alpha_depth.pdf (alpha_robustness.py make_figure; later_rows = day3_rows in panel (a); DEPTH_SPLIT_2Q; alpha_hat band)
+\end{figure}
+
+\subsection{Change between jobs}
+On \mbox{P-n2-M1-11}, transpiled again for job~2 onto qubits it did not share with job~1, $\alpha_r$ was \AlphaRDayOneNTwo{} [\AlphaRDayOneNTwoLo, \AlphaRDayOneNTwoHi] on job~1 and \AlphaRDayTwoNTwo{} [\AlphaRDayTwoNTwoLo, \AlphaRDayTwoNTwoHi] on job~2, a change of \AlphaRDayDiff{} [\AlphaRDayDiffLo, \AlphaRDayDiffHi], each relative to its job's execution calibration. % src: alpha_robustness.json:day_to_day (alpha_r, alpha_r_ci_scaled, difference, difference_ci_bootstrap); paper/notes/alpha_robustness.md §4 (no qubit in common)
+On job~3, with the job-1 layout held fixed, it was \AlphaRDayThreeNTwoLOne, and the pre-registered test Q6 found $\alpha_r$ ``\QSixVerdict'' (Table~\ref{tab:alpha-r}). % src: scorecard_2026-10-29.json:questions.Q6.rows[key=P-n2-M1-11_L1].alpha_day3, verdict
+Q6 fits one common shift per reference job, \QSixShiftDayOne{} against job~1 and \QSixShiftDayTwo{} against job~2, and tests the scatter of the \QSixN{} records about it: $\chi^2/\mathrm{dof} = \QSixChiSqRed$, against \QSixBetweenChiSqRed{} for the scatter between circuits. % src: scorecard_2026-10-29.json:questions.Q6 (shifts, n, chi2_red, between_chi2_red); hw_results.md §9.1
+The rank correlation between the reference and the job-3 values, \QSixSpearman, was reported and not tested. % src: scorecard_2026-10-29.json:questions.Q6 (spearman); paper/notes/alpha_robustness.md §7 ("Spearman 0.21, not tested")
+On job~2 the a priori survival test matched the measured fit status of \SurvivalJobTwoAgreementAlphaOne{} of \SurvivalJobTwoRecords{} records at $\alpha = 1$ and \SurvivalJobTwoAgreementAlphaHat{} at $\hat{\alpha}$, so job~2 does not separate the two factors. % src: hw_summary_2026-10-28.json:survival.identifiable_agreement (alpha_1, alpha_hat); hardware.tex comment (cut for the word budget)
+
+\begin{table}[t]
+\caption{Per-record factor $\alpha_r$ (Sect.~\ref{sec:methods-alpha}) on the reference job and on job~3, with the layout held fixed (L1: the circuit of job~1; L2: the circuit of job~2). Change: job~3 minus reference. Q6 used the records marked yes; the others were excluded by its pre-registered rules.}
+\label{tab:alpha-r}
+\footnotesize
+\begin{tabular}{@{}lcrrrl@{}}
+\toprule
+Record & Ref.\ job & $\alpha_r$ ref. & $\alpha_r$ job~3 & Change & In Q6 \\
+\midrule
+P-n2-M1-11\_L1 & 1 & \AlphaRRefNTwoLOne & \AlphaRDayThreeNTwoLOne & \AlphaRChangeNTwoLOne & yes \\
+P-n3-M1-17\_L1 & 1 & \AlphaRRefNThreeLOne & \AlphaRDayThreeNThreeLOne & \AlphaRChangeNThreeLOne & yes \\
+P-n3-M1-17\_r1\_L1 & 1 & \AlphaRRefNThreeROneLOne & \AlphaRDayThreeNThreeROneLOne & \AlphaRChangeNThreeROneLOne & yes \\
+P-n4-M1-10\_r1\_L1 & 1 & \AlphaRRefNFourROneLOne & \AlphaRDayThreeNFourROneLOne & \AlphaRChangeNFourROneLOne & yes \\
+P-n4-M1-10\_r2\_L1 & 1 & \AlphaRRefNFourRTwoLOne & \AlphaRDayThreeNFourRTwoLOne & \AlphaRChangeNFourRTwoLOne & no: at random on job~3 \\
+P-n3-M2-17\_L1 & 1 & \AlphaRRefNThreeMTwoLOne & \AlphaRDayThreeNThreeMTwoLOne & \AlphaRChangeNThreeMTwoLOne & yes \\
+P-n2-M1-11\_L2 & 2 & \AlphaRRefNTwoLTwo & \AlphaRDayThreeNTwoLTwo & \AlphaRChangeNTwoLTwo & no: grid edge on job~3 \\
+P-n3-M1-17\_L2 & 2 & \AlphaRRefNThreeLTwo & \AlphaRDayThreeNThreeLTwo & \AlphaRChangeNThreeLTwo & yes \\
+P-n3-M1-17\_r1\_L2 & 2 & \AlphaRRefNThreeROneLTwo & \AlphaRDayThreeNThreeROneLTwo & \AlphaRChangeNThreeROneLTwo & yes \\
+P-n3-M2-17\_L2 & 2 & \AlphaRRefNThreeMTwoLTwo & \AlphaRDayThreeNThreeMTwoLTwo & \AlphaRChangeNThreeMTwoLTwo & no: at random on both \\
+\bottomrule
+\end{tabular}
+% src: scorecard_2026-10-29.json:questions.Q6.rows (alpha_ref, alpha_day3, difference, included, excluded_because); numbers_auto.tex AlphaRRef*, AlphaRDayThree*, AlphaRChange*
+\end{table}
+
+\section{Hardware per-record tables}\label{app:hw-pubs}
+
+This appendix lists every record of jobs~2 and~3, as Table~\ref{tab:hw-results} does for job~1 (Sect.~\ref{sec:hw-unmitigated}), and the pointwise distances of the records of jobs~1 and~2 that Sect.~\ref{sec:hw-pointwise} summarizes. % src: tex/hw_table_results_2026-10-28.tex, hw_table_results_2026-10-29.tex; hardware.tex sec:hw-pointwise
+Per-PUB counts of all three jobs are archived with the data. % src: paper/data/hw_records*.csv; paper/data/hw_2026-10-2{5,8,9}/*.json (counts per scale factor)
+
+Table~\ref{tab:hw-results-23} has the columns of Table~\ref{tab:hw-results}. % src: hw_aggregate.py results_table (same columns for every date)
+For job~3, its ZNE and Mitiq columns fit every scale factor of a record together, the odd, gentle and rule points pooled, and are not pre-registered quantities; the pre-registered fits are those of Table~\ref{tab:hw-grids-job3}, one grid at a time. % src: hardware.tex header comment (TRAP 2: "the per-record fits of hw_summary_2026-10-29.json pool every scale factor of a record"); hw_table_grids_job3.tex
+% TODO(Arturo): the job-3 rows of Table D1 show pooled fits (e.g. P-n2-M1-11_L1 0.922 [0.885, 0.955]) that differ from the per-grid fits of Table 8 (tab:hw-grids-job3). Keep them, flagged as here, or drop the job-3 half of the table.
+On job~2, every point of \mbox{P-n3-M2-17} lies at or below $P_u$; Mitiq, which floors such points (Sect.~\ref{sec:methods-mitiq}), still returned \JobTwoNThreeMTwoMitiq, with a bootstrap interval from \JobTwoNThreeMTwoMitiqLo{} to \JobTwoNThreeMTwoMitiqHi. % src: hw_summary_2026-10-28.json:records[key=P-n3-M2-17].detail.hardware (0.2459, 0.2468, 0.2500), mitiq, mitiq_lo, mitiq_hi; methods.tex sec:methods-mitiq; hardware.tex comment (cut for the word budget)
+On job~3, the pre-registered test of the error formula, Q4a, ``held'': the ratio of the bootstrap to the delta-method standard error was \QFourARatioNTwoGentle{} and \QFourARatioNTwoRule{} for \mbox{P-n2-M1-11\_L1} on the gentle and rule grids and \QFourARatioNThreeROneGentle{} for \mbox{P-n3-M1-17\_r1\_L1} on the gentle grid. % src: scorecard_2026-10-29.json:questions.Q4 (Q4a held; ratios); hw_results.md §9.1; hardware.tex comment (cut for the word budget)
+
+\begin{sidewaystable}
+\caption{Jobs~2 and~3 on \texttt{ibm\_fez}, every record; columns as in Table~\ref{tab:hw-results}. Top: job~2, gentle grid $\{\GridGentle\}$, \FezJobTwoShots{} shots per PUB. Bottom: job~3, \FezJobThreeShots{} shots per PUB, circuits pinned to jobs~1 (L1) and~2 (L2); its ZNE and Mitiq columns fit all scale factors of a record together (not pre-registered; the per-grid fits are in Table~\ref{tab:hw-grids-job3}). The job-3 records run at $\lambda = 1$ only are not listed; they enter Q1 (Sect.~\ref{sec:hw-model}).}
+\label{tab:hw-results-23}
+\footnotesize
+\input{hw_table_results_2026-10-28}
+
+\medskip
+
+\input{hw_table_results_2026-10-29}
+% src: tex/hw_table_results_2026-10-28.tex (paper/scripts/hw_aggregate.py --date 2026-10-28), tex/hw_table_results_2026-10-29.tex (hw_aggregate.py --date 2026-10-29); both generated before this session, unchanged; rule v2; REPORT_BOUNDS = clip
+\end{sidewaystable}
+% Job 3: hw_summary_2026-10-29.json:records holds the 4 records with folded points (P-n2-M1-11_L1, P-n3-M1-17_L1, P-n3-M1-17_r1_L1, P-n4-M1-10_r1_L1); the lambda = 1-only records are scored in scorecard_2026-10-29.json Q1 (checked 2026-12-12).
+
+Table~\ref{tab:hw-pointwise} gives $D_{\mathrm{TV}}$ to the ideal distribution before and after pointwise extrapolation for every record of jobs~1 and~2 except the null control \mbox{P-n2-M2-03}. % src: hw_summary.json, hw_summary_2026-10-28.json:records[].tv_raw, tv_pointwise_clip, tv_pointwise_simplex
+Of the \PointwiseCoinTossRecords{} records with signal whose scalar fit is not resolved, clipping lowered $D_{\mathrm{TV}}$ on \PointwiseCoinTossLower{} and raised it on \PointwiseCoinTossHigher{} (Sect.~\ref{sec:hw-pointwise}). % src: claims_check.json:claims[id=A]; hardware.tex sec:hw-pointwise
+
+\begin{table}[t]
+\caption{Pointwise extrapolation on jobs~1 (odd grid) and~2 (gentle grid): $D_{\mathrm{TV}}$ to the exact ideal distribution of the $\lambda = 1$ histogram and of the two renormalized extrapolations (Sect.~\ref{sec:methods-pointwise}). Status: the scalar fit under the one-sided rule. For $M = 0$ the ideal is uniform.}
+\label{tab:hw-pointwise}
+\footnotesize
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Job & Record & Scalar status & $\lambda = 1$ & Clip & Simplex \\
+\midrule
+1 & P-n2-M1-11 & \JobOneNTwoStatus & \JobOneNTwoTvRaw & \JobOneNTwoTvClip & \JobOneNTwoTvSimplex \\
+1 & P-n3-M1-17 & \JobOneNThreeStatus & \JobOneNThreeTvRaw & \JobOneNThreeTvClip & \JobOneNThreeTvSimplex \\
+1 & P-n3-M2-17 & \JobOneNThreeMTwoStatus & \JobOneNThreeMTwoTvRaw & \JobOneNThreeMTwoTvClip & \JobOneNThreeMTwoTvSimplex \\
+1 & P-n4-M1-10 & \JobOneNFourStatus & \JobOneNFourTvRaw & \JobOneNFourTvClip & \JobOneNFourTvSimplex \\
+1 & P-n4-M2-02 & \JobOneNFourMTwoStatus & \JobOneNFourMTwoTvRaw & \JobOneNFourMTwoTvClip & \JobOneNFourMTwoTvSimplex \\
+1 & S-n4-g1-M2-00 & \JobOneSignedNFourStatus & \JobOneSignedNFourTvRaw & \JobOneSignedNFourTvClip & \JobOneSignedNFourTvSimplex \\
+1 & P-n3-M1-17\_r1 & \JobOneNThreeROneStatus & \JobOneNThreeROneTvRaw & \JobOneNThreeROneTvClip & \JobOneNThreeROneTvSimplex \\
+1 & P-n3-M1-17\_r3 & \JobOneNThreeRThreeStatus & \JobOneNThreeRThreeTvRaw & \JobOneNThreeRThreeTvClip & \JobOneNThreeRThreeTvSimplex \\
+1 & P-n4-M1-10\_r1 & \JobOneNFourROneStatus & \JobOneNFourROneTvRaw & \JobOneNFourROneTvClip & \JobOneNFourROneTvSimplex \\
+1 & P-n4-M1-10\_r2 & \JobOneNFourRTwoStatus & \JobOneNFourRTwoTvRaw & \JobOneNFourRTwoTvClip & \JobOneNFourRTwoTvSimplex \\
+1 & P-n4-M1-10\_r4 & \JobOneNFourRFourStatus & \JobOneNFourRFourTvRaw & \JobOneNFourRFourTvClip & \JobOneNFourRFourTvSimplex \\
+1 & P-n2-M0-06 & \JobOneNTwoMZeroStatus & \JobOneNTwoMZeroTvRaw & \JobOneNTwoMZeroTvClip & \JobOneNTwoMZeroTvSimplex \\
+1 & P-n3-M0-06 & \JobOneNThreeMZeroStatus & \JobOneNThreeMZeroTvRaw & \JobOneNThreeMZeroTvClip & \JobOneNThreeMZeroTvSimplex \\
+1 & P-n4-M0-09 & \JobOneNFourMZeroStatus & \JobOneNFourMZeroTvRaw & \JobOneNFourMZeroTvClip & \JobOneNFourMZeroTvSimplex \\
+\midrule
+2 & P-n2-M1-11 & \JobTwoNTwoStatus & \JobTwoNTwoTvRaw & \JobTwoNTwoTvClip & \JobTwoNTwoTvSimplex \\
+2 & P-n3-M1-17 & \JobTwoNThreeStatus & \JobTwoNThreeTvRaw & \JobTwoNThreeTvClip & \JobTwoNThreeTvSimplex \\
+2 & P-n3-M2-17 & \JobTwoNThreeMTwoStatus & \JobTwoNThreeMTwoTvRaw & \JobTwoNThreeMTwoTvClip & \JobTwoNThreeMTwoTvSimplex \\
+2 & P-n3-M1-17\_r1 & \JobTwoNThreeROneStatus & \JobTwoNThreeROneTvRaw & \JobTwoNThreeROneTvClip & \JobTwoNThreeROneTvSimplex \\
+\bottomrule
+\end{tabular}
+% src: hw_summary.json, hw_summary_2026-10-28.json:records[key].zne_status, tv_raw, tv_pointwise_clip, tv_pointwise_simplex (numbers_auto.tex Job*Tv*, Job*Status); P-n2-M2-03 (no signal, M = 2^{n-1}) left out
+\end{table}
 
 \section{Drift tests and null results}\label{app:nulls}
-% TODO: hw_results.md section 6 (rows 9 and 10 removed).
+
+This appendix gives the drift tests of every job, summarized in Sect.~\ref{sec:hw-unmitigated}, and the results of jobs~1 and~2 that lie within shot noise of no effect. % src: hardware.tex sec:hw-unmitigated (Appendix~\ref{app:nulls}); paper/notes/hw_results.md §6
+Table~\ref{tab:drift} compares each repeat at the end of a job with its first copy (Sect.~\ref{sec:methods-hardware}). % src: methods.tex sec:methods-hardware (z-test, D_TV with bootstrap interval and shot-noise null)
+The bootstrap interval of a $D_{\mathrm{TV}}$ between two histograms never contains zero, because two finite samples always differ, and each resample adds shot noise of its own; the test is the comparison with the shot-noise null, and no repeat differed from its first copy by more than that null allows. % src: paper/notes/hw_results.md §6 ("the bootstrap interval of a D_TV never contains 0 ... The null comparison is the test"); hw_summary*.json:drift[].tv_p_value (0.17-0.99)
+
+\begin{table}[t]
+\caption{Drift within each job: the repeat of an unfolded circuit at the end of the job against its first copy. $z$: two-proportion test on $P_{\mathrm{sol}}$, repeat minus first. $D_{\mathrm{TV}}$: between the two histograms, with its \MetricConfidencePct\% bootstrap interval. Null: mean $D_{\mathrm{TV}}$ when both histograms are drawn from their pooled distribution; $p$: share of null draws at or above the observed $D_{\mathrm{TV}}$ ($B = \TvBootstrapB$).}
+\label{tab:drift}
+\footnotesize
+\begin{tabular}{@{}llrlll@{}}
+\toprule
+Job & Record & $z$ & $D_{\mathrm{TV}}$ [interval] & Null & $p$ \\
+\midrule
+1 & P-n2-M1-11 & $+$\JobOneDriftNTwoZ & \JobOneDriftNTwoTv{} [\JobOneDriftNTwoTvLo, \JobOneDriftNTwoTvHi] & \JobOneDriftNTwoTvNull & \JobOneDriftNTwoP \\
+1 & P-n3-M2-17 & \JobOneDriftNThreeMTwoZ & \JobOneDriftNThreeMTwoTv{} [\JobOneDriftNThreeMTwoTvLo, \JobOneDriftNThreeMTwoTvHi] & \JobOneDriftNThreeMTwoTvNull & \JobOneDriftNThreeMTwoP \\
+2 & P-n2-M1-11 & \JobTwoDriftNTwoZ & \JobTwoDriftNTwoTv{} [\JobTwoDriftNTwoTvLo, \JobTwoDriftNTwoTvHi] & \JobTwoDriftNTwoTvNull & \JobTwoDriftNTwoP \\
+2 & P-n3-M2-17 & $+$\JobTwoDriftNThreeMTwoZ & \JobTwoDriftNThreeMTwoTv{} [\JobTwoDriftNThreeMTwoTvLo, \JobTwoDriftNThreeMTwoTvHi] & \JobTwoDriftNThreeMTwoTvNull & \JobTwoDriftNThreeMTwoP \\
+3 & P-n2-M1-11\_L1 & \JobThreeDriftNTwoZ & \JobThreeDriftNTwoTv{} [\JobThreeDriftNTwoTvLo, \JobThreeDriftNTwoTvHi] & \JobThreeDriftNTwoTvNull & \JobThreeDriftNTwoP \\
+3 & P-n3-M2-17\_L2 & \JobThreeDriftNThreeMTwoZ & \JobThreeDriftNThreeMTwoTv{} [\JobThreeDriftNThreeMTwoTvLo, \JobThreeDriftNThreeMTwoTvHi] & \JobThreeDriftNThreeMTwoTvNull & \JobThreeDriftNThreeMTwoP \\
+\bottomrule
+\end{tabular}
+% src: hw_summary.json, hw_summary_2026-10-28.json, hw_summary_2026-10-29.json:drift[] (z, tv, tv_ci, tv_null_mean, tv_p_value); job-3 z: claims_check.json J3.drift. The explicit + on two job-1/2 z values is typed here (style.md §5: signed quantities carry a sign); the macros print none.
+\end{table}
+
+Table~\ref{tab:nulls} lists the other results of jobs~1 and~2 that lie within shot noise of no effect, each with the reason it is a null. % src: paper/notes/hw_results.md §6 (rows 5-8, 11-15; rows 1-4 are Table~\ref{tab:drift}; rows 9 and 10 removed)
+These rows were not recomputed for job~3, where two of the four resolved intervals exclude the ideal (Sect.~\ref{sec:hw-zne}). % src: paper/notes/hw_results.md §9.4 ("§6: Its rows are about jobs 1-2 and were not recomputed"); hardware.tex sec:hw-zne (ZneCoverJobThree of ZneResolvedJobThree)
+
+\begin{table}[t]
+\caption{Results of jobs~1 and~2 within shot noise of no effect. Intervals: \MetricConfidencePct\% bootstrap. These are observations on few records, not tests with power against small effects.}
+\label{tab:nulls}
+\footnotesize
+\begin{tabular}{@{}p{0.36\textwidth}p{0.38\textwidth}p{0.18\textwidth}@{}}
+\toprule
+Quantity & Value & Why it is a null \\
+\midrule
+\mbox{S-n4-g1-M2-00}, job~1, $\lambda = 1$ & \JobOneSignedNFourPsol{} [\JobOneSignedNFourPsolLo, \JobOneSignedNFourPsolHi]; $P_u = 1/8$ & interval contains $P_u$ \\
+\mbox{P-n4-M1-10}, job~1, $r = 4$ & \JobOneNFourRFourPsol{} [\JobOneNFourRFourPsolLo, \JobOneNFourRFourPsolHi]; $P_u = \JobOneNFourPu$ & interval contains $P_u$ \\
+\mbox{P-n3-M2-17}, job~2, every scale factor & $\lambda = 1$: \JobTwoNThreeMTwoPsol{} [\JobTwoNThreeMTwoPsolLo, \JobTwoNThreeMTwoPsolHi]; $\lvert z \rvert \le \JobTwoNThreeMTwoMaxAbsZ$ & at random \\
+Folded points ($\lambda = 3, 5$), job~1, $n \ge 3$, $M > 0$ & \FoldedPointsAtRandom{} of \FoldedPointsNThreePlus{} within \FoldedPointsAtRandomMaxZ{} SE of $P_u$ & folded signal gone \\
+Model at $\hat{\alpha}$ against job~1, $D_{\mathrm{TV}}$ to the ideal & mean deviation \JobOneTvModelAlphaHatMeanDev, $p = \JobOneTvModelAlphaHatP$ & no residual bias (in-sample) \\
+Our ZNE against Mitiq where our fit is resolved & largest $\lvert \Delta \rvert$ \JobTwoMitiqDiffNThree & the estimators agree \\
+Odd (job~1) against gentle (job~2) grid, \mbox{P-n2-M1-11} & \JobOneNTwoZneClip{} [\JobOneNTwoZneClipLo, \JobOneNTwoZneClipHi] against \JobTwoNTwoZneClip{} [\JobTwoNTwoZneClipLo, \JobTwoNTwoZneClipHi] & grid immaterial at $n = 2$ \\
+Resolved intervals of jobs~1 and~2 against the ideal & \ZneCoverJobsOneTwo{} of \ZneResolvedJobsOneTwo{} contain it & no detectable bias \\
+\mbox{P-n2-M2-03} ($M = 2^{n-1}$), job~1 & \JobOneNTwoMTwoPsol{} [\JobOneNTwoMTwoPsolLo, \JobOneNTwoMTwoPsolHi]; ideal \JobOneNTwoMTwoIdeal & as it must be \\
+\bottomrule
+\end{tabular}
+% src: paper/notes/hw_results.md §6 rows 5, 6, 7, 8, 11, 12, 13, 14, 15; numbers as the macros carry them (hw_summary*.json; claims_check.json R1a, R1b; hw_crossjob.json:error_formula; numbers_manual.tex FoldedPoints*, JobTwoNThreeMTwoMaxAbsZ, JobOneTvModelAlphaHat*). P_u = M/2^n = 2/16 for S-n4-g1-M2-00 written as a fraction: no macro carries it for that record.
+\end{table}
 
 \section{Reporting rule v1 and v2}\label{app:rule}
-% TODO.
+
+This appendix defines the two versions of the rule that flags a scale factor as informative, to which Sect.~\ref{sec:methods-gate} points, and lists which results each version produced. % src: methods.tex sec:methods-gate
+With $\sigma_i$ and $k = \ResolvabilityK$ as in Sect.~\ref{sec:methods-gate}, rule~v1 called a fit resolved if every scale factor satisfied $\lvert P_i - P_u \rvert \ge k \sigma_i$, on either side of $P_u$, and took the side for informative scale factors from the lowest one: $\lambda_i$ was informative if $d_1 (P_i - P_u) \ge k \sigma_i$ with $d_1 = \operatorname{sign}(P_1 - P_u)$. % src: git 687c5a1 (2026-10-27 01:31 UTC), removed lines of src/dgssp/mitigation/zne.py (resolved: abs(v - null_value) >= k * sigma at every scale; informative: reference direction sign(values[0] - null_value)); zne.py RESOLVED_RULE comment
+Rule~v2, used throughout the paper, takes the side from the ideal, $d = \operatorname{sign}(P_{\mathrm{ideal}} - P_u)$: $\lambda_i$ is informative if $d (P_i - P_u) \ge k \sigma_i$, and a fit is resolved if every scale factor is informative. % src: src/dgssp/mitigation/zne.py scalar_flags, informative_scales_mask, resolved_scales_mask (RESOLVED_RULE = "v2"); methods.tex sec:methods-gate
+Under both, a fit is identifiable if at least two scale factors are informative, and $P_{\mathrm{ZNE}}$ is reported only from a fit that is resolved and identifiable. % src: zne.py scalar_flags (identifiable = n_informative >= n_params; use_fit); methods.tex sec:methods-gate
+Under v1 a series that lies $k$ standard errors below $P_u$ at every scale factor is resolved and identifiable, and its extrapolation approaches zero for an instance whose ideal is near one; under v2 no point below $P_u$ is informative when $d = +1$. % src: zne.py RESOLVED_RULE comment ("a series sitting below random guessing counted as resolved and identified, and extrapolated to ~0 for an instance whose ideal is ~1")
+% TODO(Arturo): Methods (sec:methods-gate) says "a point k standard errors below P_u also counted as informative" under v1: that holds for "resolved"; for "informative" only when the lambda = 1 point was below P_u as well. Read-through finding, not changed (L4).
+
+Rule~v2 replaced v1 after job~1 and before job~2. % src: git 687c5a1 (committed 2026-10-26 19:31 -06:00 = 2026-10-27 01:31 UTC; job 1 ended 2026-10-26 06:14 UTC, job 2 ran 2026-10-28)
+Jobs~2 and~3 were flagged under v2 when they were analysed; the simulation records and job~1 were written under v1, and every number in the paper re-derives their flags under v2 from the observations each record stores. % src: hw_2026-10-28/*.json, hw_2026-10-29/*.json (resolved_rule = "v2"); paper/scripts/aggregate.py docstring ("The flags are re-derived, not read")
+Re-evaluated under v2, none of the \HwFitBlocks{} fit blocks of job~1 changed a flag, and \SimRuleVTwoChanged{} of the \SimFitsTotal{} simulated fits changed their reported value, all from an extrapolation to the $\lambda = 1$ value. % src: numbers_manual.tex HwFitBlocks; sim_per_instance.csv (reported_source vs reported_source_v1); methods.tex sec:methods-gate
+The stored v1 flags are kept beside the v2 flags in the archived per-instance table. % src: paper/scripts/aggregate.py docstring ("the stored v1 flags are kept beside the v2 ones in *_v1 columns"); paper/data/sim_per_instance.csv
 
 \section{P-n3-M2-17 diagnostics}\label{app:pn3m217}
-% TODO: marginals, distribution, layouts; Q7.
+
+This appendix collects what jobs~1--3 show about \mbox{P-n3-M2-17} (items $(\NThreeMTwoItems)$, $T = \NThreeMTwoTarget$, solutions \texttt{011} and \texttt{110}), the record that was at random on job~2 (Sects.~\ref{sec:hw-model} and~\ref{sec:disc-limits}). % src: numbers_auto.tex NThreeMTwoItems, NThreeMTwoTarget (hardware_subset.json); manifest_2026-10-25.json:records[key=P-n3-M2-17].solution_bitstrings; hardware.tex sec:hw-model; discussion.tex sec:disc-limits (Appendix~\ref{app:pn3m217})
+On job~1 it kept \JobOneNThreeMTwoKept{} of its ideal signal at $\lambda = 1$, against \JobOneNThreeMTwoKeptModelAlpha{} for the noise model at $\hat{\alpha}$. % src: hw_summary.json:records[key=P-n3-M2-17].kept_hardware, kept_model_alpha; paper/notes/hw_results.md §4
+
+\subsection{Job~2}
+On job~2 the record was at random at every scale factor ($\lvert z \rvert \le \JobTwoNThreeMTwoMaxAbsZ$) and in its drift copy (Table~\ref{tab:drift}), so the failure lasted the whole job. % src: paper/notes/hw_results.md §4, §6 row 7; hw_summary_2026-10-28.json:drift[1]
+No single qubit was stuck: the marginal probability of a one on each index qubit lay between \JobTwoNThreeMTwoMarginalMin{} and \JobTwoNThreeMTwoMarginalMax. % src: paper/notes/hw_results.md §4 ("It is not a stuck qubit. The marginals are 0.46-0.51")
+The distribution was close to uniform, \JobTwoNThreeMTwoTvUniform{} from it in $D_{\mathrm{TV}}$ against a shot-noise floor of about \JobTwoNThreeMTwoTvUniformFloor, and its surplus lay on \texttt{001} (\JobTwoNThreeMTwoProbZeroZeroOne) and \texttt{000} (\JobTwoNThreeMTwoProbZeroZeroZero), not on the solutions. % src: paper/notes/hw_results.md §4; numbers_manual.tex JobTwoNThreeMTwoTvUniform, JobTwoNThreeMTwoTvUniformFloor, JobTwoNThreeMTwoProbZeroZeroOne, JobTwoNThreeMTwoProbZeroZeroZero
+The other records of job~2 ran above their prediction at $\hat{\alpha}$, among them \mbox{P-n2-M1-11} on qubits \JobTwoNTwoQubits, which overlap this layout. % src: paper/notes/hw_results.md §4 ("It is not the whole job. The other three records ran slightly better than the alpha-hat prediction ... P-n2-M1-11 used qubits 90, 91, 92 and 98")
+The execution calibration rated the layout as ordinary, and its noise model predicted the value in Table~\ref{tab:hw-results-23}. % src: paper/notes/hw_results.md §4 ("The calibration in force did not flag it"; model 0.649 at lambda = 1); tex/hw_table_results_2026-10-28.tex (Model column)
+The layout of job~1 used qubits \JobOneNThreeMTwoQubits{} and that of job~2 qubits \JobTwoNThreeMTwoQubits; they share only qubit~\NThreeMTwoSharedQubit, so jobs~1 and~2 alone cannot separate the layout from the day. % src: paper/notes/hw_results.md §4 ("What cannot be said"); manifest_2026-10-25.json, manifest_2026-10-28.json:records[key=P-n3-M2-17].initial_layout
+
+\subsection{Job~3}
+Job~3 ran both circuits, L1 from job~1 and L2 from job~2, and Q7 sorted each into a pre-registered category: ``random'' if $P_{\mathrm{sol}} < P_u + \QSevenRandomK\,\sigma$, ``fine'' if not random and $P_{\mathrm{sol}}$ at least the prediction minus \QSevenFineThreshold, and ``degraded'' otherwise. % src: paper/hardware/preregistration_2026-10-29.md Q7 row; preregistration_2026-10-29.json:criteria[id=Q7] (random_k_sigma, fine_threshold, categories)
+L1 gave \QSevenLOneObserved{} against a prediction of \QSevenLOnePredicted{} (\QSevenLOneZ{} standard errors above $P_u$) and L2 \QSevenLTwoObserved{} against \QSevenLTwoPredicted{} (\QSevenLTwoZ), so the verdict is ``L2 \QSevenLTwoCategory, L1 \QSevenLOneCategory''. % src: scorecard_2026-10-29.json:questions.Q7.layouts (observed, predicted, z_above_random, category), verdict
+For that cell the pre-registration reads: ``\QSevenSentence''. % src: scorecard_2026-10-29.json:questions.Q7.sentence; preregistration_2026-10-29.md ("Q7 L2=random,L1=fine")
+% Quoted verbatim from the pre-registration; its "day-2" is job 2 (style.md C19).
+With the drift copies pooled, the record gave \NThreeMTwoDayOneLOnePooled{} on L1 in job~1, \NThreeMTwoDayTwoLTwoPooled{} on L2 in job~2, and \NThreeMTwoDayThreeLOnePooled{} on L1 and \NThreeMTwoDayThreeLTwoPooled{} on L2 in job~3, against $P_u = \JobOneNThreeMTwoPu$. % src: numbers_auto.tex NThreeMTwoDay*Pooled (hw_crossjob.json); hw_results.md §9.2 ("P-n3-M2-17 by day and layout")
+On job~3 the circuit \mbox{P-n2-M1-11\_L2}, which gave \JobTwoNTwoPsol{} on job~2, gave \JobThreeNTwoLTwoObserved{} against a prediction of \JobThreeNTwoLTwoPredicted, the largest miss of Q1, with every other string between \JobThreeNTwoLTwoOtherMin{} and \JobThreeNTwoLTwoOtherMax. % src: scorecard_2026-10-29.json:questions.Q1 (P-n2-M1-11_L2 observed, predicted); hw_results.md §9.3; hardware.tex comment (cut for the word budget)
+Post hoc, chosen after seeing job~3: both circuits use qubits \PostHocQubitA, \PostHocQubitB{} and \PostHocQubitC, the qubits of every job-3 record below its prediction (Sect.~\ref{sec:hw-model}); no further job tests this. % src: hw_results.md §9.3 (P-n2-M1-11_L2 and P-n3-M2-17_L2 among the four records on qubits 90, 91, 92); hardware.tex sec:hw-model (post hoc paragraph)
 
 \section{Reproducibility}\label{app:repro}
-% TODO: commit hashes, job ids, QPU seconds, package lock.
+
+This appendix lists the identifiers that tie the numbers of this paper to the archived data and code, to which Sect.~\ref{sec:methods-hardware} points. % src: methods.tex sec:methods-hardware (Appendix~\ref{app:repro})
+Data, code and the pre-registration are archived on Zenodo (\zenodourl) and developed at \repourl. % src: numbers_manual.tex ZenodoDOI, RepoURL; declarations.tex (Data availability, Code availability)
+
+\subsection{Hardware jobs}
+Table~\ref{tab:repro} lists the three jobs on \texttt{ibm\_fez} with the times IBM recorded, the commit of the code that built and submitted each, and the QPU time charged. % src: hw_summary*.json:config (job_id, created_utc, running_utc, finished_utc, code_commit, qpu_charged_s, qpu_estimate_s)
+A probe of \ProbePubs{} PUBs before job~1 (\texttt{\FezProbeId}) was charged \FezProbeQpuSeconds\,s, for \FezTotalQpuSeconds\,s in all. % src: paper/hardware/usage.md; hw_crossjob.json:qpu.total_seconds; numbers_auto.tex FezProbeId, FezProbeQpuSeconds
+
+\begin{table}[t]
+\caption{Hardware jobs on \texttt{ibm\_fez}. Times in UTC from IBM's job record; each job was created and ran on the same date. QPU time as charged (s); the estimate made before submission includes a safety factor of \FezSafetyFactor.}
+\label{tab:repro}
+\footnotesize
+\begin{tabular}{@{}llllllrr@{}}
+\toprule
+Job & Job ID & Date & Created & Ran & Commit & Charged & Estimate \\
+\midrule
+1 & \texttt{\FezJobOneId} & \FezJobOneRunDate & \FezJobOneCreatedTime & \FezJobOneRunStart--\FezJobOneRunEnd & \texttt{\FezJobOneCodeCommit} & \FezJobOneQpuSeconds & \FezJobOneQpuEstimateSeconds \\
+2 & \texttt{\FezJobTwoId} & \FezJobTwoRunDate & \FezJobTwoCreatedTime & \FezJobTwoRunStart--\FezJobTwoRunEnd & \texttt{\FezJobTwoCodeCommit} & \FezJobTwoQpuSeconds & \FezJobTwoQpuEstimateSeconds \\
+3 & \texttt{\FezJobThreeId} & \FezJobThreeRunDate & \FezJobThreeCreatedTime & \FezJobThreeRunStart--\FezJobThreeRunEnd & \texttt{\FezJobThreeCodeCommit} & \FezJobThreeQpuSeconds & \FezJobThreeQpuEstimateSeconds \\
+\bottomrule
+\end{tabular}
+% src: numbers_auto.tex FezJob*Id, *CreatedDate (= *RunDate for all three jobs), *CreatedTime, *RunDate, *RunStart, *RunEnd, *CodeCommit, *QpuSeconds, *QpuEstimateSeconds (hw_summary*.json:config)
+\end{table}
+
+\subsection{Pre-registration}
+The pre-registration of job~3 is commit \texttt{\PreregCommit}, made at \PreregCommitTime{} UTC on \PreregCommitDate; job~3 was created at \JobThreeCreatedTime{} UTC, \PreregLeadMinutes{} minutes later. % src: paper/notes/writing_scaffold.md §2 items 1, 3; numbers_manual.tex PreregCommit, PreregCommitDate, PreregCommitTime, PreregLeadMinutes; numbers_auto.tex JobThreeCreatedTime (usage.json)
+Its predictions were computed with code at commit \texttt{\PreregCodeCommit}. % src: paper/notes/writing_scaffold.md §2 item 2 ("written 04:07:27 UTC from code commit 34a1d96 (clean tree)")
+The submission script refused to submit unless the commit holding the pre-registration was on GitHub, and the script that scored the job recorded the same hash of the pre-registration file as the submission did. % src: paper/notes/writing_scaffold.md §2 items 4, 5; style.md D7 (no push time quoted); hw_results.md §9 header
+% TODO(Arturo): the sha256 the scripts record (PreregShaShort = cee4f23f9999) is of the CRLF file on the submitting machine; the LF blob on GitHub hashes differently (d7863a97...). If you quote a hash here, give both, or keep only the commit hash as now.
+
+\subsection{Software and seeds}
+All results used Python \PythonVersion, Qiskit \QiskitVersion, qiskit-ibm-runtime \QiskitRuntimeVersion, Qiskit Aer \QiskitAerVersion, Mitiq \MitiqVersion, NumPy \NumpyVersion, SciPy \ScipyVersion{} and Matplotlib \MatplotlibVersion, pinned in \texttt{paper/requirements-lock.txt}. % src: paper/requirements-lock.txt; numbers_auto.tex QiskitVersion, QiskitRuntimeVersion, QiskitAerVersion, MitiqVersion, NumpyVersion, ScipyVersion; numbers_manual.tex PythonVersion, MatplotlibVersion
+% TODO(Arturo): "All results used" -- requirements-lock.txt was generated 2026-10-03; hw_table_config*.tex confirm qiskit 2.5.2, runtime 0.49.0, aer 0.17.2, mitiq 1.1.0 on all three jobs. Python and Matplotlib versions are from the lock file only.
+The instance family used master seed \FamilySeed{} and the simulations seed \SimulatorSeed; the seeds of the folding and of every bootstrap are given where Sect.~\ref{sec:methods} defines them. % src: numbers_manual.tex FamilySeed; numbers_auto.tex SimulatorSeed; methods.tex (FoldSeed, MetricBootstrapSeed, ZneBootstrapSeed, AlphaRecordBootstrapSeed, TvBootstrapSeed)
+Every number in the text is a macro in \texttt{paper/tex/numbers\_auto.tex}, written by \texttt{paper/scripts/make\_numbers.py} from the archived data with the file and key of each value, or in \texttt{numbers\_manual.tex}, with the note it comes from. % src: paper/scripts/make_numbers.py docstring; numbers_manual.tex header
+The generated tables come from \texttt{family\_table.py}, \texttt{resource\_scaling.py} and \texttt{hw\_aggregate.py}, and the figures from \texttt{make\_figures.py}, \texttt{resource\_scaling.py} and \texttt{alpha\_robustness.py}, all in \texttt{paper/scripts}. % src: headers of tex/family_table.tex, resources_table.tex, hw_table_*.tex; main.tex/figure % src: comments (make_figures.py, resource_scaling.py --figure-only, alpha_robustness.py make_figure)
+% TODO(Arturo): fig_circuit (build_diagrams.py) and fig_sim_grid -- check which script draws each figure the paper uses, and name build_diagrams.py here if fig_circuit stays.
 
 \end{appendices}

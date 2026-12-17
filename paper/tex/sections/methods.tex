@@ -25,7 +25,7 @@ Of these cells, \FamilyFullCells{} are full; for the other four, exhaustive enum
 For every feasible instance we sampled the noiseless success probability $P_{\mathrm{ideal}}$ at its own $r_{\mathrm{opt}}$ with \IdealShots{} shots on a noiseless simulator; for $M = 0$, $P_{\mathrm{ideal}} = 0$ exactly. % src: paper/notes/instance_family.md §2.1 item 4
 
 The hardware jobs used a subset of \SubsetSize{} instances. % src: paper/notes/instance_family.md §2.3
-We built every instance of the family at its own $r_{\mathrm{opt}}$, transpiled it once on \texttt{fake\_marrakesh} at optimization level~3, kept the best of SABRE~\cite{TODO-verify-sabre} seeds \SubsetSeedMin--\SubsetSeedMax{}, and ranked the instances by two-qubit depth. % src: paper/instances/hardware_subset.json:backend, policy.optimization_level, policy.sabre_seeds (half-open [0, 32))
+We built every instance of the family at its own $r_{\mathrm{opt}}$, transpiled it once on \texttt{fake\_marrakesh} at optimization level~3, kept the best of SABRE~\cite{Li2019SABRE} seeds \SubsetSeedMin--\SubsetSeedMax{}, and ranked the instances by two-qubit depth. % src: paper/instances/hardware_subset.json:backend, policy.optimization_level, policy.sabre_seeds (half-open [0, 32))
 Nine instances are the shallowest of each combination of $n \in \{2,3,4\}$ and $M \in \{0,1,2\}$, with both families pooled. % src: paper/notes/instance_family.md §2.1, §2.3; hardware_subset.json:policy.subset_cells
 The tenth, \mbox{S-n4-g1-M2-00} (items $(\SignedNFourItems)$, $T = \SignedNFourTarget$), is the largest instance with $M > 0$ and $r_{\mathrm{opt}} \ge 2$ whose estimated success probability $P_{\mathrm{est}} = \Ssurv P_{\mathrm{ideal}} + (1 - \Ssurv) P_u$ reaches $2 P_u$. % src: paper/notes/instance_family.md §2.2; hardware_subset.json:edge_instance, policy.edge_criterion, policy.edge_min_r_opt, policy.size_key; items/target: hardware_subset.json:selected[name=S-n4-g1-M2-00]
 Here $P_u = M/2^n$ is the success probability of a uniform guess over the index register, $\Ssurv$ is the survival estimate of Eq.~\eqref{eq:ssurv}, and ``largest'' orders by $n$, then $b$, then two-qubit count. % src: paper/notes/instance_family.md §2.2
@@ -146,7 +146,7 @@ We report $P_{\mathrm{ZNE}}$ only from a fit that is resolved and identifiable. 
 An instance with $d = 0$ ($M = 0$, or $M = 2^{n-1}$) has no informative scale factor and is never extrapolated. % src: src/dgssp/mitigation/zne.py signal_direction (0), resolved_scales_mask (direction != 0)
 The gate tests each point against $P_u$; it does not test how well Eq.~\eqref{eq:exp-model} fits the points. % src: paper/notes/hw_results.md §3 ("The gate has no goodness-of-fit check")
 
-The one-sided rule above replaced a two-sided rule after job~1. % src: src/dgssp/mitigation/zne.py RESOLVED_RULE comment; paper/notes/paper_outline.md Part 2 §5 item 5
+The one-sided rule above replaced a two-sided rule after job~1 (Appendix~\ref{app:rule}). % src: src/dgssp/mitigation/zne.py RESOLVED_RULE comment; paper/notes/paper_outline.md Part 2 §5 item 5
 Under the earlier rule, a point $k$ standard errors below $P_u$ also counted as informative. % src: src/dgssp/mitigation/zne.py RESOLVED_RULE comment ("v1"); consequence sentence cut (no record shows it; Arturo 2026-11-24)
 Jobs~2 and~3 were evaluated under the one-sided rule from the start. % src: paper/data/hw_2026-10-28/*.json, hw_2026-10-29/*.json: resolved_rule = "v2" on every fit block
 Re-evaluating the \HwFitBlocks{} fit blocks of job~1 under it changed none of their flags. % src: numbers_manual.tex HwFitBlocks (recount 2026-11-24)
@@ -162,7 +162,7 @@ The pointwise estimator extrapolates the probability of each index-register stri
 For every string $x$ observed at any scale factor, we fit Eq.~\eqref{eq:exp-model} to its probabilities $p_i(x)$ with the asymptote fixed at $2^{-n}$, its probability under a uniform distribution, by unweighted least squares with the same bound $c_{\max}$; a string never observed stays at zero. % src: src/dgssp/mitigation/zne.py _pointwise_asymptote (2**-width), _pointwise_raw_matrix (_extrapolate_many with S = None)
 The pointwise fits pass through no gate: every string is extrapolated, including strings whose series is shot noise alone. % src: src/dgssp/mitigation/zne.py extrapolate_distribution (no flags)
 The raw estimates can be negative and need not sum to one. % src: src/dgssp/mitigation/zne.py pointwise_raw docstring
-We turn them into a distribution in two ways: by setting negative values to zero and rescaling to unit sum (clip), and by the Euclidean projection onto the probability simplex~\cite{TODO-verify-duchi2008} (simplex). % src: src/dgssp/mitigation/zne.py clip_renormalise, project_to_simplex (Duchi, Shalev-Shwartz, Singer, Chandra, ICML 2008)
+We turn them into a distribution in two ways: by setting negative values to zero and rescaling to unit sum (clip), and by the Euclidean projection onto the probability simplex~\cite{Duchi2008} (simplex). % src: src/dgssp/mitigation/zne.py clip_renormalise, project_to_simplex (Duchi, Shalev-Shwartz, Singer, Chandra, ICML 2008)
 The projection is never farther from the raw vector in the $L_2$ norm than the clipped distribution, but it has no such guarantee in $D_{\mathrm{TV}}$ to the ideal. % src: src/dgssp/mitigation/zne.py project_to_simplex docstring
 The pointwise $P_{\mathrm{sol}}$ is the mass of the mitigated distribution on the solution strings. % src: src/dgssp/mitigation/zne.py zne_bootstrap (pointwise: solution_probability)
 Intervals on it and on $D_{\mathrm{TV}}$ come from the bootstrap of Sect.~\ref{sec:methods-scalar}, with the fits and the renormalization repeated on every resample. % src: src/dgssp/mitigation/zne.py zne_bootstrap (pointwise branch: _renorm_rows on every replicate)
@@ -207,8 +207,8 @@ For the per-circuit analysis, $\alpha_r$ is the same fit on one record's $\lambd
 
 \subsection{Hardware protocol and pre-registration}\label{sec:methods-hardware}
 All hardware data come from \texttt{ibm\_fez}, a \FezNumQubits-qubit heavy-hex processor of IBM's Heron family, used through the IBM Quantum Open plan, which allows \OpenPlanSeconds{}\,s of QPU time per rolling window. % src: hw_summary.json:config.backend, processor_family, num_qubits, heavy_hex; paper/hardware/account_facts.md §1
-We ran three jobs on three days and one short probe; the service charged \FezTotalQpuSeconds{}\,s for all four (Table~\ref{tab:hw-protocol}). % src: paper/data/hw_crossjob.json:qpu.total_seconds; paper/hardware/usage.md (job.usage(), qpu_charge_time_seconds, execution only)
-Each job was a single Sampler submission~\cite{TODO-verify-qiskit} that held all its circuits. % src: hw_summary*.json:config.execution_mode = "job", circuits; paper/notes/paperA_plan.md §0 rule 3
+We ran three jobs on three days and one short probe; the service charged \FezTotalQpuSeconds{}\,s for all four (Table~\ref{tab:hw-protocol}; identifiers and software versions in Appendix~\ref{app:repro}). % src: paper/data/hw_crossjob.json:qpu.total_seconds; paper/hardware/usage.md (job.usage(), qpu_charge_time_seconds, execution only)
+Each job was a single Sampler submission~\cite{Qiskit2024} that held all its circuits. % src: hw_summary*.json:config.execution_mode = "job", circuits; paper/notes/paperA_plan.md §0 rule 3
 
 \begin{table}[t]
 \caption{The three hardware jobs on \texttt{ibm\_fez}. Shots per PUB are randomizations times shots per randomization of the gate twirling. Job~3 reran circuits saved from jobs~1 and~2 (L1, L2).}

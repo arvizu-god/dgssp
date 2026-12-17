@@ -55,7 +55,7 @@ Every target in this paper lies in $[a_-, a_+]$ (Sect.~\ref{sec:methods-instance
 % Guard bit (decided by Arturo, 2026-12-01: keep both sentences above). The notes (resource_model.md §7b, encoding.py, encoding_without_guard_bit docstring) say that without it an encoded sum can alias a different reachable sum; the arithmetic says otherwise: 2^(b-1) >= a_+ - a_- + 1 already holds every encoded sum. The guard bit protects the comparison with an out-of-range target, which no instance here has.
 
 \subsection{Iteration count}\label{sec:alg-count}
-With $M$ solutions among the $2^n$ subsets and $\theta = \arcsin \sqrt{M/2^n}$, $r$ iterations give the noiseless success probability $\sin^2\bigl((2r + 1)\theta\bigr)$~\cite{TODO-verify-boyer1998}. % src: src/dgssp/solvers/draper_grover.py grover_success_probability
+With $M$ solutions among the $2^n$ subsets and $\theta = \arcsin \sqrt{M/2^n}$, $r$ iterations give the noiseless success probability $\sin^2\bigl((2r + 1)\theta\bigr)$~\cite{Boyer1998}. % src: src/dgssp/solvers/draper_grover.py grover_success_probability
 We run
 \begin{equation}
   r_{\mathrm{opt}}(n, M) = \max\Bigl(1, \Bigl\lfloor \frac{\pi}{4 \arcsin \sqrt{M/2^n}} \Bigr\rfloor\Bigr)
